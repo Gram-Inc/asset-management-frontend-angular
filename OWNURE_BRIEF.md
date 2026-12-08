@@ -1,14 +1,14 @@
-# Lunar — product brief
+# Ownure — product brief
 
-Factual brief for a brochure branded **Lunar**. Drawn from the Angular app (`asset-management-frontend-angular`) and the NestJS API (`assets-management-backend`) as of 6 October 2026. Nothing below is a measured customer outcome unless the code computes it.
+Factual brief for a brochure branded **Ownure**. Drawn from the Angular app (`asset-management-frontend-angular`) and the NestJS API (`assets-management-backend`) as of 6 October 2026. Nothing below is a measured customer outcome unless the code computes it.
 
-The browser tab title is already `Lunar` (`src/index.html`). The sign-in mark and splash image are still the Rikiel logo (`assets/logo/rikielR.svg`). User-access and laptop-allocation PDFs are written around an organization named APCER (user types such as `ApcerUser`, a field named `APCERNetworkVPNAccess`). Treat APCER as the organization the forms were built for, and Lunar as the product name for this brochure.
+The browser tab title is `Ownure` (`src/index.html`). User-access and laptop-allocation PDFs are written around an organization named APCER (user types such as `ApcerUser`, a field named `APCERNetworkVPNAccess`). Treat APCER as the organization the forms were built for, and Ownure as the product name for this brochure.
 
 ---
 
 ## 1. What it is
 
-Lunar is an internal IT operations app for a company that owns computers and related equipment across offices. IT administrators register hardware and software, assign it to employees, watch warranties, run physical stock checks, and handle IT support tickets. Employees who are not in IT can see the equipment assigned to them, raise tickets, and submit Windows access requests. The signed-in person’s role and module permissions decide which of those screens appear.
+Ownure is an internal IT operations app for a company that owns computers and related equipment across offices. IT administrators register hardware and software, assign it to employees, watch warranties, run physical stock checks, and handle IT support tickets. Employees who are not in IT can see the equipment assigned to them, raise tickets, and submit Windows access requests. The signed-in person’s role and module permissions decide which of those screens appear.
 
 ## 2. The problem it replaces
 
@@ -300,7 +300,7 @@ A local demo seed (`scripts/seed-satyamev.ts`) is illustrated data for screensho
 
 ## 13. Five screens to photograph
 
-Use a populated Level 1 session for 1, 2, and 5, and a Level 2 or Level 3 session for 3. Replace the Rikiel mark before shooting sign-in; it is a weak brochure frame until the logo matches Lunar.
+Use a populated Level 1 session for 1, 2, and 5, and a Level 2 or Level 3 session for 3. Replace the Rikiel mark before shooting sign-in; it is a weak brochure frame until the logo matches Ownure.
 
 1. **`/dashboard`** — Fleet total, status bar, assigned donut, warranty and AMC, ticket counts, coverage table, branch matrix, recent assets, user chart, new joiners. This is the widest view of the product.
 2. **`/asset/:id`** — Open a laptop that has specs, a warranty, an assignee, and history. The page shows status, hardware facts, the QR code, and the colored timeline (assigned, pool, repair, scrap, tickets). The timeline is on this page, not a separate route.

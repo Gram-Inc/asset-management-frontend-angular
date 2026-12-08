@@ -752,7 +752,7 @@ button.ow-stat:hover {
   width: 28px;
   height: 28px;
   border-radius: 9999px;
-  background: var(--lunar);
+  background: var(--silver);
   color: var(--ink);
   font-size: 11px;
   font-weight: 600;
@@ -824,7 +824,7 @@ button.ow-stat:hover {
 .ow-timeline-marker--repair { border-color: var(--status-repair); background: var(--status-repair); }
 .ow-timeline-marker--retired { border-color: var(--status-retired); background: var(--status-retired); }
 .ow-timeline-marker--ticket { border-color: var(--ink); background: var(--ink); border-radius: 3px; }
-.ow-timeline-marker--neutral { border-color: var(--lunar); background: var(--card); }
+.ow-timeline-marker--neutral { border-color: var(--silver); background: var(--card); }
 
 .ow-timeline-title {
   font-size: 12.5px;
@@ -863,7 +863,7 @@ button.ow-stat:hover {
   right: 50%;
   width: 100%;
   height: 2px;
-  background: var(--lunar);
+  background: var(--silver);
   z-index: 0;
 }
 
@@ -888,7 +888,7 @@ button.ow-stat:hover {
   font-size: 12px;
   font-weight: 600;
   background: var(--muted);
-  border: 1px solid var(--lunar);
+  border: 1px solid var(--silver);
   color: var(--muted-foreground);
 }
 
@@ -943,7 +943,7 @@ button.ow-stat:hover {
 .ow-stepper--compact .ow-chip-link {
   width: 16px;
   height: 2px;
-  background: var(--lunar);
+  background: var(--silver);
   flex: 0 0 16px;
 }
 
@@ -1017,7 +1017,7 @@ button.ow-stat:hover {
   width: 14px;
   height: 14px;
   border-radius: 4px;
-  border: 1.5px solid var(--lunar);
+  border: 1.5px solid var(--silver);
   background: var(--card);
   display: inline-grid;
   place-content: center;
@@ -1101,7 +1101,7 @@ button.ow-stat:hover {
   width: 48px;
   height: 48px;
   font-size: 48px;
-  color: var(--lunar);
+  color: var(--silver);
   margin-bottom: 6px;
 }
 
@@ -1409,7 +1409,7 @@ button.ow-stat:hover {
   mat-icon {
     width: 32px;
     height: 32px;
-    color: var(--lunar);
+    color: var(--silver);
     margin-bottom: 4px;
   }
 }

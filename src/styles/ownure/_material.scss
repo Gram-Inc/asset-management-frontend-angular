@@ -72,7 +72,7 @@
 }
 
 .mat-paginator .mat-icon-button[disabled] {
-  color: var(--lunar);
+  color: var(--silver);
 }
 
 .mat-paginator-icon {
@@ -134,7 +134,7 @@ td.mat-footer-cell {
 }
 
 .mat-form-field-appearance-outline:hover .mat-form-field-outline-thick {
-  color: var(--lunar);
+  color: var(--silver);
 }
 
 .mat-form-field-appearance-outline.mat-focused .mat-form-field-outline-thick,
@@ -403,7 +403,7 @@ mat-dialog-container {
 
 /* Selection controls */
 .mat-checkbox-frame {
-  border-color: var(--lunar);
+  border-color: var(--silver);
   border-radius: 4px !important;
 }
 
@@ -422,7 +422,7 @@ mat-dialog-container {
 }
 
 .mat-radio-outer-circle {
-  border-color: var(--lunar);
+  border-color: var(--silver);
 }
 
 .mat-radio-button.mat-primary.mat-radio-checked .mat-radio-outer-circle,
@@ -444,7 +444,7 @@ mat-dialog-container {
 }
 
 .mat-slide-toggle-bar {
-  background-color: var(--lunar);
+  background-color: var(--silver);
 }
 
 .mat-slide-toggle-thumb {
@@ -488,7 +488,7 @@ mat-dialog-container {
 .mat-step-header .mat-step-icon {
   background-color: var(--muted);
   color: var(--muted-foreground);
-  border: 1px solid var(--lunar);
+  border: 1px solid var(--silver);
 }
 
 .mat-step-header .mat-step-icon-selected,

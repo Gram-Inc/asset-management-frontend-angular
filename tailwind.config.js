@@ -23,7 +23,7 @@ module.exports = {
         ring: v("ring"),
         brand: { DEFAULT: v("brand"), hover: v("brand-hover"), subtle: v("brand-subtle"), "on-dark": v("brand-on-dark") },
         ink: { DEFAULT: v("ink"), 800: v("ink-800") },
-        lunar: v("lunar"),
+        silver: v("silver"),
         sunken: v("surface-sunken"),
         divider: v("divider"),
         body: { DEFAULT: v("text-secondary"), strong: v("text-strong-body") },

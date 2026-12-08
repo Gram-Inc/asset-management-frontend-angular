@@ -2,7 +2,7 @@ const { spawnSync } = require('child_process');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const project = process.env.CLOUDFLARE_PAGES_PROJECT || 'lunar';
+const project = process.env.CLOUDFLARE_PAGES_PROJECT || 'ownure';
 const output = 'dist/asset-management-frontend-angular';
 const api = (process.env.API_BASE_URL || '').trim().replace(/\/$/, '');
 
@@ -33,32 +33,55 @@ const listed = spawnSync('npx', ['wrangler', 'pages', 'project', 'list'], {
   cwd: root,
   encoding: 'utf8',
 });
-const alreadyExists = (listed.stdout || '').includes(project);
-if (!alreadyExists) {
+const projectList = listed.stdout || '';
+
+function projectExists(name) {
+  return projectList.split('\n').some((line) => {
+    const cell = line.split('│')[1];
+    return cell && cell.trim() === name;
+  });
+}
+
+function ensureProject(name) {
+  if (projectExists(name)) return;
   const created = spawnSync(
     'npx',
-    ['wrangler', 'pages', 'project', 'create', project, '--production-branch', 'master'],
+    ['wrangler', 'pages', 'project', 'create', name, '--production-branch', 'master'],
     { cwd: root, stdio: 'inherit' },
   );
   if (created.status !== 0) process.exit(created.status || 1);
 }
 
-const deploy = spawnSync(
-  'npx',
-  [
-    'wrangler',
-    'pages',
-    'deploy',
-    output,
-    '--project-name',
-    project,
-    '--commit-dirty',
-  ],
-  { cwd: root, stdio: 'inherit' },
-);
-if (deploy.status !== 0) process.exit(deploy.status || 1);
+function publish(name) {
+  const deploy = spawnSync(
+    'npx',
+    [
+      'wrangler',
+      'pages',
+      'deploy',
+      output,
+      '--project-name',
+      name,
+      '--commit-dirty',
+    ],
+    { cwd: root, stdio: 'inherit' },
+  );
+  if (deploy.status !== 0) process.exit(deploy.status || 1);
+  console.log(`Pages project: ${name}`);
+}
 
-console.log(`Pages project: ${project}`);
+ensureProject(project);
+publish(project);
+
+// Custom domains (app.ownure.com, lunar.satyamev.com) are attached to the
+// original Pages project. Cloudflare does not rename a Pages project, so the
+// same build is published there as well.
+const liveProject = 'lunar';
+if (project !== liveProject) {
+  ensureProject(liveProject);
+  publish(liveProject);
+}
+
 console.log(`API used for this build: ${api}`);
 console.log('On Render, CORS_ORIGIN must include this site, for example:');
-console.log('https://app.ownure.com,https://lunar-33o.pages.dev,https://*.lunar-33o.pages.dev');
+console.log('https://app.ownure.com,https://lunar.satyamev.com,https://lunar-33o.pages.dev,https://*.lunar-33o.pages.dev');

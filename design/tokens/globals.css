@@ -40,7 +40,7 @@
   --brand-subtle: #EEF0FD;
   --brand-on-dark: #959DE6;
   --ink: #0B1324;
-  --lunar: #C9D1E4;               /* avatar bg, axis lines, silver accents */
+  --silver: #C9D1E4;               /* avatar bg, axis lines, silver accents */
 
   --surface-sunken: #FAFBFD;
   --divider: #EEF1F6;
@@ -110,7 +110,7 @@
   --brand-hover: #C9CEF5;
   --brand-subtle: #232E57;
   --ink: #E8ECF7;
-  --lunar: #2A3654;
+  --silver: #2A3654;
 
   --surface-sunken: #0E1729;
   --divider: #1A2540;
@@ -179,7 +179,7 @@
   --color-brand-hover: var(--brand-hover);
   --color-brand-subtle: var(--brand-subtle);
   --color-ink: var(--ink);
-  --color-lunar: var(--lunar);
+  --color-silver: var(--silver);
   --color-sunken: var(--surface-sunken);
   --color-divider: var(--divider);
   --color-body-strong: var(--text-strong-body);

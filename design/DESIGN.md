@@ -78,7 +78,7 @@ crescent  ring cx=88 cy=88 r=20 + path "M88 66 A22 22 0 0 1 88 110 A11 22 0 0 0 
 | Body strong | `#2E3750` | Long-form body text, list items |
 | Body | `#3D4659` | Secondary text, descriptions |
 | Muted | `#5B6478` | Labels, meta, table headers (passes 4.5:1 on white) |
-| Lunar | `#C9D1E4` | Avatar fills, axis lines, silver details |
+| Silver | `#C9D1E4` | Avatar fills, axis lines, silver details |
 | Border | `#E3E7F0` | Card borders |
 | Border strong | `#DCE1EB` | Inputs, framed panels |
 | Divider | `#EEF1F6` | Row separators inside cards |
