@@ -1,0 +1,232 @@
+<div class="ow-page task-detail">
+   <ow-skeleton *ngIf="loading" variant="rows" [count]="8"></ow-skeleton>
+
+   <ow-error-state
+      *ngIf="!loading && notFound"
+      title="Task not found"
+      caption="It may have been deleted or you may not have access."
+      actionLabel="Back to tasks"
+      (action)="backToList()"
+   ></ow-error-state>
+
+   <ng-container *ngIf="!loading && task && !notFound">
+      <div class="ow-card task-detail-head">
+         <ng-container *ngIf="!editing; else editHeader">
+            <div class="task-detail-head-main">
+               <div class="min-w-0 flex-1">
+                  <h2 class="entity-title">{{ task.title }}</h2>
+                  <p class="caption">
+                     <span class="tabular">{{ task.code }}</span>
+                     · Created by {{ creatorName() }}
+                     <ng-container *ngIf="task.createdAt"> · {{ task.createdAt | owDate }}</ng-container>
+                  </p>
+                  <div class="task-detail-pills">
+                     <ow-status-pill kind="task" [status]="task.status"></ow-status-pill>
+                     <ow-priority-pill [priority]="task.priority"></ow-priority-pill>
+                  </div>
+               </div>
+               <div class="ow-toolbar task-detail-actions">
+                  <button *ngIf="showStart()" type="button" class="ow-btn ow-btn--secondary ow-btn--sm" [disabled]="statusBusy" (click)="startTask()">
+                     Start
+                  </button>
+                  <button *ngIf="showMarkDone()" type="button" class="ow-btn ow-btn--primary ow-btn--sm" [disabled]="statusBusy" (click)="markDone()">
+                     Mark done
+                  </button>
+                  <button *ngIf="showReopen()" type="button" class="ow-btn ow-btn--secondary ow-btn--sm" [disabled]="statusBusy" (click)="reopenTask()">
+                     Reopen
+                  </button>
+                  <button *ngIf="showCancel()" type="button" class="ow-btn ow-btn--ghost ow-btn--sm" [disabled]="statusBusy" (click)="cancelTask()">
+                     Cancel task
+                  </button>
+                  <button *ngIf="canManage" type="button" class="ow-btn ow-btn--secondary ow-btn--sm" (click)="beginEdit()">
+                     Edit
+                  </button>
+                  <button *ngIf="canDelete" type="button" class="ow-btn ow-btn--destructive ow-btn--sm" (click)="deleteTask()">
+                     Delete
+                  </button>
+               </div>
+            </div>
+         </ng-container>
+
+         <ng-template #editHeader>
+            <form class="task-edit-form" [formGroup]="editForm" (ngSubmit)="saveEdit()">
+               <div class="ow-field">
+                  <label class="ow-label" for="edit-title">Title</label>
+                  <input id="edit-title" class="ow-input" formControlName="title" />
+               </div>
+               <div class="ow-field">
+                  <label class="ow-label" for="edit-desc">Description</label>
+                  <textarea id="edit-desc" class="ow-textarea" rows="3" formControlName="description"></textarea>
+               </div>
+               <div class="task-edit-grid">
+                  <div class="ow-field">
+                     <label class="ow-label" for="edit-priority">Priority</label>
+                     <select id="edit-priority" class="ow-select" formControlName="priority">
+                        <option value="LOW">Low</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="HIGH">High</option>
+                        <option value="CRITICAL">Critical</option>
+                     </select>
+                  </div>
+                  <div class="ow-field">
+                     <label class="ow-label" for="edit-deadline">Deadline</label>
+                     <div class="task-deadline-row">
+                        <input id="edit-deadline" class="ow-input" type="date" formControlName="deadlineDate" />
+                        <input class="ow-input" type="time" formControlName="deadlineTime" aria-label="Deadline time (optional)" />
+                     </div>
+                  </div>
+               </div>
+               <div class="ow-field">
+                  <label class="ow-label">Assignees</label>
+                  <task-assignee-picker [(selected)]="editAssignees"></task-assignee-picker>
+               </div>
+               <div class="ow-toolbar">
+                  <button type="button" class="ow-btn ow-btn--ghost" (click)="cancelEdit()">Cancel</button>
+                  <button type="submit" class="ow-btn ow-btn--primary" [disabled]="saving">{{ saving ? "Saving…" : "Save" }}</button>
+               </div>
+            </form>
+         </ng-template>
+      </div>
+
+      <div class="task-detail-layout">
+         <div class="task-detail-main">
+            <section class="ow-card task-detail-section">
+               <div class="ow-card-header">
+                  <h3 class="ow-card-title">Description</h3>
+               </div>
+               <p *ngIf="task.description; else emptyDesc" class="task-description">{{ task.description }}</p>
+               <ng-template #emptyDesc><p class="caption">No description.</p></ng-template>
+            </section>
+
+            <section class="ow-card task-detail-section">
+               <ow-checklist
+                  [items]="task.checklist"
+                  [editable]="checklistEditable()"
+                  [addable]="checklistAddable()"
+                  [removable]="checklistRemovable()"
+                  (toggle)="onChecklistToggle($event)"
+                  (add)="onChecklistAdd($event)"
+                  (remove)="onChecklistRemove($event)"
+               ></ow-checklist>
+            </section>
+
+            <section class="ow-card task-detail-section">
+               <div class="ow-card-header">
+                  <h3 class="ow-card-title">Attachments</h3>
+                  <button *ngIf="canWork" type="button" class="ow-btn ow-btn--secondary ow-btn--sm" (click)="fileInput.click()" [disabled]="uploading">
+                     Upload file
+                  </button>
+               </div>
+               <input #fileInput type="file" class="sr-only" (change)="onFilesSelected($event)" />
+
+               <div
+                  *ngIf="canWork"
+                  class="task-dropzone"
+                  [class.is-drag-over]="dragOver"
+                  (drop)="onDrop($event)"
+                  (dragover)="onDragOver($event)"
+                  (dragleave)="onDragLeave()"
+               >
+                  <mat-icon svgIcon="lucide:upload"></mat-icon>
+                  <p class="caption">Drop a file here, or use Upload file. Max 10 MB.</p>
+               </div>
+
+               <ow-progress *ngIf="uploading" [value]="uploadProgress" [max]="100" size="sm" label="Uploading"></ow-progress>
+
+               <div *ngIf="task.attachments?.length; else noAttachments" class="task-attachments">
+                  <ow-attachment-row
+                     *ngFor="let att of task.attachments"
+                     [name]="att.originalName"
+                     [size]="att.size"
+                     [mimeType]="att.mimeType"
+                     [removable]="canRemoveAttachment(att)"
+                     (open)="downloadAttachment(att)"
+                     (remove)="removeAttachment(att)"
+                  ></ow-attachment-row>
+               </div>
+               <ng-template #noAttachments><p class="caption">No attachments yet.</p></ng-template>
+            </section>
+
+            <section class="ow-card task-detail-section">
+               <div class="ow-card-header">
+                  <h3 class="ow-card-title">Comments</h3>
+               </div>
+               <ow-comment-thread
+                  [comments]="comments"
+                  [loading]="commentsLoading"
+                  [posting]="commentPosting"
+                  [canPost]="true"
+                  placeholder="Write a comment"
+                  (post)="onCommentPost($event)"
+               ></ow-comment-thread>
+            </section>
+         </div>
+
+         <aside class="task-detail-aside">
+            <section class="ow-card task-detail-section">
+               <div class="ow-card-header">
+                  <h3 class="ow-card-title">Details</h3>
+               </div>
+               <div class="ow-field-grid">
+                  <div class="ow-field-cell">
+                     <span class="uppercase caption font-semibold">Assignees</span>
+                     <div class="ow-field-value task-assignee-list">
+                        <ng-container *ngIf="assignees().length; else unassigned">
+                           <div *ngFor="let u of assignees()" class="task-assignee-row">
+                              <ow-avatar [name]="u" size="sm"></ow-avatar>
+                              <span>{{ u.firstName }} {{ u.lastName }}</span>
+                           </div>
+                        </ng-container>
+                        <ng-template #unassigned>—</ng-template>
+                     </div>
+                  </div>
+                  <div class="ow-field-cell">
+                     <span class="uppercase caption font-semibold">Deadline</span>
+                     <div class="ow-field-value">
+                        <ng-container *ngIf="task.deadline; else noDl">
+                           <span [class.is-overdue]="overdue()" [attr.title]="task.deadline | owDate: 'datetime'">{{ task.deadline | owRelative: 'due' }}</span>
+                           <div class="caption tabular">{{ task.deadline | owDate: 'datetime' }}</div>
+                        </ng-container>
+                        <ng-template #noDl>—</ng-template>
+                     </div>
+                  </div>
+                  <div class="ow-field-cell">
+                     <span class="uppercase caption font-semibold">Status</span>
+                     <div class="ow-field-value"><ow-status-pill kind="task" [status]="task.status"></ow-status-pill></div>
+                  </div>
+                  <div class="ow-field-cell">
+                     <span class="uppercase caption font-semibold">Priority</span>
+                     <div class="ow-field-value"><ow-priority-pill [priority]="task.priority"></ow-priority-pill></div>
+                  </div>
+                  <div class="ow-field-cell">
+                     <span class="uppercase caption font-semibold">Created by</span>
+                     <div class="ow-field-value">{{ creatorName() }}</div>
+                  </div>
+                  <div class="ow-field-cell">
+                     <span class="uppercase caption font-semibold">Created</span>
+                     <div class="ow-field-value tabular">{{ task.createdAt | owDate: 'datetime' }}</div>
+                  </div>
+                  <div class="ow-field-cell" *ngIf="task.updatedAt">
+                     <span class="uppercase caption font-semibold">Updated</span>
+                     <div class="ow-field-value tabular">{{ task.updatedAt | owDate: 'datetime' }}</div>
+                  </div>
+                  <div class="ow-field-cell" *ngIf="task.completedAt">
+                     <span class="uppercase caption font-semibold">Completed</span>
+                     <div class="ow-field-value tabular">{{ task.completedAt | owDate: 'datetime' }}</div>
+                  </div>
+               </div>
+            </section>
+
+            <section *ngIf="linked" class="ow-card task-detail-section">
+               <ow-linked-strip
+                  [icon]="linked.icon"
+                  [title]="linked.title"
+                  [caption]="linked.caption"
+                  [link]="linked.link"
+                  [actionLabel]="linked.actionLabel"
+               ></ow-linked-strip>
+            </section>
+         </aside>
+      </div>
+   </ng-container>
+</div>

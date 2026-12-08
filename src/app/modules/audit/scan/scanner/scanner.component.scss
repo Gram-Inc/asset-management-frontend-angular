@@ -1,0 +1,154 @@
+.audit-scanner {
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 12px 16px 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+.audit-scanner-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.audit-scanner-camera-card {
+  padding: 12px;
+}
+
+.audit-scanner-viewport {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--muted);
+  aspect-ratio: 4 / 3;
+}
+
+.audit-scanner-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.audit-scanner-viewport.is-idle .audit-scanner-video {
+  opacity: 0;
+}
+
+.audit-scanner-camera-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  text-align: center;
+  color: var(--muted-foreground);
+
+  mat-icon {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.audit-scanner-reticle {
+  position: absolute;
+  inset: 16%;
+  border: 2px solid var(--brand);
+  border-radius: 12px;
+  pointer-events: none;
+  box-shadow: 0 0 0 9999px color-mix(in srgb, var(--background) 35%, transparent);
+}
+
+.audit-scanner-hint {
+  margin-top: 8px;
+  text-align: center;
+}
+
+.audit-scanner-manual-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+
+  mat-icon:last-child {
+    margin-left: auto;
+  }
+}
+
+.audit-scanner-manual-body {
+  margin-top: 12px;
+}
+
+.audit-scanner-manual-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+
+  .ow-input {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  .ow-btn {
+    min-height: 44px;
+    min-width: 72px;
+  }
+}
+
+.audit-scanner-pending-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 16px 12px;
+  max-height: 120px;
+  overflow: auto;
+
+  li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--divider);
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  li:last-child {
+    border-bottom: 0;
+  }
+}
+
+.audit-scanner-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: 12px 16px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--background) 92%, transparent);
+  border-top: 1px solid var(--border);
+}
+
+.audit-scanner-complete {
+  width: 100%;
+  max-width: 390px;
+  margin: 0 auto;
+  display: flex;
+  min-height: 44px;
+}
+
+.audit-scanner--loading {
+  padding-top: 24px;
+}

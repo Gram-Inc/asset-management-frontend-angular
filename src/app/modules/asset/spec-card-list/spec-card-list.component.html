@@ -1,38 +1,37 @@
-<div class="spec-grid" *ngIf="asset?.mem || asset?.memLayout?.length || asset?.cpu || asset?.diskLayout?.length">
-   <ng-container *ngIf="asset.memLayout?.length; else ramFallback">
-      <div class="spec-card" *ngFor="let memLay of asset.memLayout">
-         <div class="spec-kicker">{{ memLay.bank || 'Slot' }}</div>
-         <div class="spec-value">{{ memLay.size }} GB</div>
-         <div class="spec-meta">{{ memLay.type || 'RAM' }}</div>
-      </div>
-      <div class="spec-card">
-         <div class="spec-kicker">RAM total</div>
-         <div class="spec-value">{{ asset.mem?.total ?? 0 }} GB</div>
-         <div class="spec-meta">Installed</div>
-      </div>
-   </ng-container>
-   <ng-template #ramFallback>
-      <div class="spec-card" *ngIf="asset.mem">
-         <div class="spec-kicker">Slot 1</div>
-         <div class="spec-value">{{ asset.mem.total ?? 0 }} GB</div>
-         <div class="spec-meta">RAM total</div>
-      </div>
-      <div class="spec-card" *ngIf="asset.memLayout?.length == 0 && !asset.mem">
-         <div class="spec-kicker">RAM</div>
-         <div class="spec-value">N/A</div>
-         <div class="spec-meta">No slots reported</div>
-      </div>
-   </ng-template>
+<div class="ow-spec-grid" *ngIf="asset?.mem || asset?.memLayout?.length || asset?.cpu || asset?.diskLayout?.length">
+  <ng-container *ngIf="asset.memLayout?.length; else ramFallback">
+    <ow-spec-tile
+      *ngFor="let memLay of asset.memLayout"
+      [label]="memLay.bank || 'Slot'"
+      [value]="(memLay.size || 0) + ' GB'"
+      [caption]="memLay.type || 'RAM'"
+    ></ow-spec-tile>
+    <ow-spec-tile
+      label="RAM total"
+      [value]="(asset.mem?.total ?? 0) + ' GB'"
+      caption="Installed"
+    ></ow-spec-tile>
+  </ng-container>
+  <ng-template #ramFallback>
+    <ow-spec-tile
+      *ngIf="asset.mem"
+      label="Slot 1"
+      [value]="(asset.mem.total ?? 0) + ' GB'"
+      caption="RAM total"
+    ></ow-spec-tile>
+  </ng-template>
 
-   <div class="spec-card" *ngIf="asset.cpu">
-      <div class="spec-kicker">Processor</div>
-      <div class="spec-value">{{ getProcessorShortName(asset.cpu.brand) }}</div>
-      <div class="spec-meta">{{ asset.cpu.manufacturer }} · {{ asset.cpu.brand }}</div>
-   </div>
+  <ow-spec-tile
+    *ngIf="asset.cpu"
+    label="Processor"
+    [value]="getProcessorShortName(asset.cpu.brand)"
+    [caption]="asset.cpu.manufacturer + ' · ' + asset.cpu.brand"
+  ></ow-spec-tile>
 
-   <div class="spec-card" *ngFor="let disk of asset.diskLayout">
-      <div class="spec-kicker">{{ disk.type || 'Disk' }}</div>
-      <div class="spec-value">{{ disk.size ?? 0 }} GB</div>
-      <div class="spec-meta">{{ disk.name || disk.device }}</div>
-   </div>
+  <ow-spec-tile
+    *ngFor="let disk of asset.diskLayout"
+    [label]="disk.type || 'Disk'"
+    [value]="(disk.size ?? 0) + ' GB'"
+    [caption]="disk.name || disk.device"
+  ></ow-spec-tile>
 </div>

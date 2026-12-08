@@ -8,6 +8,7 @@ import { LoadingService } from 'src/app/core/loading/loading.service';
 })
 export class NotFoundComponent implements OnInit
 {
+    year = new Date().getFullYear();
 
     constructor(private _loadingService: LoadingService) { }
 

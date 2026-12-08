@@ -1,5 +1,7 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnDestroy, OnInit } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
+import { Subject } from "rxjs";
+import { finalize, takeUntil } from "rxjs/operators";
 import { AuditService } from "src/app/core/audit/audit.service";
 import { IAudit, IAuditAsset } from "src/app/core/audit/audit.types";
 import { IAsset } from "src/app/core/asset/asset.types";
@@ -10,10 +12,15 @@ import { IUser } from "src/app/core/user/user.types";
   templateUrl: "./report.component.html",
   styleUrls: ["./report.component.scss"],
 })
-export class AuditReportComponent implements OnInit {
+export class AuditReportComponent implements OnInit, OnDestroy {
   audit: IAudit | null = null;
   scannedAssets: IAuditAsset[] = [];
   missingAssets: IAuditAsset[] = [];
+  isLoading = false;
+  loadError = false;
+  auditError = false;
+  private auditId: string | null = null;
+  private _destroy$ = new Subject<void>();
 
   constructor(
     private _route: ActivatedRoute,
@@ -22,59 +29,99 @@ export class AuditReportComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    const id = this._route.snapshot.paramMap.get("id");
-    if (!id) {
+    this.auditId = this._route.snapshot.paramMap.get("id");
+    if (!this.auditId) {
       this.router.navigate(["/audit"]);
       return;
     }
 
-    // Load audit from resolver
     const routeData = this._route.snapshot.data;
-    if (routeData && Array.isArray(routeData) && routeData.length >= 1) {
-      this.audit = routeData[0];
+    const resolved = this._unwrapResolver(routeData);
+    if (resolved?.length >= 1 && resolved[0]) {
+      this.audit = resolved[0];
+      this.loadReportData();
+      return;
     }
+    this.reloadAudit();
+  }
 
-    // Load if not in resolver data
-    if (!this.audit) {
-      this._auditService.getAuditById(id).subscribe({
+  ngOnDestroy(): void {
+    this._destroy$.next();
+    this._destroy$.complete();
+  }
+
+  reloadAudit(): void {
+    if (!this.auditId) return;
+    this.auditError = false;
+    this._auditService
+      .getAuditById(this.auditId)
+      .pipe(takeUntil(this._destroy$))
+      .subscribe({
         next: (audit) => {
           this.audit = audit;
           this.loadReportData();
         },
         error: () => {
-          this.router.navigate(["/audit"]);
+          this.auditError = true;
         },
       });
-    } else {
-      this.loadReportData();
-    }
   }
 
   loadReportData(): void {
     if (!this.audit?._id) return;
-    this._auditService.getAuditAssets(this.audit._id).subscribe({
-      next: (assets) => {
-        this.scannedAssets = assets.filter((a) => a.isScanned);
-        this.missingAssets = assets.filter((a) => a.isMissing);
-      },
-      error: () => {
-        // Handle error
-      },
-    });
+    this.isLoading = true;
+    this.loadError = false;
+    this._auditService
+      .getAuditAssets(this.audit._id)
+      .pipe(
+        takeUntil(this._destroy$),
+        finalize(() => {
+          this.isLoading = false;
+        })
+      )
+      .subscribe({
+        next: (assets) => {
+          this.scannedAssets = assets.filter((a) => a.isScanned);
+          this.missingAssets = assets.filter((a) => a.isMissing);
+        },
+        error: () => {
+          this.loadError = true;
+        },
+      });
   }
 
   getAssetName(asset: IAuditAsset): string {
-    if (!asset.assetId) return "N/A";
+    if (!asset.assetId) return "—";
     return typeof asset.assetId === "object" && (asset.assetId as IAsset).name
       ? (asset.assetId as IAsset).name
-      : (asset.assetId as IAsset)._id || "N/A";
+      : (asset.assetId as IAsset)._id || "—";
   }
 
   getScannedByName(asset: IAuditAsset): string {
-    if (!asset.scannedBy) return "N/A";
+    if (!asset.scannedBy) return "—";
     return typeof asset.scannedBy === "object" &&
       (asset.scannedBy as IUser).firstName
       ? `${(asset.scannedBy as IUser).firstName} ${(asset.scannedBy as IUser).lastName}`
-      : "N/A";
+      : "—";
+  }
+
+  trackByAsset(_index: number, item: IAuditAsset): string {
+    return item._id || String(_index);
+  }
+
+  private _unwrapResolver(routeData: unknown): any[] | null {
+    if (Array.isArray(routeData)) {
+      return routeData;
+    }
+    if (routeData && typeof routeData === "object") {
+      const values = Object.values(routeData);
+      if (values.length === 1 && Array.isArray(values[0])) {
+        return values[0] as any[];
+      }
+      if (values.length >= 1) {
+        return values as any[];
+      }
+    }
+    return null;
   }
 }

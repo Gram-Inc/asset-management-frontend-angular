@@ -3,49 +3,37 @@
 }
 
 .ticket-create-panel {
-  padding: 20px 24px;
+  padding: 8px 20px 4px;
 }
 
-.ticket-btn {
-  display: inline-flex;
+.ticket-create-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ticket-create-span-2 {
+  grid-column: span 2;
+}
+
+.ticket-create-span-full {
+  grid-column: 1 / -1;
+}
+
+.ticket-priority-row {
+  display: flex;
   align-items: center;
-  padding: 8px 16px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.25rem;
-  cursor: pointer;
-  border-radius: 12px;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  gap: 8px;
+  margin-top: 4px;
 }
 
-.ticket-btn-primary {
-  background: #111827;
-  color: #fff;
-  border: 1px solid #111827;
+.ticket-create-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
 
-  &:hover {
-    background: #1f2937;
+@media (max-width: 640px) {
+  .ticket-create-span-2,
+  .ticket-create-span-full {
+    grid-column: 1 / -1;
   }
-}
-
-.ticket-btn-secondary {
-  background: #fff;
-  color: #111827;
-  border: 1px solid #e8eaee;
-
-  &:hover {
-    background: #f9fafb;
-  }
-}
-
-:host ::ng-deep .ticket-field .mat-form-field-wrapper {
-  margin-bottom: 0.5em;
-}
-
-:host ::ng-deep .ticket-field .mat-form-field-outline {
-  border-radius: 12px;
-}
-
-:host ::ng-deep .ticket-field .mat-form-field-flex {
-  border-radius: 12px;
 }

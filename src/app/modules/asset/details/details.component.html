@@ -1,9 +1,9 @@
 <div class="p-8" [formGroup]="assetForm">
-  <div class="ops-surface px-4 py-5 sm:p-6 flex-1 min-w-0 mb-4">
+  <div class="ow-card px-4 py-5 sm:p-6 flex-1 min-w-0 mb-4">
     <h2 class="text-xl font-semibold leading-7 text-[#111827] sm:truncate">Create Asset</h2>
   </div>
 
-  <div class="ops-surface px-4 py-5 sm:p-6 mb-4">
+  <div class="ow-card px-4 py-5 sm:p-6 mb-4">
     <div class="grid grid-cols-6 gap-6">
       <!-- Name -->
       <div class="col-span-4 sm:col-span-4">
@@ -163,7 +163,7 @@
 
   <ng-container *ngIf="assetForm.contains('laptop')">
     <ng-container *ngIf="assetForm.controls['type'].value == 'laptop'" [formGroupName]="'laptop'">
-      <div class="ops-surface px-4 py-5 sm:p-6 mb-4">
+      <div class="ow-card px-4 py-5 sm:p-6 mb-4">
         <div class="grid grid-cols-6 gap-6">
           <ng-container [formGroupName]="'system'">
             <!-- Model Name -->

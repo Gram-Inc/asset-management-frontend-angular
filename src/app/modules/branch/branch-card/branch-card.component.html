@@ -1,45 +1,45 @@
-<div class="ops-surface overflow-hidden">
-   <div class="px-5 py-4 lg:flex lg:items-center lg:justify-between">
-      <div>
-         <h3 class="text-base font-semibold text-gray-900">{{ branch.name | titlecase }}</h3>
-         <span class="ops-pill ops-pill-neutral mt-2 inline-flex">{{ branch?.branchCode }}</span>
-      </div>
-      <button type="button"
-         class="mt-3 lg:mt-0 inline-flex items-center px-3 py-1.5 text-sm font-medium text-gray-700 bg-white rounded-xl hover:bg-gray-50 focus:outline-none"
-         style="border: 1px solid #e8eaee"
-         [routerLink]="[branch._id]" *ngIf="canEdit() | async">
-         Edit
-      </button>
-   </div>
-   <div class="border-t" style="border-color: #f0f1f4">
-      <dl>
-         <div class="px-5 py-4 sm:grid sm:grid-cols-3 sm:gap-4" style="background: #fafbfc">
-            <dt class="text-sm ops-muted">Branch name</dt>
-            <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ branch.name | titlecase }}</dd>
-         </div>
-         <div class="px-5 py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-            <dt class="text-sm ops-muted">Address</dt>
-            <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-               <span class="block">{{ branch?.address1 | titlecase }}</span>
-               <span class="block">{{ branch?.address2 | titlecase }}</span>
-               <span class="block">{{ branch?.address3 | titlecase }}</span>
-               <span class="block">{{ branch?.city | titlecase }}</span>
-               <span class="block">{{ branch?.state | titlecase }}</span>
-               <span class="block font-semibold">{{ branch?.country | uppercase }}</span>
-            </dd>
-         </div>
-         <div class="px-5 py-4 sm:grid sm:grid-cols-3 sm:gap-4" style="background: #fafbfc">
-            <dt class="text-sm ops-muted">FQDN</dt>
-            <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ branch?.fqdn }}</dd>
-         </div>
-         <div class="px-5 py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-            <dt class="text-sm ops-muted">Users</dt>
-            <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ branch?.userCount }}</dd>
-         </div>
-         <div class="px-5 py-4 sm:grid sm:grid-cols-3 sm:gap-4" style="background: #fafbfc">
-            <dt class="text-sm ops-muted">Assets</dt>
-            <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ branch?.assetCount }}</dd>
-         </div>
-      </dl>
-   </div>
-</div>
+<article class="ow-card branch-card">
+  <div class="ow-card-header branch-card__header">
+    <div class="min-w-0">
+      <h3 class="ow-card-title">{{ branch.name | titlecase }}</h3>
+      <ow-pill tone="neutral">{{ branch?.branchCode }}</ow-pill>
+    </div>
+    <a
+      class="ow-btn ow-btn--brand ow-btn--sm"
+      [routerLink]="[branch._id]"
+      *ngIf="canEdit() | async"
+    >
+      Edit
+    </a>
+  </div>
+  <hr class="ow-divider" />
+  <dl class="branch-card__spec">
+    <div class="branch-card__row">
+      <dt class="caption">Branch name</dt>
+      <dd class="ow-field-value">{{ branch.name | titlecase }}</dd>
+    </div>
+    <div class="branch-card__row">
+      <dt class="caption">Address</dt>
+      <dd class="ow-field-value">
+        <span *ngIf="branch?.address1" class="block">{{ branch?.address1 | titlecase }}</span>
+        <span *ngIf="branch?.address2" class="block">{{ branch?.address2 | titlecase }}</span>
+        <span *ngIf="branch?.address3" class="block">{{ branch?.address3 | titlecase }}</span>
+        <span *ngIf="branch?.city" class="block">{{ branch?.city | titlecase }}</span>
+        <span *ngIf="branch?.state" class="block">{{ branch?.state | titlecase }}</span>
+        <span *ngIf="branch?.country" class="block branch-card__country">{{ branch?.country | uppercase }}</span>
+      </dd>
+    </div>
+    <div class="branch-card__row">
+      <dt class="caption">FQDN</dt>
+      <dd class="ow-field-value mono">{{ branch?.fqdn || "—" }}</dd>
+    </div>
+    <div class="branch-card__row">
+      <dt class="caption">Users</dt>
+      <dd class="ow-field-value tabular">{{ branch?.userCount ?? 0 }}</dd>
+    </div>
+    <div class="branch-card__row">
+      <dt class="caption">Assets</dt>
+      <dd class="ow-field-value tabular">{{ branch?.assetCount ?? 0 }}</dd>
+    </div>
+  </dl>
+</article>

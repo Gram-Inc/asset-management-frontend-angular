@@ -1,100 +1,134 @@
-<div *ngIf="user$ | async as user; else noUser" class="studio-shell">
+<div *ngIf="user$ | async as user; else noUser" class="ow-shell">
    <mat-drawer-container class="main-container" autosize [hasBackdrop]="mode === 'over'">
       <mat-drawer #drawer class="sidenav" [class.wide]="showLabels" [mode]="mode" opened="true">
-         <nav class="rail-nav" [class.labeled]="showLabels" aria-label="Primary">
-            <app-aside [routerString]="'/dashboard'" *ngIf="checkLevel('level1') | async" [svgIcon]="'feather:home'"
-               [name]="'Dashboard'" [showTip]="!showLabels"></app-aside>
-            <app-aside [routerString]="'/home'" *ngIf="!(checkLevel('level1') | async)" [svgIcon]="'feather:home'"
-               [name]="'Home'" [showTip]="!showLabels"></app-aside>
+         <div class="side-inner">
+            <a class="side-brand" [routerLink]="(checkLevel('level1') | async) ? '/dashboard' : '/home'"
+               aria-label="Ownure, go to overview">
+               <ow-logo *ngIf="showLabels" [size]="22" [tone]="(isDark$ | async) ? 'dark' : 'light'"></ow-logo>
+               <ow-mark *ngIf="!showLabels" [size]="24" [tone]="(isDark$ | async) ? 'dark' : 'light'"
+                  title="Ownure"></ow-mark>
+            </a>
 
-            <app-aside [routerString]="'/asset'" *ngIf="(checkAsset() | async) && !(checkLevel('level1') | async)"
-               [svgIcon]="'feather:layers'" [name]="'Asset'" [showTip]="!showLabels"></app-aside>
+            <nav class="rail-nav" [class.labeled]="showLabels" aria-label="Primary">
+               <app-aside [routerString]="'/dashboard'" *ngIf="checkLevel('level1') | async"
+                  [svgIcon]="'lucide:layout-dashboard'" [name]="'Overview'" [showTip]="!showLabels"></app-aside>
+               <app-aside [routerString]="'/home'" *ngIf="!(checkLevel('level1') | async)"
+                  [svgIcon]="'lucide:layout-dashboard'" [name]="'Overview'" [showTip]="!showLabels"></app-aside>
 
-            <ng-container *ngIf="(checkAsset() | async) && (checkLevel('level1') | async)">
-               <button type="button" class="side-link" [class.active]="sectionActive('/asset')"
-                  [matMenuTriggerFor]="assetMenu" matTooltip="Asset" [matTooltipDisabled]="showLabels"
-                  matTooltipPosition="right" aria-label="Asset">
-                  <mat-icon [svgIcon]="'feather:layers'"></mat-icon>
-                  <span>Asset</span>
-                  <mat-icon class="chevron" [svgIcon]="'heroicons_outline:chevron-right'"></mat-icon>
-               </button>
-               <mat-menu #assetMenu="matMenu" xPosition="after" panelClass="rail-menu">
-                  <a mat-menu-item routerLink="/asset" [class.rail-on]="isAssetManage()">Manage</a>
-                  <a mat-menu-item routerLink="/asset/scanned" [class.rail-on]="isAssetScanned()">Scanned</a>
-               </mat-menu>
-            </ng-container>
+               <app-aside [routerString]="'/asset'" *ngIf="(checkAsset() | async) && !(checkLevel('level1') | async)"
+                  [svgIcon]="'lucide:laptop'" [name]="'Assets'" [showTip]="!showLabels"></app-aside>
 
-            <app-aside *ngIf="checkTicket() | async" [routerString]="'/ticket'" [svgIcon]="'heroicons_outline:ticket'"
-               [name]="'Ticket'" [showTip]="!showLabels"></app-aside>
+               <ng-container *ngIf="(checkAsset() | async) && (checkLevel('level1') | async)">
+                  <button type="button" class="side-link" [class.active]="sectionActive('/asset')"
+                     [matMenuTriggerFor]="assetMenu" matTooltip="Assets" [matTooltipDisabled]="showLabels"
+                     matTooltipPosition="right" aria-label="Assets">
+                     <mat-icon svgIcon="lucide:laptop"></mat-icon>
+                     <span>Assets</span>
+                     <mat-icon class="chevron" svgIcon="lucide:chevron-right"></mat-icon>
+                  </button>
+                  <mat-menu #assetMenu="matMenu" xPosition="after" panelClass="rail-menu">
+                     <a mat-menu-item routerLink="/asset" [class.rail-on]="isAssetManage()">All assets</a>
+                     <a mat-menu-item routerLink="/asset/scanned" [class.rail-on]="isAssetScanned()">Scanned</a>
+                  </mat-menu>
+               </ng-container>
 
-            <ng-container *ngIf="checkUAM() | async">
-               <button type="button" class="side-link" [class.active]="sectionActive('/uam')"
-                  [matMenuTriggerFor]="uamMenu" matTooltip="U.A.M" [matTooltipDisabled]="showLabels"
-                  matTooltipPosition="right" aria-label="User access management">
-                  <mat-icon [svgIcon]="'feather:file-text'"></mat-icon>
-                  <span>U.A.M</span>
-                  <mat-icon class="chevron" [svgIcon]="'heroicons_outline:chevron-right'"></mat-icon>
-               </button>
-               <mat-menu #uamMenu="matMenu" xPosition="after" panelClass="rail-menu">
-                  <a mat-menu-item routerLink="/uam" [class.rail-on]="isUamManage()">Manage</a>
-                  <a mat-menu-item *ngIf="canCreateUAM() | async" routerLink="/uam/create" [class.rail-on]="isUamCreate()">Create</a>
-               </mat-menu>
-            </ng-container>
+               <app-aside *ngIf="checkTicket() | async" [routerString]="'/ticket'" [svgIcon]="'lucide:ticket'"
+                  [name]="'Tickets'" [showTip]="!showLabels"></app-aside>
 
-            <app-aside *ngIf="checkAudit() | async" [routerString]="'/audit'"
-               [svgIcon]="'heroicons_outline:clipboard-check'" [name]="'Audit'" [showTip]="!showLabels"></app-aside>
+               <app-aside [routerString]="'/task'" [svgIcon]="'lucide:list-checks'" [name]="'Tasks'"
+                  [badge]="openTodoCount$ | async" [showTip]="!showLabels"></app-aside>
 
-            <div class="rail-gap"
-               *ngIf="(checkUser() | async) || (checkVendor() | async) || (checkBranch() | async) || (checkDepartment() | async)">
-            </div>
+               <ng-container *ngIf="checkUAM() | async">
+                  <button type="button" class="side-link" [class.active]="sectionActive('/uam')"
+                     [matMenuTriggerFor]="uamMenu" matTooltip="Access" [matTooltipDisabled]="showLabels"
+                     matTooltipPosition="right" aria-label="Access requests">
+                     <mat-icon svgIcon="lucide:key-round"></mat-icon>
+                     <span>Access</span>
+                     <mat-icon class="chevron" svgIcon="lucide:chevron-right"></mat-icon>
+                  </button>
+                  <mat-menu #uamMenu="matMenu" xPosition="after" panelClass="rail-menu">
+                     <a mat-menu-item routerLink="/uam" [class.rail-on]="isUamManage()">All requests</a>
+                     <a mat-menu-item *ngIf="canCreateUAM() | async" routerLink="/uam/create"
+                        [class.rail-on]="isUamCreate()">New request</a>
+                  </mat-menu>
+               </ng-container>
 
-            <app-aside *ngIf="checkUser() | async" [routerString]="'/user'" [svgIcon]="'feather:users'" [name]="'User'"
-               [showTip]="!showLabels"></app-aside>
-            <app-aside *ngIf="checkVendor() | async" [routerString]="'/vendor'"
-               [svgIcon]="'heroicons_outline:identification'" [name]="'Vendor'" [showTip]="!showLabels"></app-aside>
-            <app-aside *ngIf="checkBranch() | async" [routerString]="'/branch'"
-               [svgIcon]="'heroicons_outline:office-building'" [name]="'Branch'" [showTip]="!showLabels"></app-aside>
-            <app-aside *ngIf="checkDepartment() | async" [routerString]="'/department'"
-               [svgIcon]="'heroicons_outline:user-group'" [name]="'Department'" [showTip]="!showLabels"></app-aside>
+               <app-aside *ngIf="checkAudit() | async" [routerString]="'/audit'" [svgIcon]="'lucide:clipboard-check'"
+                  [name]="'Audits'" [showTip]="!showLabels"></app-aside>
 
-            <div class="rail-gap" *ngIf="(checkLevel('level1') | async) || (checkSetting() | async)"></div>
+               <div class="rail-gap" role="separator"
+                  *ngIf="(checkUser() | async) || (checkVendor() | async) || (checkBranch() | async) || (checkDepartment() | async) || (checkLevel('level1') | async)">
+               </div>
 
-            <app-aside *ngIf="checkLevel('level1') | async" [routerString]="'/report'" [svgIcon]="'feather:activity'"
-               [name]="'Report'" [showTip]="!showLabels"></app-aside>
-            <app-aside *ngIf="checkSetting() | async" [routerString]="'/setting'" [svgIcon]="'feather:sliders'"
-               [name]="'Setting'" [showTip]="!showLabels"></app-aside>
+               <app-aside *ngIf="checkUser() | async" [routerString]="'/user'" [svgIcon]="'lucide:users'"
+                  [name]="'People'" [showTip]="!showLabels"></app-aside>
+               <app-aside *ngIf="checkBranch() | async" [routerString]="'/branch'" [svgIcon]="'lucide:building-2'"
+                  [name]="'Offices'" [showTip]="!showLabels"></app-aside>
+               <app-aside *ngIf="checkDepartment() | async" [routerString]="'/department'"
+                  [svgIcon]="'lucide:network'" [name]="'Departments'" [showTip]="!showLabels"></app-aside>
+               <app-aside *ngIf="checkVendor() | async" [routerString]="'/vendor'" [svgIcon]="'lucide:store'"
+                  [name]="'Vendors'" [showTip]="!showLabels"></app-aside>
+               <app-aside *ngIf="checkLevel('level1') | async" [routerString]="'/report'"
+                  [svgIcon]="'lucide:chart-column'" [name]="'Reports'" [showTip]="!showLabels"></app-aside>
+               <app-aside *ngIf="checkSetting() | async" [routerString]="'/setting'" [svgIcon]="'lucide:settings'"
+                  [name]="'Settings'" [showTip]="!showLabels"></app-aside>
+            </nav>
 
             <button *ngIf="mode === 'side'" type="button" class="side-link rail-toggle" (click)="toggleNav()"
-               [attr.aria-label]="navExpanded ? 'Collapse navigation' : 'Expand navigation'">
-               <mat-icon [svgIcon]="'heroicons_outline:view-boards'"></mat-icon>
-               <span>{{ navExpanded ? 'Collapse' : 'Expand' }}</span>
+               [matTooltip]="navExpanded ? 'Collapse' : 'Expand'" [matTooltipDisabled]="showLabels"
+               matTooltipPosition="right" [attr.aria-label]="navExpanded ? 'Collapse navigation' : 'Expand navigation'"
+               [attr.aria-expanded]="navExpanded">
+               <mat-icon [svgIcon]="navExpanded ? 'lucide:panel-left-close' : 'lucide:panel-left-open'"></mat-icon>
+               <span>Collapse</span>
             </button>
-         </nav>
+         </div>
       </mat-drawer>
 
       <div class="content-canvas">
-         <header class="studio-head">
-            <button *ngIf="mode === 'over'" mat-icon-button type="button" (click)="toggleDrawer()" aria-label="Open navigation">
-               <mat-icon class="topIcon" svgIcon="heroicons_outline:menu-alt-1"></mat-icon>
+         <header class="ow-topbar">
+            <button *ngIf="mode === 'over'" type="button" class="ow-icon-btn" (click)="toggleDrawer()"
+               aria-label="Open navigation">
+               <mat-icon svgIcon="lucide:menu"></mat-icon>
             </button>
-            <span class="mark-well">
-               <img class="mark" src="../assets/logo/rikielR.svg" alt="" width="22" height="22" />
-            </span>
-            <span class="head-rule" aria-hidden="true"></span>
-            <h1 class="studio-title">{{ pageTitle }}</h1>
+            <h1 class="page-title topbar-title">{{ pageTitle }}</h1>
             <span class="toolbar-spacer"></span>
-            <FullScreen [iconTpl]="icon" class="head-icon">
-               <ng-template #icon>
-                  <mat-icon class="topIcon" svgIcon="heroicons_outline:arrows-expand"></mat-icon>
-               </ng-template>
-            </FullScreen>
-            <div class="who">
-               <div class="who-copy">
-                  <div class="who-name">{{ user.firstName }} {{ user.lastName }}</div>
-                  <div class="who-mail">{{ user.email }}</div>
+
+            <form *ngIf="checkAsset() | async" class="topbar-search" role="search" (submit)="search($event)">
+               <mat-icon svgIcon="lucide:search" aria-hidden="true"></mat-icon>
+               <input type="search" name="q" [(ngModel)]="searchText" placeholder="Search assets…"
+                  aria-label="Search assets" autocomplete="off" />
+            </form>
+
+            <button type="button" class="ow-icon-btn bell" [matMenuTriggerFor]="notifMenu"
+               [attr.aria-label]="(unreadCount$ | async) ? 'Notifications, ' + (unreadCount$ | async) + ' unread' : 'Notifications'">
+               <mat-icon svgIcon="lucide:bell"></mat-icon>
+               <span *ngIf="unreadCount$ | async" class="bell-dot" aria-hidden="true"></span>
+            </button>
+            <mat-menu #notifMenu="matMenu" xPosition="before" class="ow-notif-menu">
+               <div class="notif-head" (click)="$event.stopPropagation()">
+                  <span class="section-title">Notifications</span>
+                  <button *ngIf="unreadCount$ | async" type="button" class="ow-btn ow-btn--ghost ow-btn--sm"
+                     (click)="markAllRead()">Mark all read</button>
                </div>
-               <user class="toolbar-action"></user>
-            </div>
+               <ng-container *ngIf="notifications$ | async as items">
+                  <button *ngFor="let n of items" mat-menu-item class="notif-item" [class.is-unread]="!n.readAt"
+                     (click)="openNotification(n)">
+                     <span class="ow-icon-tile notif-icon"><mat-icon svgIcon="lucide:list-checks"></mat-icon></span>
+                     <span class="notif-copy">
+                        <span class="notif-title">{{ n.title }}</span>
+                        <span *ngIf="n.body" class="notif-body">{{ n.body }}</span>
+                        <span class="caption">{{ n.createdAt | owRelative: 'ago' }}</span>
+                     </span>
+                  </button>
+                  <div *ngIf="!items.length" class="notif-empty" (click)="$event.stopPropagation()">
+                     <mat-icon svgIcon="lucide:bell-off"></mat-icon>
+                     <span class="ow-empty-title">You're all caught up</span>
+                     <span class="caption">Task assignments show up here.</span>
+                  </div>
+               </ng-container>
+            </mat-menu>
+
+            <user class="toolbar-action"></user>
          </header>
          <app-loading-bar></app-loading-bar>
          <div class="content-scroll">
@@ -102,6 +136,7 @@
          </div>
       </div>
    </mat-drawer-container>
+   <ow-toast-host></ow-toast-host>
 </div>
 <ng-template #noUser>
    <router-outlet></router-outlet>

@@ -14,6 +14,7 @@ export class AsideComponent implements OnInit {
   @Input() routerString: string;
   @Input() isDisabled: boolean = false;
   @Input() showTip = false;
+  @Input() badge: number | null = null;
   active: boolean = false;
   private _unsubscribeAll: Subject<any> = new Subject<any>();
 

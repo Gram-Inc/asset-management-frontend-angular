@@ -6,12 +6,19 @@ import { Component, Input, OnInit } from "@angular/core";
   styleUrls: ["./title-card.component.scss"],
 })
 export class TitleCardComponent implements OnInit {
-  @Input() icon: any;
-  @Input() title: any;
-  @Input() value: any;
-  @Input() bgColor: any;
-  @Input() color: any;
-  constructor() {}
+  /** @deprecated Use tone; kept for existing bindings */
+  @Input() icon: string;
+  @Input() title: string;
+  @Input() value: number | string;
+  /** @deprecated Token styling is handled via tone */
+  @Input() bgColor?: string;
+  /** @deprecated Token styling is handled via tone */
+  @Input() color?: string;
+  @Input() tone: "default" | "warning" = "default";
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    if (this.color?.includes("orange") || this.bgColor?.includes("orange")) {
+      this.tone = "warning";
+    }
+  }
 }

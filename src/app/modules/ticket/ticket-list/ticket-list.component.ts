@@ -1,203 +1,145 @@
-import
-{
-   AfterViewInit,
+import {
    ChangeDetectorRef,
    Component,
+   Input,
    OnDestroy,
    OnInit,
-   ViewChild,
-   ViewEncapsulation,
 } from "@angular/core";
-import { UntypedFormBuilder, UntypedFormControl, FormGroup, Validators } from "@angular/forms";
-import { MatDialog } from "@angular/material/dialog";
-import { MatPaginator } from "@angular/material/paginator";
-import { MatSort } from "@angular/material/sort";
-import { merge, Observable, of, Subject } from "rxjs";
-import { debounceTime, map, switchMap, takeUntil } from "rxjs/operators";
+import { UntypedFormControl } from "@angular/forms";
+import { PageEvent } from "@angular/material/paginator";
+import { Router } from "@angular/router";
+import { EMPTY, merge, Observable, Subject } from "rxjs";
+import { catchError, debounceTime, finalize, switchMap, takeUntil, tap } from "rxjs/operators";
 import { IPagination } from "src/app/core/asset/asset.types";
+import { IDTO } from "src/app/core/dto/dto.types";
 import { TicketService } from "src/app/core/ticket/ticket.service";
 import { ITicket } from "src/app/core/ticket/ticket.types";
-import { UserService } from "src/app/core/user/user.service";
-import { RikielConfirmationService } from "src/app/custom/confirmation/confirmation.service";
 
 @Component({
    selector: "ticket-list",
    templateUrl: "./ticket-list.component.html",
-   styleUrls: ["./ticket-list.component.scss"],
 })
-export class TicketListComponent implements OnInit
+export class TicketListComponent implements OnInit, OnDestroy
 {
-   @ViewChild(MatPaginator) private _paginator: MatPaginator;
-   @ViewChild(MatSort) private _sort: MatSort;
+   @Input() searchControl: UntypedFormControl = new UntypedFormControl("");
+   @Input() statusControl: UntypedFormControl = new UntypedFormControl("");
 
-   private _unsubscribeAll: Subject<any> = new Subject<any>();
-   tickets$: Observable<ITicket[]>;
-   types: string[];
+   private _unsubscribeAll: Subject<void> = new Subject<void>();
+   private _reload$ = new Subject<void>();
+
+   tickets: ITicket[] = [];
    pagination: IPagination;
-   selectedAsset: ITicket | null = null;
-   flashMessage: "success" | "error" | null = null;
-
-   isLoading: boolean = false;
-   searchCtrl: UntypedFormControl = new UntypedFormControl("");
+   pageIndex = 0;
+   pageSize = 10;
+   isLoading = false;
+   loadError = false;
 
    constructor(
       private _ticketService: TicketService,
-      private _formBuilder: UntypedFormBuilder,
       private _changeDetectorRef: ChangeDetectorRef,
-      private _rikielConfirmationService: RikielConfirmationService,
-      private _matDialog: MatDialog,
-      private _userService: UserService
+      private _router: Router
    ) { }
 
    ngOnInit(): void
    {
-      // If Search value changes
-      this.searchCtrl.valueChanges
+      merge(this.searchControl.valueChanges, this.statusControl.valueChanges)
+         .pipe(debounceTime(300), takeUntil(this._unsubscribeAll))
+         .subscribe(() =>
+         {
+            this.pageIndex = 0;
+            this._reload$.next();
+         });
+
+      this._reload$
          .pipe(
-            takeUntil(this._unsubscribeAll),
-            debounceTime(300),
-            switchMap((query) =>
-            {
-               this.isLoading = true;
-               return this._ticketService.getTickets(1, 10, query);
-            }),
-            map(() =>
-            {
-               this.isLoading = false;
-            })
+            switchMap(() => this.loadTickets()),
+            takeUntil(this._unsubscribeAll)
          )
          .subscribe();
 
-      // Get the Assets
-      this.tickets$ = this._ticketService.tickets$;
-
-      this._ticketService.pagination$
-         .pipe(takeUntil(this._unsubscribeAll))
-         .subscribe((paginationResponse: IPagination) => (this.pagination = paginationResponse));
+      this._reload$.next();
    }
 
-   ngAfterViewInit(): void
-   {
-      if (this._sort && this._paginator)
-      {
-         // Set the initial sort
-         /* this._sort.sort({
-           id: "name",
-           start: "asc",
-           disableClear: true,
-         }); */
-
-         // Mark for check
-         this._changeDetectorRef.markForCheck();
-
-         // If the ticket changes the sort order...
-         this._sort.sortChange.pipe(takeUntil(this._unsubscribeAll)).subscribe(() =>
-         {
-            // Reset back to the first page
-            this._paginator.pageIndex = 0;
-         });
-
-         // Get products if sort or page changes
-         merge(this._sort.sortChange, this._paginator.page)
-            .pipe(
-               switchMap(() =>
-               {
-                  this.isLoading = true;
-                  return this._ticketService.getTickets(
-                     this._paginator.pageIndex + 1,
-                     this._paginator.pageSize
-                     /* "",
-                     "",
-                     "",
-                     this._sort.direction,
-                     this._sort.active */
-                  );
-               }),
-               map(() =>
-               {
-                  this.isLoading = false;
-               })
-            )
-            .subscribe();
-      }
-   }
-   /**
-    * On destroy
-    */
    ngOnDestroy(): void
    {
-      // Unsubscribe from all subscriptions
       this._unsubscribeAll.next();
       this._unsubscribeAll.complete();
    }
 
-   openDetail(ast: ITicket)
+   loadTickets(): Observable<IDTO>
    {
-      //Open Ticket Detail Page
+      this.isLoading = true;
+      this.loadError = false;
+      return this._ticketService
+         .getTickets(
+            this.pageIndex + 1,
+            this.pageSize,
+            this.searchControl.value || "",
+            this.statusControl.value || ""
+         )
+         .pipe(
+            tap((response: IDTO) =>
+            {
+               this.tickets = response.data || [];
+               this.pagination = {
+                  limit: response.limit,
+                  page: response.page - 1,
+                  totalPage: response.totalPage,
+                  totalData: response.totaldata,
+               };
+            }),
+            catchError(() =>
+            {
+               this.loadError = true;
+               return EMPTY;
+            }),
+            finalize(() =>
+            {
+               this.isLoading = false;
+               this._changeDetectorRef.markForCheck();
+            })
+         );
    }
-   /**
-    * Show flash message
-    */
-   showFlashMessage(type: "success" | "error"): void
+
+   reload(): void
    {
-      // Show the message
-      this.flashMessage = type;
-
-      // Mark for check
-      this._changeDetectorRef.markForCheck();
-
-      // Hide it after 3 seconds
-      setTimeout(() =>
-      {
-         this.flashMessage = null;
-
-         // Mark for check
-         this._changeDetectorRef.markForCheck();
-      }, 3000);
+      this._reload$.next();
    }
 
-   /**
-    * Track by function for ngFor loops
-    *
-    * @param index
-    * @param item
-    */
-   trackByFn(index: number, item: any): any
+   onPage(event: PageEvent): void
    {
-      return item._id || index;
+      this.pageIndex = event.pageIndex;
+      this.pageSize = event.pageSize;
+      this._reload$.next();
    }
 
-   // Check For Branch Code
-   getBranchShortCode(obj: any)
+   get hasFilters(): boolean
    {
-      if (obj) return typeof obj === "object" ? obj.branchCode : "-";
-      return "NULL";
+      return !!(this.searchControl.value || this.statusControl.value);
    }
-   getTicketName(ticket: ITicket) { }
-   getDepartmentCode(ticket: ITicket)
+
+   clearFilters(): void
    {
-      // if (ticket.departmentId && typeof ticket.departmentId == "object") return ticket.departmentId.name;
-      // return "-";
+      this.searchControl.setValue("", { emitEvent: false });
+      this.statusControl.setValue("", { emitEvent: false });
+      this.pageIndex = 0;
+      this._reload$.next();
    }
-   getTrimmedWork(word: string)
+
+   goCreate(): void
    {
-      if (word.length > 55) return word.substring(0, 55) + '...'
+      this._router.navigate(["/ticket/create"]);
+   }
+
+   trackByFn(index: number, item: ITicket): string
+   {
+      return item._id || String(index);
+   }
+
+   getTrimmedWork(word: string): string
+   {
+      if (!word) return "";
+      if (word.length > 55) return `${word.substring(0, 55)}…`;
       return word;
-   }
-   getAssignedToUser(ticket: ITicket)
-   {
-      if (ticket.assignedToUserId) {
-         if (typeof ticket.assignedToUserId === 'object' && ticket.assignedToUserId !== null) {
-            const user = ticket.assignedToUserId;
-            return of((user.firstName || '') + ' ' + (user.lastName || '')).pipe(map(name => name.trim() || 'N/A'));
-         }
-         const assignedToUserId = typeof ticket.assignedToUserId === 'string'
-            ? ticket.assignedToUserId
-            : (ticket.assignedToUserId?._id || '');
-         if (assignedToUserId) {
-            return this._userService.getUserById(assignedToUserId).pipe(map(x => x.firstName + ' ' + x.lastName))
-         }
-      }
-      return of('N/A')
    }
 }

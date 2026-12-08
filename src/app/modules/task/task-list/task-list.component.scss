@@ -1,0 +1,50 @@
+.task-list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.task-list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+  justify-content: flex-end;
+  min-width: 240px;
+}
+
+.task-list-search {
+  flex: 1;
+  min-width: 200px;
+  max-width: 320px;
+}
+
+.is-overdue {
+  color: var(--danger-text);
+  font-weight: 600;
+}
+
+.is-refreshing {
+  opacity: 0.6;
+  transition: opacity 120ms var(--ease-ownure);
+}
+
+@media (max-width: 720px) {
+  .task-list-filters {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .task-list-search {
+    max-width: none;
+    flex: 1 1 100%;
+  }
+
+  .task-list-filters .ow-select {
+    flex: 1;
+    min-width: 0;
+  }
+}

@@ -1,0 +1,136 @@
+<div class="ow-page">
+   <div class="ow-page-header">
+      <div class="min-w-0">
+         <h2 class="entity-title">Tasks</h2>
+         <p class="caption">
+            <ng-container *ngIf="!isLoading && !loadError; else countPlaceholder">
+               <span class="tabular">{{ total }}</span> task{{ total === 1 ? "" : "s" }}
+               <ng-container *ngIf="hasFilters"> match your filters</ng-container>
+            </ng-container>
+            <ng-template #countPlaceholder>Work tracked across your team</ng-template>
+         </p>
+      </div>
+      <div class="ow-toolbar">
+         <a *ngIf="canCreate$ | async" class="ow-btn ow-btn--primary" routerLink="/task/create">
+            <mat-icon svgIcon="lucide:plus"></mat-icon>
+            New task
+         </a>
+      </div>
+   </div>
+
+   <div class="ow-card ow-card--flush">
+      <div class="task-list-toolbar">
+         <div class="ow-segmented" role="tablist" aria-label="Task scope">
+            <button type="button" role="tab" [class.is-active]="scope === 'mine'" (click)="setScope('mine')">My to-dos</button>
+            <button type="button" role="tab" [class.is-active]="scope === 'created'" (click)="setScope('created')">Created by me</button>
+            <button
+               *ngIf="canSeeAll$ | async"
+               type="button"
+               role="tab"
+               [class.is-active]="scope === 'all'"
+               (click)="setScope('all')"
+            >All tasks</button>
+         </div>
+
+         <div class="task-list-filters">
+            <div class="ow-search task-list-search">
+               <mat-icon svgIcon="lucide:search"></mat-icon>
+               <label class="sr-only" for="task-search">Search tasks</label>
+               <input id="task-search" class="ow-input" type="search" [formControl]="searchCtrl" placeholder="Search by title or code" />
+            </div>
+            <label class="sr-only" for="task-status">Status</label>
+            <select id="task-status" class="ow-select" [formControl]="statusFilter">
+               <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
+            </select>
+         </div>
+      </div>
+
+      <hr class="ow-divider" />
+
+      <div *ngIf="isLoading && !tasks.length" class="p-5">
+         <ow-skeleton variant="rows" [count]="6"></ow-skeleton>
+      </div>
+
+      <ow-error-state *ngIf="!isLoading && loadError" title="Couldn't load tasks" (retry)="reload()"></ow-error-state>
+
+      <ng-container *ngIf="!loadError && !(isLoading && !tasks.length)">
+         <ng-container *ngIf="tasks.length; else emptyState">
+            <div class="ow-table-wrap" [class.is-refreshing]="isLoading">
+               <table class="ow-table">
+                  <thead>
+                     <tr>
+                        <th scope="col">Task</th>
+                        <th scope="col">Assignees</th>
+                        <th scope="col">Deadline</th>
+                        <th scope="col">Priority</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="num">Checklist</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr
+                        *ngFor="let task of tasks; trackBy: trackById"
+                        class="is-clickable"
+                        (click)="openTask(task)"
+                     >
+                        <td>
+                           <a class="primary-cell" [routerLink]="['/task', task._id]" (click)="$event.stopPropagation()">{{ task.title }}</a>
+                           <span class="ow-row-meta tabular">{{ task.code }}</span>
+                        </td>
+                        <td>
+                           <ow-avatar-stack *ngIf="assigneesOf(task).length; else noAssignees" [people]="assigneesOf(task)"></ow-avatar-stack>
+                           <ng-template #noAssignees><span class="caption">Unassigned</span></ng-template>
+                        </td>
+                        <td class="whitespace-nowrap">
+                           <ng-container *ngIf="task.deadline; else noDeadline">
+                              <span
+                                 class="tabular"
+                                 [class.is-overdue]="overdue(task)"
+                                 [attr.title]="task.deadline | owDate: 'datetime'"
+                              >{{ task.deadline | owRelative: 'due' }}</span>
+                           </ng-container>
+                           <ng-template #noDeadline><span class="caption">—</span></ng-template>
+                        </td>
+                        <td><ow-priority-pill [priority]="task.priority"></ow-priority-pill></td>
+                        <td><ow-status-pill kind="task" [status]="task.status"></ow-status-pill></td>
+                        <td class="num tabular">{{ checklistLabel(task) }}</td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+         </ng-container>
+
+         <ng-template #emptyState>
+            <ow-empty-state
+               *ngIf="hasFilters; else noTasks"
+               icon="lucide:search"
+               title="No tasks match these filters"
+               caption="Try another search term, or clear the filters."
+               actionLabel="Clear filters"
+               (action)="clearFilters()"
+            ></ow-empty-state>
+            <ng-template #noTasks>
+               <ow-empty-state
+                  icon="lucide:list-checks"
+                  title="No tasks yet"
+                  caption="Create a task to track work across your team."
+                  [actionLabel]="(canCreate$ | async) ? 'New task' : null"
+                  (action)="createTask()"
+               ></ow-empty-state>
+            </ng-template>
+         </ng-template>
+      </ng-container>
+
+      <ng-container *ngIf="total > 0 && !loadError">
+         <hr class="ow-divider" />
+         <mat-paginator
+            [length]="total"
+            [pageSize]="pageSize"
+            [pageIndex]="pageIndex"
+            [pageSizeOptions]="[5, 10, 25, 50]"
+            (page)="onPage($event)"
+            aria-label="Task pages"
+         ></mat-paginator>
+      </ng-container>
+   </div>
+</div>

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ViewChild } from "@angular/core";
+import { Component, Input, OnChanges, OnInit, SimpleChanges, ViewChild } from "@angular/core";
 import { INewJoineeDashboard, IUserDashboard } from "src/app/core/dashboard/dashboard.types";
 import { MatSort } from "@angular/material/sort";
 import { MatTableDataSource } from "@angular/material/table";
@@ -8,7 +8,7 @@ import { MatTableDataSource } from "@angular/material/table";
   templateUrl: "./new-joinee-status-table.component.html",
   styleUrls: ["./new-joinee-status-table.component.scss"],
 })
-export class NewJoineeStatusTableComponent implements OnInit {
+export class NewJoineeStatusTableComponent implements OnInit, OnChanges {
   @Input() data: IUserDashboard;
   @ViewChild("recentTransactionsTable", { read: MatSort }) recentTransactionsTableMatSort: MatSort;
   recentTransactionsDataSource: MatTableDataSource<INewJoineeDashboard> = new MatTableDataSource();
@@ -16,7 +16,17 @@ export class NewJoineeStatusTableComponent implements OnInit {
   constructor() {}
 
   ngOnInit(): void {
-    this.recentTransactionsDataSource.data = this.data.thisWeekNewJoinees;
+    this.syncRows();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.data) {
+      this.syncRows();
+    }
+  }
+
+  private syncRows(): void {
+    this.recentTransactionsDataSource.data = this.data?.thisWeekNewJoinees || [];
   }
 
   /**
@@ -26,6 +36,6 @@ export class NewJoineeStatusTableComponent implements OnInit {
    * @param item
    */
   trackByFn(index: number, item: any): any {
-    return item.id || index;
+    return item._id || index;
   }
 }

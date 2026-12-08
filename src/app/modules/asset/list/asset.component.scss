@@ -1,0 +1,14 @@
+.asset-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.asset-user-link {
+  padding-left: 0;
+  padding-right: 0;
+  min-height: 0;
+  font-weight: 500;
+  color: var(--brand);
+}

@@ -204,4 +204,33 @@ export class UamService
          )
       );
    }
+
+   /** Workflow actions; each returns the updated request and refreshes `uam$`. */
+   assignUamNumber(_id: string, uamNumber: string): Observable<IUAM>
+   {
+      return this._workflow(`assign-uam-number/${_id}`, { uamNumber });
+   }
+
+   approveByLineManager(_id: string): Observable<IUAM>
+   {
+      return this._workflow(`approval-from-line-manager/${_id}`, {});
+   }
+
+   closeUam(_id: string, note?: string): Observable<IUAM>
+   {
+      return this._workflow(`close-uam/${_id}`, note ? { note } : {});
+   }
+
+   rejectUam(_id: string, note?: string): Observable<IUAM>
+   {
+      return this._workflow(`reject-uam/${_id}`, note ? { note } : {});
+   }
+
+   private _workflow(path: string, body: object): Observable<IUAM>
+   {
+      const id = path.split("/").pop() as string;
+      return this._httpClient.put<IDTO>(`${this._baseUrl}/user-access-management/${path}`, body).pipe(
+         switchMap(() => this.getUAMById(id))
+      );
+   }
 }

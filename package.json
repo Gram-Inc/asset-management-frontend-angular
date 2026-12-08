@@ -4,10 +4,11 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "node set-env.ts && ng build --configuration=production",
+    "build": "node set-env.ts && node scripts/build-lucide-sprite.cjs && ng build --configuration=production",
     "deploy": "node scripts/deploy.cjs",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "icons": "node scripts/build-lucide-sprite.cjs"
   },
   "private": true,
   "dependencies": {
@@ -51,6 +52,7 @@
     "karma-coverage": "~2.0.3",
     "karma-jasmine": "~4.0.0",
     "karma-jasmine-html-reporter": "^1.5.0",
+    "lucide-static": "^0.460.0",
     "postcss": "^8.4.4",
     "source-map-explorer": "^2.5.2",
     "typescript": "~4.8.4",

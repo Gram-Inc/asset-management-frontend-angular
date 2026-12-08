@@ -13,6 +13,7 @@ import {
   ICreateAuditDto,
   ICompleteAuditDto,
   IPagination,
+  IScanAuditAssetDto,
 } from "./audit.types";
 
 @Injectable({
@@ -143,6 +144,20 @@ export class AuditService {
         assetId,
         comment,
       })
+      .pipe(map((response: IDTO) => response.data));
+  }
+
+  /** Scan by asset id or asset code (the backend resolves the code). */
+  scanAuditAsset(
+    auditId: string,
+    payload: IScanAuditAssetDto
+  ): Observable<IAuditAsset> {
+    const body: IScanAuditAssetDto = {};
+    if (payload.assetId) body.assetId = payload.assetId;
+    else if (payload.assetCode) body.assetCode = payload.assetCode;
+    if (payload.comment) body.comment = payload.comment;
+    return this._httpClient
+      .post<IDTO>(`${this._baseUrl}/mobile/audit/${auditId}/scan`, body)
       .pipe(map((response: IDTO) => response.data));
   }
 

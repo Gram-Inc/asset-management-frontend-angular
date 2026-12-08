@@ -1,13 +1,14 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { catchError, finalize, takeUntil } from 'rxjs/operators';
+import { of } from 'rxjs';
 import { AssetService } from 'src/app/core/asset/asset.service';
 import { IAsset } from 'src/app/core/asset/asset.types';
-import { TicketService } from 'src/app/core/ticket/ticket.service';
 import { ITicket } from 'src/app/core/ticket/ticket.types';
 import { BasicService } from 'src/app/core/basic/basic.service';
 import { IBranch } from 'src/app/core/branch/branch.types';
+import { BookValue, formatINR, personName, straightLineBookValue } from 'src/app/modules/shared/ui/status';
 
 @Component({
   selector: 'app-asset-full-detail',
@@ -17,15 +18,16 @@ import { IBranch } from 'src/app/core/branch/branch.types';
 export class AssetFullDetailComponent implements OnInit, OnDestroy {
   asset: IAsset | null = null;
   tickets: ITicket[] = [];
-  isLoading: boolean = true;
-  isLoadingTickets: boolean = true;
-  private _unsubscribeAll: Subject<any> = new Subject<any>();
+  isLoading = true;
+  isLoadingTickets = true;
+  loadError = false;
+  ticketsError = false;
+  private _unsubscribeAll: Subject<void> = new Subject<void>();
 
   constructor(
     private _route: ActivatedRoute,
     private _router: Router,
     private _assetService: AssetService,
-    private _ticketService: TicketService,
     private _basicService: BasicService
   ) { }
 
@@ -39,42 +41,87 @@ export class AssetFullDetailComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this._unsubscribeAll.next(null);
+    this._unsubscribeAll.next();
     this._unsubscribeAll.complete();
+  }
+
+  reload(): void {
+    const id = this.asset?._id || this._route.snapshot.params.id;
+    if (id) this.loadAssetDetails(id);
   }
 
   loadAssetDetails(assetId: string): void {
     this.isLoading = true;
+    this.loadError = false;
     this._assetService.getAssetDetailsById(assetId)
-      .pipe(takeUntil(this._unsubscribeAll))
-      .subscribe({
-        next: (asset) => {
-          this.asset = asset;
+      .pipe(
+        takeUntil(this._unsubscribeAll),
+        catchError(() => {
+          this.loadError = true;
+          this.asset = null;
+          return of(null);
+        }),
+        finalize(() => {
           this.isLoading = false;
-          // Load tickets after asset is loaded
-          this.loadAssetTickets(assetId, asset.assetCode, this.getSerialNumber(asset));
-        },
-        error: (error) => {
-          console.error('Error loading asset:', error);
-          this.isLoading = false;
-        }
+        })
+      )
+      .subscribe((asset) => {
+        if (!asset) return;
+        this.asset = asset;
+        this.loadAssetTickets(assetId, asset.assetCode, this.getSerialNumber(asset));
       });
   }
 
   loadAssetTickets(assetId: string, assetCode?: string, serialNumber?: string): void {
     this.isLoadingTickets = true;
+    this.ticketsError = false;
     this._assetService.getAssetTickets(assetId, assetCode, serialNumber)
-      .pipe(takeUntil(this._unsubscribeAll))
-      .subscribe({
-        next: (tickets) => {
-          this.tickets = tickets || [];
+      .pipe(
+        takeUntil(this._unsubscribeAll),
+        catchError(() => {
+          this.ticketsError = true;
+          return of([] as ITicket[]);
+        }),
+        finalize(() => {
           this.isLoadingTickets = false;
-        },
-        error: (error) => {
-          console.error('Error loading tickets:', error);
-          this.isLoadingTickets = false;
-        }
+        })
+      )
+      .subscribe((tickets) => {
+        this.tickets = tickets || [];
       });
+  }
+
+  get bookValue(): BookValue | null {
+    if (!this.asset) return null;
+    const cost = this.asset.purchaseCost;
+    if (cost == null || cost === undefined) return null;
+    return straightLineBookValue(
+      Number(cost),
+      this.asset.purchaseDate,
+      this.asset.usefulLifeMonths ?? 36
+    );
+  }
+
+  get hasCostData(): boolean {
+    return this.asset?.purchaseCost != null && !isNaN(Number(this.asset.purchaseCost));
+  }
+
+  get purchaseCostLabel(): string {
+    if (!this.hasCostData) return '—';
+    return formatINR(Number(this.asset.purchaseCost));
+  }
+
+  get bookValueLabel(): string {
+    if (!this.bookValue) return '—';
+    return formatINR(this.bookValue.value);
+  }
+
+  get assetDisplayName(): string {
+    if (!this.asset) return '';
+    if (this.asset.type === 'laptop' || this.asset.type === 'pc' || this.asset.type === 'server') {
+      return this.asset[this.asset.type]?.system?.model || this.asset.name || this.asset.assetCode || 'Asset';
+    }
+    return this.asset.name || this.asset.assetCode || 'Asset';
   }
 
   getSerialNumber(asset: IAsset): string | undefined {
@@ -86,32 +133,20 @@ export class AssetFullDetailComponent implements OnInit, OnDestroy {
 
   getBranchName(branch: string | Partial<IBranch>): string {
     if (branch) return typeof branch === 'object' ? branch.name : '-';
-    return 'N/A';
+    return '—';
   }
 
   getBranchShortCode(branch: string | Partial<IBranch>): string {
     if (branch) return typeof branch === 'object' ? branch.branchCode : '-';
-    return 'N/A';
+    return '—';
   }
 
   getCurrentUser(asset: IAsset): string {
-    if (asset.allocationToUserId && typeof asset.allocationToUserId === 'object') {
-      if (asset.allocationToUserId.firstName?.toUpperCase() === asset.allocationToUserId.lastName?.toUpperCase()) {
-        return asset.allocationToUserId.firstName || '-';
-      }
-      return `${asset.allocationToUserId.firstName || ''} ${asset.allocationToUserId.lastName || ''}`.trim() || '-';
-    }
-    return '-';
+    return personName(asset.allocationToUserId) || '—';
   }
 
   getPreviousUser(asset: IAsset): string {
-    if (asset.perviousUser && typeof asset.perviousUser === 'object') {
-      if (asset.perviousUser.firstName?.toUpperCase() === asset.perviousUser.lastName?.toUpperCase()) {
-        return asset.perviousUser.firstName || '-';
-      }
-      return `${asset.perviousUser.firstName || ''} ${asset.perviousUser.lastName || ''}`.trim() || '-';
-    }
-    return '-';
+    return personName(asset.perviousUser) || '—';
   }
 
   getLogo(): string {
@@ -135,27 +170,11 @@ export class AssetFullDetailComponent implements OnInit, OnDestroy {
   }
 
   getTicketRequesterName(ticket: ITicket): string {
-    if (ticket.requestFromUserId && typeof ticket.requestFromUserId === 'object' && ticket.requestFromUserId !== null) {
-      const firstName = ticket.requestFromUserId.firstName || '';
-      const lastName = ticket.requestFromUserId.lastName || '';
-      if (firstName.toUpperCase() === lastName.toUpperCase()) {
-        return firstName || '-';
-      }
-      return `${firstName} ${lastName}`.trim() || '-';
-    }
-    return '-';
+    return personName(ticket.requestFromUserId) || '—';
   }
 
   getTicketAssignedToName(ticket: ITicket): string {
-    if (ticket.assignedToUserId && typeof ticket.assignedToUserId === 'object' && ticket.assignedToUserId !== null) {
-      const firstName = ticket.assignedToUserId.firstName || '';
-      const lastName = ticket.assignedToUserId.lastName || '';
-      if (firstName.toUpperCase() === lastName.toUpperCase()) {
-        return firstName || '-';
-      }
-      return `${firstName} ${lastName}`.trim() || '-';
-    }
-    return '-';
+    return personName(ticket.assignedToUserId) || '—';
   }
 
   openTicket(ticketId: string): void {
@@ -172,6 +191,6 @@ export class AssetFullDetailComponent implements OnInit, OnDestroy {
   }
 
   getWarrantyIcon(endAt: string | Date): string {
-    return this.isWarrantyValid(endAt) ? 'heroicons_solid:badge-check' : 'heroicons_solid:x-circle';
+    return this.isWarrantyValid(endAt) ? 'lucide:circle-check' : 'lucide:circle-alert';
   }
 }

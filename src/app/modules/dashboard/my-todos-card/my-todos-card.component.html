@@ -1,0 +1,57 @@
+<section class="ow-card todos-card" aria-labelledby="my-todos-title">
+  <ng-container *ngIf="{ todos: (todos$ | async) || [], loaded: loaded$ | async } as vm">
+    <div class="ow-card-header">
+      <div class="min-w-0">
+        <h2 id="my-todos-title" class="ow-card-title">My to-dos</h2>
+        <div *ngIf="vm.loaded && vm.todos.length" class="caption tabular">{{ vm.todos.length }} open</div>
+      </div>
+      <a class="ow-card-action" routerLink="/task">View all &rarr;</a>
+    </div>
+
+    <ow-skeleton *ngIf="!vm.loaded" variant="rows" [count]="3"></ow-skeleton>
+
+    <ng-container *ngIf="vm.loaded">
+      <ow-empty-state
+        *ngIf="!vm.todos.length"
+        icon="lucide:circle-check"
+        title="Nothing on your plate"
+        caption="Tasks assigned to you show up here."
+        actionLabel="View all tasks"
+        actionLink="/task"
+      ></ow-empty-state>
+
+      <ul *ngIf="vm.todos.length" class="todo-list">
+        <li *ngFor="let task of vm.todos | slice: 0:limit; trackBy: trackById" class="todo-row">
+          <span
+            class="todo-glyph"
+            [class.is-progress]="task.status === 'IN_PROGRESS'"
+            [attr.title]="task.status | statusLabel: 'task'"
+            aria-hidden="true"
+          ></span>
+          <div class="todo-copy">
+            <a class="todo-title" [routerLink]="['/task', task._id]">
+              {{ task.title }}
+              <span class="sr-only">, {{ task.status | statusLabel: 'task' }}</span>
+            </a>
+            <div class="caption todo-meta">
+              <span class="tabular">{{ task.code }}</span>
+              <ng-container *ngIf="task.deadline">
+                <span aria-hidden="true">·</span>
+                <span
+                  class="tabular"
+                  [class.is-overdue]="isOverdue(task)"
+                  [attr.title]="task.deadline | owDate: 'datetime'"
+                >{{ task.deadline | owRelative: 'due' }}</span>
+              </ng-container>
+            </div>
+          </div>
+          <ow-priority-pill [priority]="task.priority"></ow-priority-pill>
+        </li>
+      </ul>
+
+      <a *ngIf="vm.todos.length > limit" class="ow-card-action todo-more" routerLink="/task">
+        +{{ vm.todos.length - limit }} more
+      </a>
+    </ng-container>
+  </ng-container>
+</section>

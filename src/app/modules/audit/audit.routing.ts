@@ -26,6 +26,16 @@ export const auditRoutes: Routes = [
       import("./dashboard/dashboard.module").then((x) => x.AuditDashboardModule),
   },
   {
+    path: "scan",
+    loadChildren: () =>
+      import("./scan/picker/scan-picker.module").then((x) => x.AuditScanPickerModule),
+  },
+  {
+    path: ":id/scan",
+    loadChildren: () =>
+      import("./scan/scanner/scanner.module").then((x) => x.AuditScannerModule),
+  },
+  {
     path: ":id",
     resolve: [EditAuditResolver],
     loadChildren: () =>

@@ -1,0 +1,37 @@
+.department-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.department-card__header {
+  padding: 16px 20px 0;
+  margin-bottom: 0;
+  align-items: flex-start;
+}
+
+.department-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.department-card__spec {
+  margin: 0;
+}
+
+.department-card__row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr);
+  gap: 8px 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.department-card__row:nth-child(odd) {
+  background: var(--muted);
+}
+
+.department-card__row:last-child {
+  border-bottom: 0;
+}

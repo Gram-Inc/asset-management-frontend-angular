@@ -8,7 +8,8 @@ export enum ModuleTypes
     UAM = "UAM",
     Ticket = "TICKET",
     Vendor = "VENDOR",
-    Audit = "AUDIT"
+    Audit = "AUDIT",
+    Task = "TASK"
 }
 export enum AccessType
 {
@@ -79,4 +80,12 @@ export enum IAuditPermissions
     AuditView = "AuditView",
     AuditUpdate = "AuditUpdate",
     AuditDelete = "AuditDelete",
+}
+
+export enum ITaskPermissions
+{
+    TaskCreate = "TaskCreate",
+    TaskView = "TaskView",
+    TaskUpdate = "TaskUpdate",
+    TaskDelete = "TaskDelete",
 }

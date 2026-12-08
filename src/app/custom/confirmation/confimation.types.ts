@@ -1,4 +1,4 @@
-export interface RikielConfirmationConfig {
+export interface OwnureConfirmationConfig {
   title?: string;
   message?: string;
   icon?: {

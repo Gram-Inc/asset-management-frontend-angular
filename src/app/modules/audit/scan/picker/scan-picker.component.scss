@@ -1,0 +1,45 @@
+.audit-scan-page {
+  max-width: 390px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.audit-scan-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.audit-scan-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 16px;
+  text-align: left;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 16px;
+  transition: background 120ms var(--ease-ownure);
+}
+
+.audit-scan-card:hover {
+  background: var(--muted);
+}
+
+.audit-scan-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.audit-scan-card-cta {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  pointer-events: none;
+}

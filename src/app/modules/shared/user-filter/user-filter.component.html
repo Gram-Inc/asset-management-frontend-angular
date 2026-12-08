@@ -1,0 +1,32 @@
+<div class="ow-user-filter">
+  <mat-form-field class="ow-user-filter__field" appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Filter users</mat-label>
+    <mat-chip-list #chipList aria-label="User filters">
+      <mat-chip
+        *ngFor="let filter of filters"
+        [removable]="removableFilter"
+        (removed)="removeFilter(filter)"
+      >
+        {{ filter }}
+        <button type="button" matChipRemove *ngIf="removableFilter" [attr.aria-label]="'Remove ' + filter">
+          <mat-icon svgIcon="lucide:x"></mat-icon>
+        </button>
+      </mat-chip>
+      <input
+        #filterInput
+        placeholder="Add filter…"
+        [formControl]="filterCtrl"
+        [matAutocomplete]="auto"
+        [matChipInputFor]="chipList"
+        [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+        [matChipInputAddOnBlur]="true"
+        aria-label="New user filter"
+      />
+    </mat-chip-list>
+    <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectedFilter($event)">
+      <mat-option *ngFor="let filter of filteredFilters | async" [value]="filter">
+        {{ filter }}
+      </mat-option>
+    </mat-autocomplete>
+  </mat-form-field>
+</div>

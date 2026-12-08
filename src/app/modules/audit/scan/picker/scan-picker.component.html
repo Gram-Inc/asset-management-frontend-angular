@@ -1,0 +1,57 @@
+<div class="ow-page audit-scan-page">
+  <div class="ow-page-header">
+    <div class="min-w-0">
+      <h2 class="entity-title">Choose audit</h2>
+      <p class="caption">Open the scanner for an in-progress audit assigned to you</p>
+    </div>
+    <div class="ow-toolbar">
+      <a class="ow-btn ow-btn--secondary" routerLink="/audit">
+        <mat-icon svgIcon="lucide:arrow-left"></mat-icon>
+        Audits
+      </a>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading && !audits.length" class="audit-scan-stack">
+    <ow-skeleton variant="rows" [count]="4"></ow-skeleton>
+  </div>
+
+  <ow-error-state
+    *ngIf="!isLoading && loadError"
+    title="Couldn't load audits"
+    (retry)="reload()"
+  ></ow-error-state>
+
+  <ng-container *ngIf="!loadError && !accessDenied && !(isLoading && !audits.length)">
+    <div *ngIf="audits.length; else noAudits" class="audit-scan-stack">
+      <button
+        type="button"
+        class="ow-card audit-scan-card"
+        *ngFor="let audit of audits; trackBy: trackByAudit"
+        (click)="openScanner(audit)"
+      >
+        <div class="audit-scan-card-head">
+          <h3 class="section-title">{{ audit.name }}</h3>
+          <ow-status-pill kind="audit" [status]="audit.status"></ow-status-pill>
+        </div>
+        <ow-progress size="sm" [value]="audit.scannedAssets || 0" [max]="audit.totalAssets || 1"></ow-progress>
+        <p class="caption tabular">
+          {{ audit.scannedAssets || 0 }} of {{ audit.totalAssets || 0 }} scanned · {{ progressPct(audit) }}%
+        </p>
+        <span class="ow-btn ow-btn--primary audit-scan-card-cta">
+          <mat-icon svgIcon="lucide:scan-line"></mat-icon>
+          Open scanner
+        </span>
+      </button>
+    </div>
+    <ng-template #noAudits>
+      <ow-empty-state
+        icon="lucide:clipboard-check"
+        title="No audits to scan"
+        caption="When you are assigned an open audit, it will appear here."
+        actionLabel="Back to audits"
+        (action)="router.navigate(['/audit'])"
+      ></ow-empty-state>
+    </ng-template>
+  </ng-container>
+</div>

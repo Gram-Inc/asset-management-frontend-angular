@@ -1,8 +1,25 @@
-<div class="panel">
-  <h2>New joiners</h2>
-  <div class="table-wrap">
+<div class="ow-card ow-card--flush" *ngIf="data">
+  <div class="ow-card-header table-card-header">
+    <div class="min-w-0">
+      <h2 class="ow-card-title">New joiners</h2>
+      <p class="caption">This week</p>
+    </div>
+    <a class="ow-card-action" routerLink="/user">View people &rarr;</a>
+  </div>
+  <hr class="ow-divider" />
+
+  <ow-empty-state
+    *ngIf="!data.thisWeekNewJoinees?.length"
+    icon="lucide:user-plus"
+    title="No new joiners this week"
+    caption="People who joined in the last seven days show up here."
+    actionLabel="View people"
+    actionLink="/user"
+  ></ow-empty-state>
+
+  <div *ngIf="data.thisWeekNewJoinees?.length" class="ow-table-wrap">
     <table
-      class="studio-table"
+      class="joiner-table"
       mat-table
       matSort
       [dataSource]="recentTransactionsDataSource"
@@ -10,25 +27,25 @@
       #recentTransactionsTable
     >
       <ng-container matColumnDef="date">
-        <th mat-header-cell mat-sort-header *matHeaderCellDef>Date</th>
+        <th mat-header-cell mat-sort-header *matHeaderCellDef scope="col">Date</th>
         <td mat-cell *matCellDef="let newJoinee">
-          <span class="cell-plain">{{ newJoinee.createdAt | date: "MMM dd, y" }}</span>
+          <span class="caption tabular">{{ newJoinee.createdAt | owDate: "date" }}</span>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="name">
-        <th mat-header-cell mat-sort-header *matHeaderCellDef>Name</th>
+        <th mat-header-cell mat-sort-header *matHeaderCellDef scope="col">Name</th>
         <td mat-cell *matCellDef="let newJoinee">
-          <span class="cell-name">{{ newJoinee.firstName + " " + newJoinee.lastName }}</span>
+          <span class="primary-cell">{{ newJoinee.firstName }} {{ newJoinee.lastName }}</span>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="status">
-        <th mat-header-cell mat-sort-header *matHeaderCellDef>Status</th>
+        <th mat-header-cell mat-sort-header *matHeaderCellDef scope="col">Assets</th>
         <td mat-cell *matCellDef="let newJoinee">
           <span
-            class="ops-pill"
-            [ngClass]="newJoinee.isAssetAllocated ? 'ops-pill-ok' : 'ops-pill-warn'"
+            class="ow-pill"
+            [ngClass]="newJoinee.isAssetAllocated ? 'ow-pill--success' : 'ow-pill--warning'"
           >
             {{ newJoinee.isAssetAllocated ? "Allocated" : "Pending" }}
           </span>
@@ -36,10 +53,7 @@
       </ng-container>
 
       <tr mat-header-row *matHeaderRowDef="recentTransactionsTableColumns; sticky: true"></tr>
-      <tr
-        mat-row
-        *matRowDef="let row; columns: recentTransactionsTableColumns"
-      ></tr>
+      <tr mat-row *matRowDef="let row; columns: recentTransactionsTableColumns"></tr>
     </table>
   </div>
 </div>

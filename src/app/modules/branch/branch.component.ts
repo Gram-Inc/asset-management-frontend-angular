@@ -1,52 +1,73 @@
-import { Component, OnInit } from "@angular/core";
-import { Observable, of } from "rxjs";
-import { switchMap } from "rxjs/operators";
+import { Component, OnDestroy, OnInit } from "@angular/core";
+import { EMPTY, Observable, of, Subject } from "rxjs";
+import { catchError, finalize, switchMap, takeUntil } from "rxjs/operators";
 import { PermissionService } from "src/app/core/auth/permission.service";
 import { AccessType, ModuleTypes } from "src/app/core/auth/permission.types";
 import { BranchService } from "src/app/core/branch/branch.service";
 import { IBranch } from "src/app/core/branch/branch.types";
 
 @Component({
-   selector: "app-branch",
-   templateUrl: "./branch.component.html",
-   styleUrls: ["./branch.component.scss"],
+  selector: "app-branch",
+  templateUrl: "./branch.component.html",
+  styleUrls: ["./branch.component.scss"],
 })
-export class BranchComponent implements OnInit {
-   branchs$: Observable<IBranch[]> = new Observable<IBranch[]>();
-   constructor(private _branchService: BranchService, private _permissionService: PermissionService) { }
+export class BranchComponent implements OnInit, OnDestroy {
+  branchs$: Observable<IBranch[]> = new Observable<IBranch[]>();
+  isLoading = true;
+  loadError = false;
+  private _unsubscribeAll = new Subject<void>();
 
-   ngOnInit(): void {
-      this.branchs$ = this._branchService.branchs$;
-   }
-   /**
-  * Font View Manipulators ------Permissions
-  */
-   canExport(): Observable<boolean> {
-      return this._permissionService.checkCurrentUserPermission(ModuleTypes.Branch).pipe(
-         switchMap(value => {
-            //User should be able to Export only if He has full access
-            if (value == AccessType.FullAccess) return of(true);
-            return of(false);
-         })
-      );
-   }
+  constructor(private _branchService: BranchService, private _permissionService: PermissionService) {}
 
-   canCreate(): Observable<boolean> {
-      return this._permissionService.checkCurrentUserPermission(ModuleTypes.Branch).pipe(
-         switchMap(value => {
-            //User should be able to Create only if He has Readwrite or full access
-            if (value == AccessType.ReadWrite || value == AccessType.FullAccess) return of(true);
-            return of(false);
-         })
-      );
-   }
+  ngOnInit(): void {
+    this.branchs$ = this._branchService.branchs$;
+    this._branchService.branchs$.pipe(takeUntil(this._unsubscribeAll)).subscribe(() => {
+      this.isLoading = false;
+    });
+    this.loadBranches();
+  }
 
-   canEdit(): Observable<boolean> {
-      return this._permissionService.checkCurrentUserPermission(ModuleTypes.Branch).pipe(
-         switchMap(value => {
-            if (value == AccessType.ReadWrite || value == AccessType.FullAccess) return of(true);
-            return of(false);
-         })
-      );
-   }
+  ngOnDestroy(): void {
+    this._unsubscribeAll.next();
+    this._unsubscribeAll.complete();
+  }
+
+  loadBranches(): void {
+    this.isLoading = true;
+    this.loadError = false;
+    this._branchService
+      .getBranchs()
+      .pipe(
+        catchError(() => {
+          this.loadError = true;
+          return EMPTY;
+        }),
+        finalize(() => {
+          this.isLoading = false;
+        })
+      )
+      .subscribe();
+  }
+
+  canExport(): Observable<boolean> {
+    return this._permissionService.checkCurrentUserPermission(ModuleTypes.Branch).pipe(
+      switchMap((value) => of(value === AccessType.FullAccess))
+    );
+  }
+
+  canCreate(): Observable<boolean> {
+    return this._permissionService.checkCurrentUserPermission(ModuleTypes.Branch).pipe(
+      switchMap((value) =>
+        of(value === AccessType.ReadWrite || value === AccessType.FullAccess)
+      )
+    );
+  }
+
+  canEdit(): Observable<boolean> {
+    return this._permissionService.checkCurrentUserPermission(ModuleTypes.Branch).pipe(
+      switchMap((value) =>
+        of(value === AccessType.ReadWrite || value === AccessType.FullAccess)
+      )
+    );
+  }
 }

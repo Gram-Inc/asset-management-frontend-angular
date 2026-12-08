@@ -1,19 +1,19 @@
 import { Injectable } from "@angular/core";
 import { MatDialog, MatDialogRef } from "@angular/material/dialog";
-import { RikielConfirmationConfig } from "./confimation.types";
-import { RikielConfirmationDialogComponent } from "./dialog/dialog.component";
+import { OwnureConfirmationConfig } from "./confimation.types";
+import { OwnureConfirmationDialogComponent } from "./dialog/dialog.component";
 import { merge } from "lodash-es";
 
 @Injectable({
   providedIn: "root",
 })
-export class RikielConfirmationService {
-  private _defaultConfig: RikielConfirmationConfig = {
+export class OwnureConfirmationService {
+  private _defaultConfig: OwnureConfirmationConfig = {
     title: "Confirm action",
     message: "Are you sure you want to confirm this action?",
     icon: {
       show: true,
-      name: "heroicons_outline:exclamation",
+      name: "lucide:triangle-alert",
       color: "error",
     },
     actions: {
@@ -39,16 +39,16 @@ export class RikielConfirmationService {
   // @ Public methods
   // -----------------------------------------------------------------------------------------------------
 
-  open(config: RikielConfirmationConfig = {}): MatDialogRef<RikielConfirmationDialogComponent> {
+  open(config: OwnureConfirmationConfig = {}): MatDialogRef<OwnureConfirmationDialogComponent> {
     // Merge the user config with the default config
     const userConfig = merge({}, this._defaultConfig, config);
 
     // Open the dialog
-    return this._matDialog.open(RikielConfirmationDialogComponent, {
+    return this._matDialog.open(OwnureConfirmationDialogComponent, {
       autoFocus: false,
       disableClose: !userConfig.dismissible,
       data: userConfig,
-      panelClass: "fuse-confirmation-dialog-panel",
+      panelClass: "ow-confirm-panel",
     });
   }
 }

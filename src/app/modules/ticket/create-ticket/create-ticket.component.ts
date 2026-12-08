@@ -168,7 +168,6 @@ export class CreateTicketComponent implements OnInit
          duration: 3000,
          verticalPosition: "top",
          horizontalPosition: "center",
-         panelClass: type == "Error" ? "text-red-500" : type == "Info" ? "text-blue-500" : "text-green-500",
       });
    }
 
@@ -179,8 +178,8 @@ export class CreateTicketComponent implements OnInit
 
    displayFn(userId): string
    {
-      let x = this.filteredRequesterForAutoComplete.find(usr => usr._id == userId);
-      return x?.firstName ?? '';
-
+      const user = this.filteredRequesterForAutoComplete.find((usr) => usr._id === userId);
+      if (!user) return '';
+      return `${user.firstName || ''} ${user.lastName || ''}`.trim();
    }
 }

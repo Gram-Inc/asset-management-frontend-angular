@@ -1,0 +1,12 @@
+.uam-list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.uam-list-filters .ow-search {
+  flex: 1 1 220px;
+  min-width: 0;
+}

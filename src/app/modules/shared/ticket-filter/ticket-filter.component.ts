@@ -1,15 +1,22 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input } from "@angular/core";
+import { UntypedFormControl } from "@angular/forms";
+import { TicketStatus } from "src/app/core/ticket/ticket.types";
 
 @Component({
-  selector: 'app-ticket-filter',
-  templateUrl: './ticket-filter.component.html',
-  styleUrls: ['./ticket-filter.component.scss']
+   selector: "app-ticket-filter",
+   templateUrl: "./ticket-filter.component.html",
 })
-export class TicketFilterComponent implements OnInit {
+export class TicketFilterComponent
+{
+   @Input() statusControl: UntypedFormControl = new UntypedFormControl("");
 
-  constructor() { }
-
-  ngOnInit(): void {
-  }
-
+   statusOptions = [
+      { value: "", label: "All statuses" },
+      { value: TicketStatus.Open, label: "Open" },
+      { value: TicketStatus.Assigned, label: "Assigned" },
+      { value: TicketStatus.InProgress, label: "In progress" },
+      { value: TicketStatus.Hold, label: "On hold" },
+      { value: TicketStatus.VendorDependency, label: "Vendor" },
+      { value: TicketStatus.Closed, label: "Closed" },
+   ];
 }

@@ -1,49 +1,129 @@
-<div class="uam-detail px-6 py-6" [formGroup]="uamForm">
-   <div class="uam-detail-bar flex flex-wrap items-center justify-between gap-3 mb-4">
-      <div class="uam-number-field" [style.fontSize.px]="12">
-         <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-label>U.A.M Number</mat-label>
-            <input matInput formControlName="uamNo" />
-         </mat-form-field>
+<div class="ow-page uam-detail" *ngIf="uamForm" [formGroup]="uamForm">
+   <div class="ow-page-header">
+      <div class="min-w-0">
+         <a class="ow-btn ow-btn--ghost ow-btn--sm uam-back" routerLink="/uam">
+            <mat-icon svgIcon="lucide:arrow-left"></mat-icon>
+            All requests
+         </a>
+         <h2 class="entity-title">
+            {{ isCreateMode ? "New access request" : (selectedUAM?.uamNumber || selectedUAM?.uamNo || "Access request") }}
+         </h2>
+         <p class="caption" *ngIf="!isCreateMode && subjectEmployeeLabel">
+            For {{ subjectEmployeeLabel }}
+         </p>
+         <div class="uam-detail-meta" *ngIf="selectedUAM && !isCreateMode">
+            <ow-status-pill kind="uam" [status]="selectedUAM.status"></ow-status-pill>
+            <ow-priority-pill [priority]="selectedUAM.priority"></ow-priority-pill>
+            <span class="caption" *ngIf="selectedUAM.createdAt">
+               Created {{ selectedUAM.createdAt | owDate: "datetime" }}
+            </span>
+         </div>
       </div>
-      <div class="flex items-center gap-2">
-         <button type="button" class="uam-btn uam-btn-primary" (click)="generateRequest()" *ngIf="!uamForm.disabled">
-            Generate Request
-         </button>
-         <button type="button" class="uam-btn uam-btn-secondary" routerLink="/uam">
-            Close
+      <div class="ow-toolbar">
+         <button
+            type="button"
+            class="ow-btn ow-btn--primary"
+            *ngIf="(canSaveForm$ | async) && !uamForm.disabled"
+            [disabled]="workflowBusy"
+            (click)="saveRequest()"
+         >
+            {{ isCreateMode ? "Create request" : "Save changes" }}
          </button>
       </div>
    </div>
 
-   <!-- Status sequence -->
-   <div class="ops-surface uam-steps mb-4 px-5 py-4">
-      <div class="uam-steps-row">
-         <ng-container *ngFor="let step of statusSteps; let i = index; let last = last">
-            <div class="uam-step" [ngClass]="statusStepClass(i)">
-               <span class="uam-step-dot"></span>
-               <span class="uam-step-label">{{ statusStepLabel(i) }}</span>
+   <div class="ow-card uam-stepper-card" *ngIf="!isCreateMode">
+      <div class="ow-card-header">
+         <div>
+            <h3 class="ow-card-title">Workflow</h3>
+            <p class="caption">Progress from intake through IT closure</p>
+         </div>
+      </div>
+      <div class="ow-card-body">
+         <ow-stepper [steps]="workflowSteps"></ow-stepper>
+      </div>
+   </div>
+
+   <div class="ow-card uam-workflow-card" *ngIf="!isCreateMode && selectedUAM">
+      <div class="ow-card-header">
+         <div>
+            <h3 class="ow-card-title">Actions</h3>
+            <p class="caption">Assign number, approve, close, or reject when you are the assignee or Level 1</p>
+         </div>
+      </div>
+      <div class="ow-card-body uam-workflow-actions">
+         <div class="uam-assign-row" *ngIf="canAssignNumber$ | async">
+            <label class="ow-label" for="uam-assign-number">UAM number</label>
+            <div class="uam-assign-fields">
+               <input
+                  id="uam-assign-number"
+                  class="ow-input"
+                  type="text"
+                  [(ngModel)]="assignNumberInput"
+                  [ngModelOptions]="{ standalone: true }"
+                  placeholder="e.g. SIPL-UAM-2026-0148"
+               />
+               <button type="button" class="ow-btn ow-btn--primary" [disabled]="workflowBusy || !assignNumberInput?.trim()" (click)="assignNumber()">
+                  <mat-icon svgIcon="lucide:hash"></mat-icon>
+                  Assign number
+               </button>
             </div>
-            <div class="uam-step-line" *ngIf="!last" [ngClass]="statusStepClass(i)"></div>
-         </ng-container>
+         </div>
+
+         <div class="uam-workflow-buttons">
+            <button type="button" class="ow-btn ow-btn--secondary" *ngIf="canApprove$ | async" [disabled]="workflowBusy" (click)="approveLineManager()">
+               <mat-icon svgIcon="lucide:user-check"></mat-icon>
+               Approve
+            </button>
+            <button type="button" class="ow-btn ow-btn--secondary" *ngIf="(canCloseOrReject$ | async) && !pendingWorkflow" [disabled]="workflowBusy" (click)="beginClose()">
+               <mat-icon svgIcon="lucide:circle-check"></mat-icon>
+               Close
+            </button>
+            <button type="button" class="ow-btn ow-btn--destructive" *ngIf="(canCloseOrReject$ | async) && !pendingWorkflow" [disabled]="workflowBusy" (click)="beginReject()">
+               <mat-icon svgIcon="lucide:ban"></mat-icon>
+               Reject
+            </button>
+         </div>
+
+         <div class="uam-workflow-note" *ngIf="pendingWorkflow">
+            <label class="ow-label" for="uam-workflow-note">
+               {{ pendingWorkflow === "close" ? "Closing note (optional)" : "Rejection note (optional)" }}
+            </label>
+            <textarea id="uam-workflow-note" class="ow-textarea" rows="3" [(ngModel)]="workflowNote" [ngModelOptions]="{ standalone: true }"></textarea>
+            <div class="uam-workflow-buttons">
+               <button type="button" class="ow-btn ow-btn--ghost" (click)="cancelWorkflowNote()">Cancel</button>
+               <button
+                  type="button"
+                  class="ow-btn"
+                  [class.ow-btn--primary]="pendingWorkflow === 'close'"
+                  [class.ow-btn--destructive-solid]="pendingWorkflow === 'reject'"
+                  [disabled]="workflowBusy"
+                  (click)="pendingWorkflow === 'close' ? confirmClose() : confirmReject()"
+               >
+                  Confirm {{ pendingWorkflow === "close" ? "close" : "reject" }}
+               </button>
+            </div>
+         </div>
       </div>
    </div>
 
    <ng-container formGroupName="windows">
 
       <!-- Request -->
-      <section class="ops-surface uam-panel mb-4">
-         <header class="uam-panel-head">
-            <h2 class="uam-panel-title">Request</h2>
-            <p class="ops-muted">Type of change and how many people it covers</p>
+      <section class="ow-card uam-panel mb-4">
+         <header class="ow-card-header">
+            <div>
+               <h2 class="ow-card-title">Request</h2>
+               <p class="caption">Type of change and how many people it covers</p>
+            </div>
          </header>
-         <div class="uam-panel-body space-y-6">
+         <div class="ow-card-body uam-panel-body space-y-6">
             <div>
                <div class="uam-field-label">Request type</div>
                <div class="flex flex-col items-start">
-                  <div class="uam-segment">
-                     <button *ngFor="let it of requestTypes | keyvalue" type="button" class="uam-segment-btn"
-                        [ngClass]="{ 'is-on': requestType == it.value }"
+                  <div class="ow-segmented">
+                     <button *ngFor="let it of requestTypes | keyvalue" type="button"
+                        [class.is-active]="requestType == it.value"
                         (click)="requestType = it.value" [disabled]="uamForm.disabled">
                         {{ it.key }}
                      </button>
@@ -52,29 +132,25 @@
             </div>
             <div>
                <div class="uam-field-label">No. of user</div>
-               <div class="uam-segment">
-                  <button type="button" class="uam-segment-btn"
-                     [ngClass]="{ 'is-on': noOfUser == 'single' }"
-                     (click)="noOfUser = 'single'" [disabled]="uamForm.disabled">
-                     Single
-                  </button>
-                  <button type="button" class="uam-segment-btn"
-                     [ngClass]="{ 'is-on': noOfUser == 'multiple' }"
-                     (click)="noOfUser = 'multiple'" [disabled]="uamForm.disabled">
-                     Multiple
-                  </button>
+               <div class="ow-segmented">
+                  <button type="button" [class.is-active]="noOfUser == 'single'"
+                     (click)="noOfUser = 'single'" [disabled]="uamForm.disabled">Single</button>
+                  <button type="button" [class.is-active]="noOfUser == 'multiple'"
+                     (click)="noOfUser = 'multiple'" [disabled]="uamForm.disabled">Multiple</button>
                </div>
             </div>
          </div>
       </section>
 
       <!-- Person -->
-      <section class="ops-surface uam-panel mb-4" formGroupName="userInformation">
-         <header class="uam-panel-head">
-            <h2 class="uam-panel-title">Person</h2>
-            <p class="ops-muted">Who the request is for and where they sit</p>
+      <section class="ow-card uam-panel mb-4" formGroupName="userInformation">
+         <header class="ow-card-header">
+            <div>
+               <h2 class="ow-card-title">Person</h2>
+               <p class="caption">Who the request is for and where they sit</p>
+            </div>
          </header>
-         <div class="uam-panel-body">
+         <div class="ow-card-body uam-panel-body">
             <div class="grid grid-cols-6 gap-x-4 gap-y-2 items-center">
                <div class="col-span-3" [style.fontSize.px]="12">
                   <mat-form-field>
@@ -95,8 +171,8 @@
                </div>
 
                <ng-container *ngIf="noOfUser == 'single'">
-                  <h4 class="text-sm col-span-full font-medium text-gray-900">Name of the Employee</h4>
-                  <h6 class="text-xs ops-muted col-span-full">(Service Request For)</h6>
+                  <h4 class="section-title col-span-full">Name of the employee</h4>
+                  <p class="caption col-span-full">Service request for</p>
                   <div class="col-span-3" [style.fontSize.px]="12">
                      <mat-form-field>
                         <mat-label>First Name </mat-label>
@@ -262,12 +338,14 @@
       </section>
 
       <!-- Access -->
-      <section class="ops-surface uam-panel mb-4">
-         <header class="uam-panel-head">
-            <h2 class="uam-panel-title">Access</h2>
-            <p class="ops-muted">Share drives, mailbox treatment, and multi-user rows</p>
+      <section class="ow-card uam-panel mb-4">
+         <header class="ow-card-header">
+            <div>
+               <h2 class="ow-card-title">Access</h2>
+               <p class="caption">Share drives, mailbox treatment, and multi-user rows</p>
+            </div>
          </header>
-         <div class="uam-panel-body space-y-6">
+         <div class="ow-card-body uam-panel-body space-y-6">
 
             <div>
                <div class="uam-field-label mb-3">Access to share drives</div>
@@ -304,14 +382,14 @@
                      </ng-container>
                   </ng-container>
                   <div class="col-span-full mt-3 flex gap-2" *ngIf="!uamForm.disabled">
-                     <button [disabled]="uamForm.disabled" type="button" class="uam-btn uam-btn-secondary"
+                     <button [disabled]="uamForm.disabled" type="button" class="ow-btn ow-btn--secondary"
                         (click)="addAccessToShareDriveForm()">
-                        <mat-icon class="-ml-1 mr-2 h-5 w-5" svgIcon="heroicons_outline:plus"></mat-icon>
+                        <mat-icon svgIcon="lucide:plus"></mat-icon>
                         Add
                      </button>
-                     <button [disabled]="uamForm.disabled" type="button" class="uam-btn uam-btn-secondary"
+                     <button [disabled]="uamForm.disabled" type="button" class="ow-btn ow-btn--secondary"
                         (click)="removeAccessToShareDriveForm()">
-                        <mat-icon class="-ml-1 mr-2 h-5 w-5" svgIcon="feather:minus"></mat-icon>
+                        <mat-icon svgIcon="lucide:minus"></mat-icon>
                         Remove
                      </button>
                   </div>
@@ -412,20 +490,24 @@
                            <mat-label>Remark </mat-label>
                            <input formControlName="remark" matInput />
                         </mat-form-field>
-                        <div class="col-span-1" [ngClass]="{
-                  'text-red-600  cursor-pointer': !(i == 0 && last),
-                  'text-gray-500 cursor-not-allowed': i == 0 && last
-                }">
-                           <mat-icon *ngIf="uamForm.disabled" svgIcon="heroicons_outline:trash"
-                              (click)="removeUserFromForm(i)"></mat-icon>
+                        <div class="col-span-1">
+                           <button
+                              type="button"
+                              class="ow-icon-btn"
+                              *ngIf="!uamForm.disabled && !(i === 0 && last)"
+                              aria-label="Remove user row"
+                              (click)="removeUserFromForm(i)"
+                           >
+                              <mat-icon svgIcon="lucide:trash-2"></mat-icon>
+                           </button>
                         </div>
                      </ng-container>
                   </ng-container>
 
                   <div class="col-span-full mt-3" *ngIf="!uamForm.disabled">
-                     <button type="button" [disabled]="uamForm.disabled" class="uam-btn uam-btn-secondary"
+                     <button type="button" [disabled]="uamForm.disabled" class="ow-btn ow-btn--secondary"
                         (click)="addUserToForm()">
-                        <mat-icon class="-ml-1 mr-2 h-5 w-5" svgIcon="heroicons_outline:plus"></mat-icon>
+                        <mat-icon svgIcon="lucide:plus"></mat-icon>
                         Add another user
                      </button>
                   </div>
@@ -435,12 +517,14 @@
       </section>
 
       <!-- Transaction log -->
-      <section class="ops-surface uam-panel mb-4">
-         <header class="uam-panel-head">
-            <h2 class="uam-panel-title">Transaction log</h2>
-            <p class="ops-muted">Approvals and IT execution records</p>
+      <section class="ow-card uam-panel mb-4">
+         <header class="ow-card-header">
+            <div>
+               <h2 class="ow-card-title">Approvals and IT</h2>
+               <p class="caption">Signatures and execution records</p>
+            </div>
          </header>
-         <div class="uam-panel-body space-y-6">
+         <div class="ow-card-body uam-panel-body space-y-6">
 
             <div formGroupName="uamApprovals">
                <div class="uam-field-label mb-3">UAM approvals</div>
@@ -501,12 +585,42 @@
       </section>
    </ng-container>
 
-   <div class="flex justify-end gap-2 my-6 mb-8" *ngIf="!uamForm.disabled">
-      <button type="button" class="uam-btn uam-btn-secondary" routerLink="/uam">
-         Close
-      </button>
-      <button type="button" class="uam-btn uam-btn-primary" (click)="generateRequest()">
-         Generate Request
-      </button>
-   </div>
+   <section class="ow-card uam-panel mb-4" *ngIf="!isCreateMode">
+      <header class="ow-card-header">
+         <div>
+            <h2 class="ow-card-title">Network services</h2>
+            <p class="caption">Access types requested for this person</p>
+         </div>
+      </header>
+      <div class="ow-card-body ow-card--flush">
+         <div class="ow-table-wrap">
+            <table class="ow-table">
+               <thead>
+                  <tr>
+                     <th scope="col">Service</th>
+                     <th scope="col">Requested</th>
+                  </tr>
+               </thead>
+               <tbody>
+                  <tr *ngFor="let row of networkServiceRows">
+                     <td>{{ row.label }}</td>
+                     <td>{{ networkServiceEnabled(row.key) ? "Yes" : "No" }}</td>
+                  </tr>
+               </tbody>
+            </table>
+         </div>
+      </div>
+   </section>
+
+   <section class="ow-card uam-panel mb-8" *ngIf="!isCreateMode && timelineItems.length">
+      <header class="ow-card-header">
+         <div>
+            <h2 class="ow-card-title">Activity</h2>
+            <p class="caption">Workflow events from the transaction log</p>
+         </div>
+      </header>
+      <div class="ow-card-body">
+         <ow-timeline [items]="timelineItems"></ow-timeline>
+      </div>
+   </section>
 </div>

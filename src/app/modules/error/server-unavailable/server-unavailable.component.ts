@@ -8,11 +8,16 @@ import { LoadingService } from 'src/app/core/loading/loading.service';
 })
 export class ServerUnavailableComponent implements OnInit
 {
+    year = new Date().getFullYear();
 
     constructor(private _loadingService: LoadingService) { }
 
     ngOnInit(): void
     {
+    }
+
+    reload(): void {
+        window.location.reload();
     }
 
 }

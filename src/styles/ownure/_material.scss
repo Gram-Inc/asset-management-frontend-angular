@@ -1,0 +1,615 @@
+/* Angular Material 13 (legacy) overrides. Token variables only, so light and dark both work. */
+
+.mat-typography,
+.mat-body,
+.mat-body-1,
+.mat-option,
+.mat-menu-item,
+.mat-form-field,
+.mat-select,
+.mat-input-element,
+.mat-button,
+.mat-flat-button,
+.mat-stroked-button,
+.mat-raised-button,
+.mat-tab-label,
+.mat-step-label,
+.mat-paginator,
+.mat-table,
+.mat-dialog-container,
+.mat-tooltip,
+.mat-checkbox,
+.mat-radio-button,
+.mat-slide-toggle,
+.mat-snack-bar-container {
+  font-family: var(--font-sans);
+}
+
+/* Surfaces */
+.mat-drawer-container,
+.mat-drawer-content {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.mat-drawer,
+.mat-drawer-side {
+  background: var(--sidebar);
+  color: var(--sidebar-foreground);
+  border-color: var(--sidebar-border) !important;
+}
+
+.mat-card,
+.mat-expansion-panel,
+.mat-table,
+.mat-paginator,
+.mat-stepper-vertical,
+.mat-stepper-horizontal,
+.mat-tab-body-wrapper,
+.mat-button-toggle-group,
+.mat-bottom-sheet-container,
+.mat-datepicker-content,
+.mat-calendar {
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.mat-card,
+.mat-expansion-panel:not([class*="mat-elevation-z"]) {
+  box-shadow: none !important;
+  border: 1px solid var(--border);
+  border-radius: 16px !important;
+}
+
+.mat-paginator {
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.mat-paginator .mat-icon-button {
+  color: var(--text-secondary);
+}
+
+.mat-paginator .mat-icon-button[disabled] {
+  color: var(--lunar);
+}
+
+.mat-paginator-icon {
+  fill: currentColor;
+}
+
+/* Tables */
+.mat-header-row,
+.mat-mdc-header-row {
+  background: transparent;
+}
+
+.mat-header-cell {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.mat-cell,
+.mat-footer-cell {
+  font-size: 13px;
+  color: var(--text-strong-body);
+}
+
+mat-row,
+mat-header-row,
+mat-footer-row,
+th.mat-header-cell,
+td.mat-cell,
+td.mat-footer-cell {
+  border-bottom-color: var(--divider);
+}
+
+.mat-row:hover {
+  background: var(--muted);
+}
+
+/* Form fields */
+.mat-form-field {
+  color: var(--foreground);
+}
+
+.mat-form-field-label,
+.mat-hint,
+.mat-form-field-appearance-legacy .mat-form-field-label {
+  color: var(--muted-foreground);
+}
+
+.mat-form-field.mat-focused .mat-form-field-label,
+.mat-focused .mat-form-field-required-marker,
+.mat-form-field.mat-focused.mat-primary .mat-select-arrow {
+  color: var(--brand) !important;
+}
+
+.mat-form-field-appearance-outline .mat-form-field-outline {
+  color: var(--input);
+}
+
+.mat-form-field-appearance-outline:hover .mat-form-field-outline-thick {
+  color: var(--lunar);
+}
+
+.mat-form-field-appearance-outline.mat-focused .mat-form-field-outline-thick,
+.mat-form-field.mat-focused .mat-form-field-outline-thick {
+  color: var(--ring) !important;
+  background-color: transparent !important;
+}
+
+.mat-form-field-appearance-outline .mat-form-field-outline-start {
+  border-radius: 9px 0 0 9px !important;
+  min-width: 9px !important;
+}
+
+.mat-form-field-appearance-outline .mat-form-field-outline-end {
+  border-radius: 0 9px 9px 0 !important;
+}
+
+.mat-form-field-appearance-fill .mat-form-field-flex {
+  background: var(--muted);
+  border-radius: 9px 9px 0 0;
+}
+
+.mat-form-field-underline,
+.mat-form-field-ripple {
+  background-color: var(--input);
+}
+
+.mat-form-field.mat-focused .mat-form-field-ripple {
+  background-color: var(--ring);
+}
+
+.mat-form-field.mat-form-field-invalid .mat-form-field-label,
+.mat-form-field-invalid .mat-form-field-outline-thick,
+.mat-error {
+  color: var(--danger-text) !important;
+}
+
+.mat-input-element {
+  caret-color: var(--brand);
+  color: var(--foreground);
+}
+
+.mat-input-element::placeholder {
+  color: var(--muted-foreground);
+}
+
+.mat-input-element:disabled,
+.mat-form-field-disabled .mat-select-value {
+  color: var(--muted-foreground);
+}
+
+.mat-select-value,
+.mat-select-arrow {
+  color: var(--foreground);
+}
+
+.mat-select-placeholder {
+  color: var(--muted-foreground);
+}
+
+/* Overlays */
+.mat-menu-panel,
+.mat-select-panel,
+.mat-autocomplete-panel {
+  background: var(--popover) !important;
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-popover) !important;
+}
+
+.mat-menu-content:not(:empty) {
+  padding: 4px !important;
+}
+
+.mat-menu-item {
+  height: 36px;
+  line-height: 36px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-strong-body);
+}
+
+.mat-menu-item .mat-icon-no-color,
+.mat-menu-item .mat-icon {
+  color: var(--muted-foreground);
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  margin-right: 10px;
+}
+
+.mat-menu-item:hover:not([disabled]),
+.mat-menu-item.cdk-program-focused:not([disabled]),
+.mat-menu-item.cdk-keyboard-focused:not([disabled]),
+.mat-menu-item-highlighted:not([disabled]) {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.mat-menu-panel.rail-menu {
+  min-width: 168px !important;
+}
+
+.mat-menu-panel.rail-menu .rail-on {
+  background: var(--sidebar-primary) !important;
+  color: var(--sidebar-primary-foreground) !important;
+}
+
+.mat-option {
+  font-size: 13px;
+  color: var(--text-strong-body);
+}
+
+.mat-option:hover:not(.mat-option-disabled),
+.mat-option.mat-active,
+.mat-option:focus:not(.mat-option-disabled) {
+  background: var(--muted);
+}
+
+.mat-option.mat-selected:not(.mat-option-multiple):not(.mat-option-disabled) {
+  background: var(--brand-subtle);
+}
+
+.mat-primary .mat-option.mat-selected:not(.mat-option-disabled) {
+  color: var(--accent-foreground);
+}
+
+.mat-dialog-container {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border-radius: 20px !important;
+  box-shadow: var(--shadow-modal) !important;
+}
+
+.ow-confirm-panel .mat-dialog-container,
+.ow-dialog-panel .mat-dialog-container {
+  padding: 24px !important;
+}
+
+.ow-confirm-panel .mat-dialog-content,
+.ow-dialog-panel .mat-dialog-content {
+  margin: 0;
+  padding: 0;
+  max-height: min(65vh, 640px);
+}
+
+.ow-confirm-panel .mat-dialog-actions,
+.ow-dialog-panel .mat-dialog-actions {
+  margin-bottom: 0;
+  padding: 0;
+  min-height: 0;
+}
+
+mat-dialog-container {
+  border-radius: 20px !important;
+}
+
+.mat-dialog-title,
+.mat-dialog-container h1,
+.mat-dialog-container h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.mat-dialog-content {
+  color: var(--text-strong-body);
+}
+
+.mat-bottom-sheet-container {
+  padding: 24px !important;
+  border-radius: 20px 20px 0 0;
+  box-shadow: var(--shadow-modal) !important;
+}
+
+.cdk-overlay-backdrop.cdk-overlay-dark-backdrop {
+  background: rgb(11 19 36 / 0.32);
+}
+
+.mat-snack-bar-container {
+  border-radius: 12px !important;
+  background: var(--night) !important;
+  color: var(--night-foreground) !important;
+  box-shadow: var(--shadow-toast) !important;
+  border: 1px solid var(--night-raised);
+}
+
+.mat-simple-snackbar,
+.mat-simple-snackbar span {
+  color: var(--night-foreground) !important;
+  font-size: 13px;
+}
+
+.mat-simple-snackbar-action {
+  color: var(--brand-on-dark) !important;
+}
+
+.mat-tooltip {
+  background: var(--night) !important;
+  color: var(--night-foreground) !important;
+  font-size: 12px !important;
+  border-radius: 8px !important;
+}
+
+/* Buttons */
+.mat-button,
+.mat-flat-button,
+.mat-stroked-button,
+.mat-raised-button {
+  border-radius: 9px !important;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.mat-flat-button.mat-primary,
+.mat-raised-button.mat-primary,
+.mat-fab.mat-primary,
+.mat-mini-fab.mat-primary {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  box-shadow: none !important;
+}
+
+.mat-flat-button.mat-accent,
+.mat-raised-button.mat-accent {
+  background-color: var(--brand) !important;
+  color: var(--primary-foreground) !important;
+  box-shadow: none !important;
+}
+
+.mat-flat-button.mat-warn,
+.mat-raised-button.mat-warn {
+  background-color: var(--destructive) !important;
+  color: var(--destructive-foreground) !important;
+}
+
+.mat-flat-button[disabled],
+.mat-raised-button[disabled] {
+  background-color: var(--muted) !important;
+  color: var(--muted-foreground) !important;
+}
+
+.mat-stroked-button {
+  border-color: var(--input) !important;
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.mat-button.mat-primary,
+.mat-stroked-button.mat-primary,
+.mat-icon-button.mat-primary {
+  color: var(--foreground);
+}
+
+.mat-icon-button {
+  color: var(--text-secondary);
+}
+
+.mat-button-focus-overlay {
+  background: var(--foreground);
+}
+
+/* Selection controls */
+.mat-checkbox-frame {
+  border-color: var(--lunar);
+  border-radius: 4px !important;
+}
+
+.mat-checkbox-background {
+  border-radius: 4px !important;
+}
+
+.mat-checkbox-checked.mat-primary .mat-checkbox-background,
+.mat-checkbox-checked.mat-accent .mat-checkbox-background,
+.mat-checkbox-indeterminate.mat-primary .mat-checkbox-background {
+  background-color: var(--brand) !important;
+}
+
+.mat-checkbox-checkmark-path {
+  stroke: var(--primary-foreground) !important;
+}
+
+.mat-radio-outer-circle {
+  border-color: var(--lunar);
+}
+
+.mat-radio-button.mat-primary.mat-radio-checked .mat-radio-outer-circle,
+.mat-radio-button.mat-accent.mat-radio-checked .mat-radio-outer-circle {
+  border-color: var(--brand) !important;
+}
+
+.mat-radio-button.mat-primary .mat-radio-inner-circle,
+.mat-radio-button.mat-accent .mat-radio-inner-circle {
+  background-color: var(--brand) !important;
+}
+
+.mat-slide-toggle.mat-checked .mat-slide-toggle-thumb {
+  background-color: var(--brand) !important;
+}
+
+.mat-slide-toggle.mat-checked .mat-slide-toggle-bar {
+  background-color: var(--brand-subtle) !important;
+}
+
+.mat-slide-toggle-bar {
+  background-color: var(--lunar);
+}
+
+.mat-slide-toggle-thumb {
+  background-color: var(--card);
+}
+
+/* Tabs */
+.mat-tab-group,
+.mat-tab-nav-bar {
+  font-family: var(--font-sans);
+}
+
+.mat-tab-header,
+.mat-tab-nav-bar {
+  border-bottom: 1px solid var(--divider) !important;
+}
+
+.mat-tab-label,
+.mat-tab-link {
+  min-width: 0 !important;
+  padding: 0 14px !important;
+  height: 40px !important;
+  opacity: 1 !important;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mat-tab-label-active,
+.mat-tab-link.mat-tab-label-active {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.mat-tab-group.mat-primary .mat-ink-bar,
+.mat-tab-nav-bar.mat-primary .mat-ink-bar {
+  background-color: var(--brand) !important;
+}
+
+/* Stepper */
+.mat-step-header .mat-step-icon {
+  background-color: var(--muted);
+  color: var(--muted-foreground);
+  border: 1px solid var(--lunar);
+}
+
+.mat-step-header .mat-step-icon-selected,
+.mat-step-header .mat-step-icon-state-edit {
+  background-color: var(--brand);
+  border-color: var(--brand);
+  color: var(--primary-foreground);
+}
+
+.mat-step-header .mat-step-icon-state-done {
+  background-color: var(--status-pool);
+  border-color: var(--status-pool);
+  color: var(--primary-foreground);
+}
+
+.mat-step-header .mat-step-label,
+.mat-step-header .mat-step-optional {
+  color: var(--muted-foreground);
+}
+
+.mat-step-header .mat-step-label.mat-step-label-active {
+  color: var(--foreground);
+}
+
+.mat-step-header .mat-step-label.mat-step-label-selected {
+  font-weight: 600;
+}
+
+.mat-stepper-vertical-line::before,
+.mat-stepper-horizontal-line,
+.mat-horizontal-stepper-header::before,
+.mat-horizontal-stepper-header::after {
+  border-color: var(--border) !important;
+}
+
+.mat-step-header:hover:not([aria-disabled]),
+.mat-step-header.cdk-keyboard-focused,
+.mat-step-header.cdk-program-focused {
+  background-color: var(--muted);
+}
+
+/* Button toggles */
+.mat-button-toggle-appearance-standard {
+  background: var(--card);
+  color: var(--text-secondary);
+}
+
+.mat-button-toggle-group-appearance-standard,
+.mat-button-toggle-group-appearance-standard .mat-button-toggle + .mat-button-toggle {
+  border-color: var(--input);
+}
+
+.mat-button-toggle-checked.mat-button-toggle-appearance-standard {
+  background: var(--brand-subtle);
+  color: var(--accent-foreground);
+}
+
+/* Chips */
+.mat-chip.mat-standard-chip {
+  background-color: var(--muted);
+  color: var(--text-strong-body);
+  font-size: 12px;
+}
+
+.mat-chip.mat-standard-chip.mat-chip-selected.mat-primary {
+  background-color: var(--brand-subtle);
+  color: var(--accent-foreground);
+}
+
+/* Datepicker */
+.mat-calendar-body-cell-content,
+.mat-calendar-table-header,
+.mat-calendar-body-label,
+.mat-calendar-period-button,
+.mat-calendar-arrow,
+.mat-datepicker-toggle {
+  color: var(--text-strong-body);
+}
+
+.mat-calendar-body-selected {
+  background-color: var(--brand) !important;
+  color: var(--primary-foreground) !important;
+}
+
+.mat-calendar-body-today:not(.mat-calendar-body-selected) {
+  border-color: var(--brand) !important;
+}
+
+.mat-calendar-table-header-divider::after {
+  background: var(--divider);
+}
+
+/* Spinner and progress */
+.mat-progress-spinner circle,
+.mat-spinner circle {
+  stroke: var(--brand) !important;
+}
+
+.mat-progress-bar-fill::after {
+  background-color: var(--brand) !important;
+}
+
+.mat-progress-bar-buffer {
+  background-color: var(--brand-subtle) !important;
+}
+
+/* Expansion panel */
+div.mat-expansion-panel-body {
+  padding: 0;
+}
+
+.mat-expansion-panel-header.mat-expanded {
+  height: auto;
+}
+
+.mat-expansion-panel-header-title,
+.mat-expansion-indicator::after {
+  color: var(--foreground);
+}
+
+/* Divider */
+.mat-divider {
+  border-top-color: var(--divider) !important;
+}

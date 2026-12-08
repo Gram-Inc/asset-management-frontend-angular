@@ -3,7 +3,7 @@ const dotenv = require('dotenv');
 
 const result = dotenv.config({ path: '.env' });
 const fromFile = result.parsed || {};
-const baseUrl = (process.env.API_BASE_URL || fromFile.baseUrl || '').replace(/\/$/, '');
+const baseUrl = (process.env.API_BASE_URL || fromFile.API_BASE_URL || fromFile.baseUrl || '').replace(/\/$/, '');
 
 if (!baseUrl) {
   throw new Error('Set baseUrl in .env, or API_BASE_URL in the environment.');

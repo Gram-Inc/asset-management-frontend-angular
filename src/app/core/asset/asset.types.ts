@@ -14,6 +14,10 @@ export interface IAsset
    venderId?: string;
    comment?: string;
    purchaseDate?: string | Date;
+   /** Purchase cost in INR; used with usefulLifeMonths for straight-line book value */
+   purchaseCost?: number | null;
+   /** Depreciation period in months (default 36) */
+   usefulLifeMonths?: number;
    laptop?: Partial<ILaptop>;
    battery?: Partial<IBattery>[];
    sr_no?: string;

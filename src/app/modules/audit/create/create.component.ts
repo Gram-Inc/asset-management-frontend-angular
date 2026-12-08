@@ -21,6 +21,7 @@ export class CreateAuditComponent implements OnInit {
   branches: IBranch[] = [];
   departments: IDepartment[] = [];
   level2Users: IUser[] = [];
+  isSubmitting = false;
 
   constructor(
     private _formBuilder: UntypedFormBuilder,
@@ -71,13 +72,14 @@ export class CreateAuditComponent implements OnInit {
       assignedToUserId: formValue.assignedToUserId || undefined,
     };
 
+    this.isSubmitting = true;
     this._auditService.createAudit(auditDto).subscribe({
-      next: (audit) => {
+      next: () => {
         this.openSnackBar("Success", "Audit created successfully");
         this.router.navigate(["/audit"]);
       },
       error: (err) => {
-        console.error("Error creating audit:", err);
+        this.isSubmitting = false;
         this.openSnackBar("Error", err.error?.message || "Failed to create audit. Please try again.");
       },
     });
@@ -88,7 +90,6 @@ export class CreateAuditComponent implements OnInit {
       duration: 3000,
       verticalPosition: "top",
       horizontalPosition: "center",
-      panelClass: type == "Error" ? "text-red-500" : type == "Info" ? "text-blue-500" : "text-green-500",
     });
   }
 }

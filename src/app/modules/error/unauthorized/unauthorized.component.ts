@@ -10,6 +10,7 @@ import { LoadingService } from 'src/app/core/loading/loading.service';
 })
 export class UnauthorizedComponent implements OnInit
 {
+   year = new Date().getFullYear();
 
    constructor(private _loadingService: LoadingService, private _snackBar: MatSnackBar, private _router: Router)
    {

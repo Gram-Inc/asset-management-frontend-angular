@@ -1,14 +1,14 @@
-<div class="px-8 py-6 max-w-5xl" [formGroup]="userForm">
-   <div class="mb-4">
-      <h2 class="text-lg font-semibold text-gray-900 tracking-tight">
-         {{ user ? "Update" : "Create" }} user
-      </h2>
-      <p class="ops-muted mt-1">Identity, organization, and module permissions.</p>
+<div class="ow-page user-details-page" [formGroup]="userForm">
+   <div class="ow-page-header">
+      <div class="min-w-0">
+         <h2 class="entity-title">{{ user ? "Update" : "Create" }} user</h2>
+         <p class="caption">Identity, organization, and module permissions.</p>
+      </div>
    </div>
 
    <!-- Identity -->
-   <div class="ops-surface p-6 mb-5">
-      <h3 class="text-xs font-semibold uppercase tracking-wider ops-muted mb-4">Identity</h3>
+   <div class="ow-card mb-5">
+      <h3 class="uppercase caption font-semibold mb-4">Identity</h3>
       <div class="grid grid-cols-6 gap-x-6 text-xs">
          <mat-form-field class="col-span-6 sm:col-span-3">
             <mat-label>First Name</mat-label>
@@ -30,8 +30,8 @@
    </div>
 
    <!-- Organization -->
-   <div class="ops-surface p-6 mb-5">
-      <h3 class="text-xs font-semibold uppercase tracking-wider ops-muted mb-4">Organization</h3>
+   <div class="ow-card mb-5">
+      <h3 class="uppercase caption font-semibold mb-4">Organization</h3>
       <div class="grid grid-cols-6 gap-x-6 text-xs">
          <mat-form-field class="lg:col-span-3 sm:col-span-6">
             <mat-label>Branch</mat-label>
@@ -60,66 +60,58 @@
    </div>
 
    <!-- Role and permissions -->
-   <div class="ops-surface p-6 mb-5">
-      <h3 class="text-xs font-semibold uppercase tracking-wider ops-muted mb-4">Role and permissions</h3>
+   <div class="ow-card mb-5">
+      <h3 class="uppercase caption font-semibold mb-4">Role and permissions</h3>
 
-      <div class="flex flex-wrap gap-4 justify-start mb-6">
-         <div [ngClass]="{'ring-2 ring-offset-2 ring-gray-900' : userForm.get('role').value == 'level1'}"
-            (click)="userForm.get('role').setValue('level1')"
-            class="cursor-pointer group block rounded-xl p-5 border space-y-3 hover:bg-gray-50"
-            style="border-color: #e8eaee; min-width:220px; max-width:300px;">
-            <div class="flex items-center space-x-3">
-               <mat-icon class="text-gray-700" svgIcon="heroicons_outline:shield-check"></mat-icon>
-               <h3 class="text-gray-900 text-sm font-semibold">Level 1</h3>
+      <div class="user-role-grid mb-6">
+         <button type="button"
+            class="ow-card user-role-card"
+            [class.is-selected]="userForm.get('role').value == 'level1'"
+            (click)="userForm.get('role').setValue('level1')">
+            <div class="flex items-center gap-3">
+               <mat-icon svgIcon="lucide:shield-check"></mat-icon>
+               <span class="section-title">Level 1</span>
             </div>
-            <p class="ops-muted text-sm">Admin user with full access to all modules.</p>
-         </div>
-         <div [ngClass]="{'ring-2 ring-offset-2 ring-gray-900' : userForm.get('role').value == 'level2'}"
-            (click)="userForm.get('role').setValue('level2')"
-            class="cursor-pointer group block rounded-xl p-5 border space-y-3 hover:bg-gray-50"
-            style="border-color: #e8eaee; min-width:220px; max-width:300px;">
-            <div class="flex items-center space-x-3">
-               <mat-icon class="text-gray-700" svgIcon="heroicons_outline:shield-check"></mat-icon>
-               <h3 class="text-gray-900 text-sm font-semibold">Level 2</h3>
+            <p class="caption">Admin user with full access to all modules.</p>
+         </button>
+         <button type="button"
+            class="ow-card user-role-card"
+            [class.is-selected]="userForm.get('role').value == 'level2'"
+            (click)="userForm.get('role').setValue('level2')">
+            <div class="flex items-center gap-3">
+               <mat-icon svgIcon="lucide:shield-check"></mat-icon>
+               <span class="section-title">Level 2</span>
             </div>
-            <p class="ops-muted text-sm">Super admin whose permissions can be customized per module.</p>
-         </div>
-         <div [ngClass]="{'ring-2 ring-offset-2 ring-gray-900' : userForm.get('role').value == 'level3'}"
-            (click)="userForm.get('role').setValue('level3')"
-            class="cursor-pointer group block rounded-xl p-5 border space-y-3 hover:bg-gray-50"
-            style="border-color: #e8eaee; min-width:220px; max-width:300px;">
-            <div class="flex items-center space-x-3">
-               <mat-icon class="text-gray-700" svgIcon="heroicons_outline:shield-check"></mat-icon>
-               <h3 class="text-gray-900 text-sm font-semibold">Level 3</h3>
+            <p class="caption">Super admin whose permissions can be customized per module.</p>
+         </button>
+         <button type="button"
+            class="ow-card user-role-card"
+            [class.is-selected]="userForm.get('role').value == 'level3'"
+            (click)="userForm.get('role').setValue('level3')">
+            <div class="flex items-center gap-3">
+               <mat-icon svgIcon="lucide:shield-check"></mat-icon>
+               <span class="section-title">Level 3</span>
             </div>
-            <p class="ops-muted text-sm">User who is not part of the IT department.</p>
-         </div>
+            <p class="caption">User who is not part of the IT department.</p>
+         </button>
       </div>
 
       <ng-container *ngIf="userForm.get('role').value == 'level1'|| userForm.get('role').value =='level2'">
-         <div class="ops-table">
-            <table class="min-w-full divide-y divide-gray-200">
+         <div class="ow-card ow-card--flush">
+            <div class="ow-table-wrap">
+            <table class="ow-table user-permissions-table">
                <thead>
                   <tr>
-                     <th scope="col"
-                        class="pl-10 px-6 py-3 text-left text-xs font-medium uppercase tracking-wider ops-muted">
-                        Feature
-                     </th>
-                     <th scope="col"
-                        class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider ops-muted">
-                        Access Type
-                     </th>
-                     <th scope="col"
-                        class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider ops-muted">
-                        Action
-                     </th>
+                     <th scope="col">Feature</th>
+                     <th scope="col">Access type</th>
+                     <th scope="col" class="num">Action</th>
                   </tr>
                </thead>
-               <tbody class="bg-white divide-y divide-gray-200">
+               <tbody>
                               <tr>
-                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="flex items-center pl-4 gap-4">
-                                       <div class="w-6 block text-gray-700 h-6 rounded-md">
+                                 <td>
+                                    <div class="flex items-center gap-3">
+                                       <div class="user-perm-icon">
                                           <mat-icon svgIcon="heroicons_outline:shield-check"
                                              *ngIf=" getAccessPolicy(features.Asset) == accessTypes.FullAccess">
                                           </mat-icon>
@@ -133,15 +125,15 @@
                                              *ngIf=" getAccessPolicy(features.Asset) == accessTypes.NoAcess">
                                           </mat-icon>
                                        </div>
-                                       <div class="text-sm font-medium text-gray-900">Asset</div>
+                                       <div class="section-title">Asset</div>
                                     </div>
                                  </td>
-                                 <td class="px-6 py-4 whitespace-nowrap">
+                                 <td>
                                     <app-access-pill [data]="getAccessPolicy(features.Asset)"></app-access-pill>
                                  </td>
-                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-gray-900">
-                                       <button type="button" mat-stroked-button matTooltip="Edit"
+                                 <td class="num">
+                                    <div>
+                                       <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" matTooltip="Edit access"
                                           [disabled]="userForm.get('role').value == 'level1'"
                                           [matMenuTriggerFor]="assetMenu">
                                           Edit
@@ -160,9 +152,9 @@
                                  </td>
                               </tr>
                               <tr>
-                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="flex items-center pl-4 gap-4">
-                                       <div class="w-6 block text-gray-700 h-6 rounded-md">
+                                 <td>
+                                    <div class="flex items-center gap-3">
+                                       <div class="user-perm-icon">
                                           <mat-icon svgIcon="heroicons_outline:shield-check"
                                              *ngIf=" getAccessPolicy(features.Ticket) == accessTypes.FullAccess">
                                           </mat-icon>
@@ -176,15 +168,15 @@
                                              *ngIf=" getAccessPolicy(features.Ticket) == accessTypes.NoAcess">
                                           </mat-icon>
                                        </div>
-                                       <div class="text-sm font-medium text-gray-900">Ticket</div>
+                                       <div class="section-title">Ticket</div>
                                     </div>
                                  </td>
-                                 <td class="px-6 py-4 whitespace-nowrap">
+                                 <td>
                                     <app-access-pill [data]="getAccessPolicy(features.Ticket)"></app-access-pill>
                                  </td>
-                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-gray-900">
-                                       <button type="button" mat-stroked-button matTooltip="Edit"
+                                 <td class="num">
+                                    <div>
+                                       <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" matTooltip="Edit access"
                                           [disabled]="userForm.get('role').value == 'level1'"
                                           [matMenuTriggerFor]="ticketMenu">
                                           Edit
@@ -203,9 +195,9 @@
                                  </td>
                               </tr>
                               <tr>
-                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="flex items-center pl-4 gap-4">
-                                       <div class="w-6 block text-gray-700 h-6 rounded-md">
+                                 <td>
+                                    <div class="flex items-center gap-3">
+                                       <div class="user-perm-icon">
                                           <mat-icon svgIcon="heroicons_outline:shield-check"
                                              *ngIf=" getAccessPolicy(features.User) == accessTypes.FullAccess">
                                           </mat-icon>
@@ -219,15 +211,15 @@
                                              *ngIf=" getAccessPolicy(features.User) == accessTypes.NoAcess">
                                           </mat-icon>
                                        </div>
-                                       <div class="text-sm font-medium text-gray-900">User</div>
+                                       <div class="section-title">User</div>
                                     </div>
                                  </td>
-                                 <td class="px-6 py-4 whitespace-nowrap">
+                                 <td>
                                     <app-access-pill [data]="getAccessPolicy(features.User)"></app-access-pill>
                                  </td>
-                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-gray-900">
-                                       <button type="button" mat-stroked-button matTooltip="Edit"
+                                 <td class="num">
+                                    <div>
+                                       <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" matTooltip="Edit access"
                                           [disabled]="userForm.get('role').value == 'level1'"
                                           [matMenuTriggerFor]="userMenu">
                                           Edit
@@ -246,9 +238,9 @@
                                  </td>
                               </tr>
                               <tr>
-                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="flex items-center pl-4 gap-4">
-                                       <div class="w-6 block text-gray-700 h-6 rounded-md">
+                                 <td>
+                                    <div class="flex items-center gap-3">
+                                       <div class="user-perm-icon">
                                           <mat-icon svgIcon="heroicons_outline:shield-check"
                                              *ngIf=" getAccessPolicy(features.UAM) == accessTypes.FullAccess">
                                           </mat-icon>
@@ -262,15 +254,15 @@
                                              *ngIf=" getAccessPolicy(features.UAM) == accessTypes.NoAcess">
                                           </mat-icon>
                                        </div>
-                                       <div class="text-sm font-medium text-gray-900">U.A.M</div>
+                                       <div class="section-title">U.A.M</div>
                                     </div>
                                  </td>
-                                 <td class="px-6 py-4 whitespace-nowrap">
+                                 <td>
                                     <app-access-pill [data]="getAccessPolicy(features.UAM)"></app-access-pill>
                                  </td>
-                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-gray-900">
-                                       <button type="button" mat-stroked-button matTooltip="Edit"
+                                 <td class="num">
+                                    <div>
+                                       <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" matTooltip="Edit access"
                                           [disabled]="userForm.get('role').value == 'level1'"
                                           [matMenuTriggerFor]="uamMenu">
                                           Edit
@@ -289,9 +281,9 @@
                                  </td>
                               </tr>
                               <tr>
-                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="flex items-center pl-4 gap-4">
-                                       <div class="w-6 block text-gray-700 h-6 rounded-md">
+                                 <td>
+                                    <div class="flex items-center gap-3">
+                                       <div class="user-perm-icon">
                                           <mat-icon svgIcon="heroicons_outline:shield-check"
                                              *ngIf=" getAccessPolicy(features.Vendor) == accessTypes.FullAccess">
                                           </mat-icon>
@@ -305,15 +297,15 @@
                                              *ngIf=" getAccessPolicy(features.Vendor) == accessTypes.NoAcess">
                                           </mat-icon>
                                        </div>
-                                       <div class="text-sm font-medium text-gray-900">Vendor</div>
+                                       <div class="section-title">Vendor</div>
                                     </div>
                                  </td>
-                                 <td class="px-6 py-4 whitespace-nowrap">
+                                 <td>
                                     <app-access-pill [data]="getAccessPolicy(features.Vendor)"></app-access-pill>
                                  </td>
-                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-gray-900">
-                                       <button type="button" mat-stroked-button matTooltip="Edit"
+                                 <td class="num">
+                                    <div>
+                                       <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" matTooltip="Edit access"
                                           [disabled]="userForm.get('role').value == 'level1'"
                                           [matMenuTriggerFor]="vendorMenu">
                                           Edit
@@ -332,9 +324,9 @@
                                  </td>
                               </tr>
                               <tr>
-                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="flex items-center pl-4 gap-4">
-                                       <div class="w-6 block text-gray-700 h-6 rounded-md">
+                                 <td>
+                                    <div class="flex items-center gap-3">
+                                       <div class="user-perm-icon">
                                           <mat-icon svgIcon="heroicons_outline:shield-check"
                                              *ngIf=" getAccessPolicy(features.Branch) == accessTypes.FullAccess">
                                           </mat-icon>
@@ -348,15 +340,15 @@
                                              *ngIf=" getAccessPolicy(features.Branch) == accessTypes.NoAcess">
                                           </mat-icon>
                                        </div>
-                                       <div class="text-sm font-medium text-gray-900">Branch</div>
+                                       <div class="section-title">Branch</div>
                                     </div>
                                  </td>
-                                 <td class="px-6 py-4 whitespace-nowrap">
+                                 <td>
                                     <app-access-pill [data]="getAccessPolicy(features.Branch)"></app-access-pill>
                                  </td>
-                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-gray-900">
-                                       <button type="button" mat-stroked-button matTooltip="Edit"
+                                 <td class="num">
+                                    <div>
+                                       <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" matTooltip="Edit access"
                                           [disabled]="userForm.get('role').value == 'level1'"
                                           [matMenuTriggerFor]="branchMenu">
                                           Edit
@@ -375,9 +367,9 @@
                                  </td>
                               </tr>
                               <tr>
-                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="flex items-center pl-4 gap-4">
-                                       <div class="w-6 block text-gray-700 h-6 rounded-md">
+                                 <td>
+                                    <div class="flex items-center gap-3">
+                                       <div class="user-perm-icon">
                                           <mat-icon svgIcon="heroicons_outline:shield-check"
                                              *ngIf=" getAccessPolicy(features.Department) == accessTypes.FullAccess">
                                           </mat-icon>
@@ -391,15 +383,15 @@
                                              *ngIf=" getAccessPolicy(features.Department) == accessTypes.NoAcess">
                                           </mat-icon>
                                        </div>
-                                       <div class="text-sm font-medium text-gray-900">Department</div>
+                                       <div class="section-title">Department</div>
                                     </div>
                                  </td>
-                                 <td class="px-6 py-4 whitespace-nowrap">
+                                 <td>
                                     <app-access-pill [data]="getAccessPolicy(features.Department)"></app-access-pill>
                                  </td>
-                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-gray-900">
-                                       <button type="button" mat-stroked-button matTooltip="Edit"
+                                 <td class="num">
+                                    <div>
+                                       <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" matTooltip="Edit access"
                                           [disabled]="userForm.get('role').value == 'level1'"
                                           [matMenuTriggerFor]="departmentMenu">
                                           Edit
@@ -418,9 +410,9 @@
                                  </td>
                               </tr>
                               <tr>
-                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="flex items-center pl-4 gap-4">
-                                       <div class="w-6 block text-gray-700 h-6 rounded-md">
+                                 <td>
+                                    <div class="flex items-center gap-3">
+                                       <div class="user-perm-icon">
                                           <mat-icon svgIcon="heroicons_outline:shield-check"
                                              *ngIf=" getAccessPolicy(features.Audit) == accessTypes.FullAccess">
                                           </mat-icon>
@@ -434,15 +426,15 @@
                                              *ngIf=" getAccessPolicy(features.Audit) == accessTypes.NoAcess">
                                           </mat-icon>
                                        </div>
-                                       <div class="text-sm font-medium text-gray-900">Audit</div>
+                                       <div class="section-title">Audit</div>
                                     </div>
                                  </td>
-                                 <td class="px-6 py-4 whitespace-nowrap">
+                                 <td>
                                     <app-access-pill [data]="getAccessPolicy(features.Audit)"></app-access-pill>
                                  </td>
-                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-gray-900">
-                                       <button type="button" mat-stroked-button matTooltip="Edit"
+                                 <td class="num">
+                                    <div>
+                                       <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" matTooltip="Edit access"
                                           [disabled]="userForm.get('role').value == 'level1'"
                                           [matMenuTriggerFor]="auditMenu">
                                           Edit
@@ -460,8 +452,52 @@
                                     </div>
                                  </td>
                               </tr>
+                              <tr>
+                                 <td>
+                                    <div class="flex items-center gap-3">
+                                       <div class="user-perm-icon">
+                                          <mat-icon svgIcon="heroicons_outline:shield-check"
+                                             *ngIf=" getAccessPolicy(features.Task) == accessTypes.FullAccess">
+                                          </mat-icon>
+                                          <mat-icon svgIcon="heroicons_outline:pencil-alt"
+                                             *ngIf=" getAccessPolicy(features.Task) == accessTypes.ReadWrite">
+                                          </mat-icon>
+                                          <mat-icon svgIcon="heroicons_outline:book-open"
+                                             *ngIf=" getAccessPolicy(features.Task) == accessTypes.Read">
+                                          </mat-icon>
+                                          <mat-icon svgIcon="heroicons_outline:ban"
+                                             *ngIf=" getAccessPolicy(features.Task) == accessTypes.NoAcess">
+                                          </mat-icon>
+                                       </div>
+                                       <div class="section-title">Task</div>
+                                    </div>
+                                 </td>
+                                 <td>
+                                    <app-access-pill [data]="getAccessPolicy(features.Task)"></app-access-pill>
+                                 </td>
+                                 <td class="num">
+                                    <div>
+                                       <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" matTooltip="Edit access"
+                                          [disabled]="userForm.get('role').value == 'level1'"
+                                          [matMenuTriggerFor]="taskMenu">
+                                          Edit
+                                       </button>
+                                       <mat-menu #taskMenu="matMenu">
+                                          <button mat-menu-item
+                                             (click)="setAccessType(accessTypes.NoAcess,features.Task)">N/A</button>
+                                          <button mat-menu-item
+                                             (click)="setAccessType(accessTypes.Read,features.Task)">Read</button>
+                                          <button mat-menu-item
+                                             (click)="setAccessType(accessTypes.ReadWrite,features.Task)">Read / Write</button>
+                                          <button mat-menu-item
+                                             (click)="setAccessType(accessTypes.FullAccess,features.Task)">Full</button>
+                                       </mat-menu>
+                                    </div>
+                                 </td>
+                              </tr>
                </tbody>
             </table>
+            </div>
          </div>
       </ng-container>
 
@@ -469,17 +505,10 @@
       </ng-container>
    </div>
 
-   <div class="flex items-center justify-end gap-3">
-      <button type="button"
-         class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white rounded-xl hover:bg-gray-50 focus:outline-none"
-         style="border: 1px solid #e8eaee"
-         [routerLink]="['../']">
-         Cancel
-      </button>
-      <button type="button"
-         class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-gray-900 hover:bg-gray-800 rounded-xl focus:outline-none"
-         (click)="create()">
-         <mat-icon class="-ml-1 mr-2 h-5 w-5" svgIcon="heroicons_outline:plus"></mat-icon>
+   <div class="ow-toolbar justify-end user-details-actions">
+      <a class="ow-btn ow-btn--secondary" [routerLink]="['../']">Cancel</a>
+      <button type="button" class="ow-btn ow-btn--primary" (click)="create()">
+         <mat-icon svgIcon="lucide:plus"></mat-icon>
          {{ user ? "Update" : "Create" }}
       </button>
    </div>

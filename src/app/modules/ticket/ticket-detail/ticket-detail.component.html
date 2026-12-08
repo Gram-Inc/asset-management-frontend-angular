@@ -1,165 +1,154 @@
-<div class="ticket-detail" *ngIf="ticket">
-   <!-- Status / summary panel -->
-   <div class="ops-surface ticket-panel">
-      <div class="flex flex-wrap justify-between items-start gap-4">
-         <div class="flex flex-col gap-3 min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-               <span class="text-xs font-semibold uppercase tracking-wider ops-muted">Status</span>
-               <ng-container *ngIf="canChangeStatus() | async">
-                  <button type="button" class="ops-pill ticket-status-trigger cursor-pointer border-0"
-                     [ngClass]="statusPillClass(statusCtrl.value)" [matMenuTriggerFor]="statusMenu">
-                     {{ statusCtrl.value || ticket?.callStatus || 'Open' | titlecase }}
-                     <mat-icon class="ml-1 icon-size-4" svgIcon="heroicons_outline:chevron-down"></mat-icon>
-                  </button>
-                  <mat-menu #statusMenu="matMenu">
-                     <button *ngFor="let status of availableStatuses" mat-menu-item
-                        (click)="selectStatus(status)">
-                        <span class="font-medium">{{ status | titlecase }}</span>
-                     </button>
-                  </mat-menu>
-               </ng-container>
-               <span *ngIf="showReadOnlyStatus() | async" class="ops-pill"
-                  [ngClass]="statusPillClass(ticket?.callStatus)">
-                  {{ ticket?.callStatus || 'Open' | titlecase }}
-               </span>
-            </div>
+<div class="ow-page ticket-detail" *ngIf="ticket">
+   <div class="ow-page-header">
+      <div class="min-w-0">
+         <h2 class="entity-title">{{ ticket.subCategory || ticket.category || 'Ticket' }}</h2>
+         <p class="caption">
+            <ow-priority-pill [priority]="ticket.priority"></ow-priority-pill>
+            <span class="mx-2" aria-hidden="true">·</span>
+            <span *ngIf="requestedUser">
+               Requested by
+               <strong>{{ requestedUser.firstName }} {{ requestedUser.lastName }}</strong>
+            </span>
+            <span class="mx-2" aria-hidden="true">·</span>
+            <span [attr.title]="ticket.createdAt | owDate: 'datetime'">{{ ticket.createdAt | owRelative: 'ago' }}</span>
+         </p>
+      </div>
+      <div class="ow-toolbar">
+         <a
+            *ngIf="checkLevel1OrLevel2() | async"
+            class="ow-btn ow-btn--ghost"
+            [routerLink]="['/task/create']"
+            [queryParams]="{ ticketId: ticket._id }"
+         >
+            <mat-icon svgIcon="lucide:list-todo"></mat-icon>
+            Create task
+         </a>
+         <button type="button" class="ow-btn ow-btn--primary" *ngIf="checkRole('level1') | async" (click)="assignTicket()">
+            <mat-icon svgIcon="lucide:user-plus"></mat-icon>
+            Assign
+         </button>
+         <a class="ow-btn ow-btn--secondary" routerLink="../">
+            <mat-icon svgIcon="lucide:arrow-left"></mat-icon>
+            Back
+         </a>
+      </div>
+   </div>
 
-            <div class="flex flex-wrap items-center gap-2 text-sm">
-               <span class="ops-pill" [ngClass]="{
-                     'ops-pill-ok': ticket.priority == 'Low',
-                     'ops-pill-neutral': ticket.priority == 'Medium',
-                     'ops-pill-warn': ticket.priority == 'High',
-                     'ops-pill-danger': ticket.priority == 'Critical'
-                  }">
-                  {{ ticket.priority | titlecase }}
-               </span>
-               <span class="ops-muted">{{ ticket?.createdAt | amTimeAgo }} · {{ ticket?.createdAt | date:'medium' }}</span>
-            </div>
-
-            <div class="ticket-meta text-sm" *ngIf="requestedUser">
-               <span class="ops-muted">Requested by</span>
-               <span class="ml-2 text-gray-900">{{ requestedUser.firstName + ' ' + requestedUser.lastName }}</span>
-            </div>
-         </div>
-
-         <div *ngIf="checkRole('level1') | async">
-            <button type="button" class="ticket-btn ticket-btn-primary" (click)="assignTicket()">
-               <mat-icon svgIcon="feather:user-plus" class="icon-size-4 mr-1"></mat-icon>
-               Assign
+   <div class="ow-card ticket-detail-summary">
+      <div class="ticket-detail-status-row">
+         <span class="uppercase caption font-semibold">Status</span>
+         <ng-container *ngIf="canChangeStatus() | async">
+            <button
+               type="button"
+               class="ticket-status-trigger ow-btn ow-btn--ghost ow-btn--sm"
+               [matMenuTriggerFor]="statusMenu"
+               aria-label="Change ticket status"
+            >
+               <ow-ticket-status-pill [status]="statusCtrl.value"></ow-ticket-status-pill>
+               <mat-icon svgIcon="lucide:chevron-down"></mat-icon>
             </button>
-         </div>
+            <mat-menu #statusMenu="matMenu">
+               <button *ngFor="let status of availableStatuses" mat-menu-item (click)="selectStatus(status)">
+                  {{ status }}
+               </button>
+            </mat-menu>
+         </ng-container>
+         <ow-ticket-status-pill *ngIf="showReadOnlyStatus() | async" [status]="ticket.callStatus || 'Open'"></ow-ticket-status-pill>
       </div>
 
-      <div *ngIf="ticket?.callStatus == 'Closed'" class="ticket-closed-banner mt-4">
-         <span class="text-sm font-semibold text-green-800">Closed (Permanently)</span>
-         <p class="text-xs ops-muted mt-1">{{ ticket?.closingDescription }}</p>
+      <ow-stepper class="ticket-detail-stepper" [steps]="ticketSteps" [compact]="true"></ow-stepper>
+
+      <div *ngIf="ticket.callStatus === 'Closed'" class="ow-callout ow-callout--success ticket-closed-callout">
+         <strong>Closed</strong>
+         <p class="caption" *ngIf="ticket.closingDescription">{{ ticket.closingDescription }}</p>
       </div>
 
-      <div class="ticket-meta-grid mt-5">
-         <div>
-            <div class="ticket-meta-label">Assigned to</div>
-            <div class="ticket-meta-value">{{ assignedUser ? assignedUser.firstName + ' ' + assignedUser.lastName : 'N/A' }}</div>
+      <ow-linked-strip
+         *ngIf="ticket.assetId && (linkedAsset || linkedAssetLoading)"
+         icon="lucide:laptop"
+         [title]="linkedAsset?.assetCode || linkedAsset?.name || 'Linked asset'"
+         [caption]="linkedAsset ? (linkedAsset.name || linkedAsset.category) : 'Loading asset…'"
+         actionLabel="View asset"
+         [link]="linkedAsset?._id ? ['/asset', linkedAsset._id] : null"
+      ></ow-linked-strip>
+   </div>
+
+   <div class="ow-card">
+      <div class="ow-card-header">
+         <h3 class="ow-card-title">Description</h3>
+      </div>
+      <p class="ticket-description caption">{{ ticket.description }}</p>
+
+      <div class="ow-field-grid">
+         <div class="ow-field-cell">
+            <div class="ow-label">Assigned to</div>
+            <div class="ow-field-value">{{ assignedUser ? assignedUser.firstName + ' ' + assignedUser.lastName : 'Unassigned' }}</div>
          </div>
-         <div>
-            <div class="ticket-meta-label">Category</div>
-            <div class="ticket-meta-value">{{ ticket.category }}</div>
+         <div class="ow-field-cell">
+            <div class="ow-label">Category</div>
+            <div class="ow-field-value">{{ ticket.category || '—' }}</div>
          </div>
-         <div>
-            <div class="ticket-meta-label">Subcategory</div>
-            <div class="ticket-meta-value">{{ ticket.subCategory || '—' }}</div>
+         <div class="ow-field-cell">
+            <div class="ow-label">Subcategory</div>
+            <div class="ow-field-value">{{ ticket.subCategory || '—' }}</div>
          </div>
-         <div>
-            <div class="ticket-meta-label">Site</div>
-            <div class="ticket-meta-value">{{ requestedUser?.branch['name'] ?? '—' }}</div>
+         <div class="ow-field-cell">
+            <div class="ow-label">Site</div>
+            <div class="ow-field-value">{{ branchName(requestedUser) }}</div>
          </div>
-         <div>
-            <div class="ticket-meta-label">Department</div>
-            <div class="ticket-meta-value">{{ requestedUser?.departmentId['name'] ?? '—' }}</div>
+         <div class="ow-field-cell">
+            <div class="ow-label">Department</div>
+            <div class="ow-field-value">{{ departmentName(requestedUser) }}</div>
          </div>
          <ng-container *ngIf="checkLevel1OrLevel2() | async">
-            <div>
-               <div class="ticket-meta-label">Call Medium</div>
-               <div class="ticket-meta-value">{{ callMediumLabel(ticket?.callMedium) }}</div>
+            <div class="ow-field-cell">
+               <div class="ow-label">Call medium</div>
+               <div class="ow-field-value">{{ callMediumLabel(ticket.callMedium) || '—' }}</div>
             </div>
-            <div>
-               <div class="ticket-meta-label">Nature of Call</div>
-               <div class="ticket-meta-value">{{ ticket?.natureOfCall | titlecase }}</div>
+            <div class="ow-field-cell">
+               <div class="ow-label">Nature of call</div>
+               <div class="ow-field-value">{{ ticket.natureOfCall || '—' }}</div>
             </div>
-            <div>
-               <div class="ticket-meta-label">Last Updated</div>
-               <div class="ticket-meta-value">{{ ticket?.updatedAt | date:'medium' }}</div>
+            <div class="ow-field-cell">
+               <div class="ow-label">Last updated</div>
+               <div class="ow-field-value">{{ ticket.updatedAt | owDate: 'datetime' }}</div>
             </div>
          </ng-container>
       </div>
    </div>
 
-   <!-- Description panel -->
-   <div class="ops-surface ticket-panel">
-      <h2 class="ticket-panel-title">{{ ticket?.subCategory ?? ticket?.category }}</h2>
-      <p class="ticket-description">{{ ticket?.description }}</p>
-   </div>
-
-   <!-- Chat panel -->
-   <div class="ops-surface ticket-panel ticket-chat-panel">
-      <h2 class="ticket-panel-title">Comments</h2>
-
-      <div class="ticket-chat-thread">
-         <div *ngIf="chat && chat.length === 0" class="text-center py-8">
-            <mat-icon class="h-12 w-12 text-gray-400 mx-auto mb-2" svgIcon="heroicons_outline:inbox"></mat-icon>
-            <p class="text-sm ops-muted">No comments found</p>
-         </div>
-
-         <div *ngFor="let cht of chat" class="ticket-bubble-row"
-            [class.ticket-bubble-row--mine]="isMine(cht)">
-            <div class="ticket-avatar" *ngIf="!isMine(cht)">
-               {{ (cht.messageByUser.firstName.charAt(0) + cht.messageByUser.lastName.charAt(0)) | uppercase }}
-            </div>
-            <div class="ticket-bubble" [class.ticket-bubble--mine]="isMine(cht)"
-               [class.ticket-bubble--theirs]="!isMine(cht)">
-               <div class="ticket-bubble-meta">
-                  <span class="font-semibold">{{ cht.messageByUser.firstName + ' ' + cht.messageByUser.lastName }}</span>
-                  <span class="ops-muted">{{ cht.createdAt | date:'medium' }}</span>
-               </div>
-               <div class="ticket-bubble-body">{{ cht.message }}</div>
-            </div>
-            <div class="ticket-avatar ticket-avatar--mine" *ngIf="isMine(cht)">
-               {{ (cht.messageByUser.firstName.charAt(0) + cht.messageByUser.lastName.charAt(0)) | uppercase }}
-            </div>
-         </div>
+   <div class="ow-card">
+      <div class="ow-card-header">
+         <h3 class="ow-card-title">Comments</h3>
       </div>
-
-      <div class="ticket-composer">
-         <mat-form-field class="w-full ticket-composer-field" appearance="outline">
-            <mat-label>Comment</mat-label>
-            <textarea matInput [formControl]="commentCtrl" rows="2"></textarea>
-         </mat-form-field>
-         <div class="flex items-center gap-2 mt-2">
-            <button type="button" class="ticket-btn ticket-btn-primary" (click)="postComment()">Post</button>
-            <button type="button" class="ticket-btn ticket-btn-secondary" [routerLink]="['../']">Back</button>
-         </div>
-      </div>
+      <ow-comment-thread
+         [comments]="threadComments"
+         [loading]="chatLoading"
+         [posting]="postingComment"
+         placeholder="Write a comment"
+         (post)="onPostComment($event)"
+      ></ow-comment-thread>
    </div>
 </div>
 
-<!-- Close Ticket Dialog -->
-<div *ngIf="showCloseDialog" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
-   (click)="cancelClose()">
-   <div class="ops-surface ticket-close-dialog max-w-md w-full mx-4" (click)="$event.stopPropagation()">
-      <div class="px-6 py-4 border-b" style="border-color: #f0f1f4">
-         <h2 class="text-lg font-semibold text-gray-900">Close Ticket</h2>
-         <p class="text-sm ops-muted mt-1">Please provide a closing description to close this ticket.</p>
-      </div>
-      <div class="px-6 py-4">
-         <mat-form-field appearance="outline" class="w-full">
-            <mat-label>Closing Description</mat-label>
-            <textarea matInput [formControl]="closingDescriptionCtrl" rows="4"
-               placeholder="Enter reason for closing..."></textarea>
-            <mat-error *ngIf="closingDescriptionCtrl.hasError('required')">Closing description is required</mat-error>
-         </mat-form-field>
-      </div>
-      <div class="px-6 py-4 flex justify-end gap-3" style="border-top: 1px solid #f0f1f4">
-         <button type="button" class="ticket-btn ticket-btn-secondary" (click)="cancelClose()">Cancel</button>
-         <button type="button" class="ticket-btn ticket-btn-primary" (click)="closeTicket()">Close Ticket</button>
+<div *ngIf="showCloseDialog" class="ticket-dialog-backdrop" (click)="cancelClose()" role="presentation">
+   <div class="ow-card ticket-close-dialog" (click)="$event.stopPropagation()" role="dialog" aria-labelledby="close-ticket-title">
+      <h2 id="close-ticket-title" class="ow-dialog-title">Close ticket</h2>
+      <p class="caption">Add a short closing note so others know how this was resolved.</p>
+      <label class="ow-label" for="closing-description">Closing description</label>
+      <textarea
+         id="closing-description"
+         class="ow-textarea"
+         rows="4"
+         [formControl]="closingDescriptionCtrl"
+         placeholder="Enter reason for closing…"
+      ></textarea>
+      <p class="ow-field-error" *ngIf="closingDescriptionCtrl.touched && closingDescriptionCtrl.hasError('required')">
+         Closing description is required
+      </p>
+      <div class="ow-dialog-actions">
+         <button type="button" class="ow-btn ow-btn--secondary" (click)="cancelClose()">Cancel</button>
+         <button type="button" class="ow-btn ow-btn--primary" (click)="closeTicket()">Close ticket</button>
       </div>
    </div>
 </div>

@@ -1,61 +1,72 @@
-<div class="sign-in-page">
-  <div class="sign-in-card">
-    <img src="assets/logo/rikielR.svg" alt="Rikiel" width="36" height="36" />
-
-    <div class="sign-in-title">Sign in</div>
-    <div class="sign-in-sub">
-      <span>Don't have an account?</span>
-      <a [routerLink]="['/sign-up']">Sign up</a>
-    </div>
-
-    <form class="sign-in-form" [formGroup]="signInForm" #signInNgForm="ngForm">
-      <mat-form-field class="w-full">
-        <mat-label>Email address</mat-label>
-        <input id="email" matInput [formControlName]="'email'" />
-        <mat-error *ngIf="signInForm.get('email').hasError('required')">
-          Email address is required
-        </mat-error>
-        <mat-error *ngIf="signInForm.get('email').hasError('email')">
-          Please enter a valid email address
-        </mat-error>
-      </mat-form-field>
-
-      <mat-form-field class="w-full">
-        <mat-label>Password</mat-label>
-        <input id="password" matInput type="password" [formControlName]="'password'" #passwordField />
-        <button
-          mat-icon-button
-          type="button"
-          (click)="
-            passwordField.type === 'password'
-              ? (passwordField.type = 'text')
-              : (passwordField.type = 'password')
-          "
-          matSuffix>
-          <mat-icon class="icon-size-4" *ngIf="passwordField.type === 'password'">visibility</mat-icon>
-          <mat-icon class="icon-size-4" *ngIf="passwordField.type === 'text'">visibility_off</mat-icon>
-        </button>
-        <mat-error>Password is required</mat-error>
-      </mat-form-field>
-
-      <div class="sign-in-remember">
-        <mat-checkbox [color]="'primary'" [formControlName]="'rememberMe'">Remember me</mat-checkbox>
+<div class="ow-signin">
+   <section class="ow-signin-hero" aria-label="About Ownure">
+      <ow-logo [size]="40" tone="dark"></ow-logo>
+      <div class="ow-signin-pitch">
+         <h1 class="display-lg">Every asset, ticket and access request in one place.</h1>
+         <ul>
+            <li><mat-icon svgIcon="lucide:check"></mat-icon>Track assets from pool to retirement</li>
+            <li><mat-icon svgIcon="lucide:check"></mat-icon>Route tickets, tasks and access requests</li>
+            <li><mat-icon svgIcon="lucide:check"></mat-icon>Audit every office with a phone scanner</li>
+         </ul>
       </div>
+      <div class="ow-signin-phases" aria-hidden="true">
+         <span><ow-phase-glyph status="IN_POOL" [size]="12" color="var(--brand-on-dark)"></ow-phase-glyph>In pool</span>
+         <span><ow-phase-glyph status="ASSIGNED" [size]="12" color="var(--brand-on-dark)"></ow-phase-glyph>Assigned</span>
+         <span><ow-phase-glyph status="DOWN" [size]="12" color="var(--brand-on-dark)"></ow-phase-glyph>In repair</span>
+         <span><ow-phase-glyph status="SCRAP" [size]="12" color="var(--brand-on-dark)"></ow-phase-glyph>Retired</span>
+      </div>
+   </section>
 
-      <button
-        type="button"
-        class="sign-in-submit"
-        [disabled]="signInForm.disabled"
-        (click)="signIn()">
-        <span *ngIf="!signInForm.disabled">Sign in</span>
-        <mat-progress-spinner
-          *ngIf="signInForm.disabled"
-          class="sign-in-spinner"
-          [diameter]="22"
-          [mode]="'indeterminate'"
-          [color]="'accent'">
-        </mat-progress-spinner>
-      </button>
-    </form>
-  </div>
+   <section class="ow-signin-panel">
+      <div class="ow-signin-card">
+         <ow-mark class="ow-signin-mark" [size]="32" [tone]="(theme.isDark$ | async) ? 'dark' : 'light'" title="Ownure"></ow-mark>
+         <h2 class="page-title">Sign in</h2>
+         <p class="caption ow-signin-sub">Use your work email to continue.</p>
+
+         <form class="ow-signin-form" [formGroup]="signInForm" #signInNgForm="ngForm" (ngSubmit)="signIn()" novalidate>
+            <div class="ow-field">
+               <label class="ow-label" for="email">Email address</label>
+               <input id="email" class="ow-input" type="email" autocomplete="username" [formControlName]="'email'"
+                  [attr.aria-invalid]="signInForm.get('email').touched && signInForm.get('email').invalid" />
+               <ng-container *ngIf="signInForm.get('email').touched">
+                  <span class="ow-field-error" *ngIf="signInForm.get('email').hasError('required')">Enter your email
+                     address.</span>
+                  <span class="ow-field-error" *ngIf="signInForm.get('email').hasError('email')">Enter a valid email
+                     address, like name&#64;company.com.</span>
+               </ng-container>
+            </div>
+
+            <div class="ow-field">
+               <label class="ow-label" for="password">Password</label>
+               <div class="ow-signin-password">
+                  <input id="password" class="ow-input" type="password" autocomplete="current-password"
+                     [formControlName]="'password'" #passwordField
+                     [attr.aria-invalid]="signInForm.get('password').touched && signInForm.get('password').invalid" />
+                  <button type="button" class="ow-icon-btn"
+                     [attr.aria-label]="passwordField.type === 'password' ? 'Show password' : 'Hide password'"
+                     (click)="passwordField.type = passwordField.type === 'password' ? 'text' : 'password'">
+                     <mat-icon [svgIcon]="passwordField.type === 'password' ? 'lucide:eye' : 'lucide:eye-off'"></mat-icon>
+                  </button>
+               </div>
+               <span class="ow-field-error"
+                  *ngIf="signInForm.get('password').touched && signInForm.get('password').hasError('required')">Enter
+                  your password.</span>
+            </div>
+
+            <mat-checkbox [color]="'primary'" [formControlName]="'rememberMe'">Remember me</mat-checkbox>
+
+            <button type="submit" class="ow-btn ow-btn--primary ow-btn--lg ow-signin-submit"
+               [disabled]="signInForm.disabled">
+               <span *ngIf="!signInForm.disabled">Sign in</span>
+               <mat-progress-spinner *ngIf="signInForm.disabled" [diameter]="20" [mode]="'indeterminate'"
+                  aria-label="Signing in"></mat-progress-spinner>
+            </button>
+         </form>
+
+         <p class="caption ow-signin-alt">
+            Don't have an account? <a [routerLink]="['/sign-up']">Sign up</a>
+         </p>
+      </div>
+      <footer class="caption ow-signin-foot">© {{ year }} Ownure. All rights reserved.</footer>
+   </section>
 </div>

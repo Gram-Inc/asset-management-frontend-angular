@@ -1,0 +1,49 @@
+.asset-short-detail {
+  min-width: min(768px, calc(96vw - 48px));
+}
+
+.asset-short-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.asset-short-icon {
+  width: 32px;
+  height: 32px;
+  color: var(--muted-foreground);
+}
+
+.asset-short-logo {
+  max-width: 84px;
+  max-height: 48px;
+  object-fit: contain;
+}
+
+.asset-short-body {
+  padding-top: 0 !important;
+}
+
+.asset-short-main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.asset-short-fields {
+  flex: 1;
+  min-width: 240px;
+}
+
+.asset-user-btn {
+  padding-left: 0;
+}
+
+.asset-warranty-icon {
+  width: 16px;
+  height: 16px;
+}

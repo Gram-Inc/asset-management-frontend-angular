@@ -14,11 +14,12 @@ import { UserService } from "../user/user.service";
 })
 export class AuditResolver implements Resolve<any> {
   constructor(private _auditService: AuditService) {}
+  /** Prefetch failure still opens the list, which shows an error state with retry. */
   resolve(
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot
-  ): Observable<IDTO> {
-    return this._auditService.getAuditsPaginated();
+  ): Observable<IDTO | null> {
+    return this._auditService.getAuditsPaginated().pipe(catchError(() => of(null)));
   }
 }
 

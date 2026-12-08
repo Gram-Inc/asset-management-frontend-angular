@@ -1,0 +1,49 @@
+<div class="flex flex-col gap-2">
+   <ul *ngIf="selected?.length" class="task-chips" aria-label="Assignees">
+      <li *ngFor="let u of selected; trackBy: trackById" class="task-chip">
+         <ow-avatar [name]="u" size="sm"></ow-avatar>
+         <span class="truncate">{{ nameOf(u) }}</span>
+         <button
+            type="button"
+            class="task-chip-remove"
+            [attr.aria-label]="'Remove ' + nameOf(u)"
+            [disabled]="disabled"
+            (click)="remove(u)"
+         >
+            <mat-icon svgIcon="lucide:x"></mat-icon>
+         </button>
+      </li>
+   </ul>
+
+   <div *ngIf="selected.length < max; else full" class="ow-search">
+      <mat-icon svgIcon="lucide:user-plus"></mat-icon>
+      <input
+         class="ow-input"
+         [id]="inputId"
+         type="text"
+         autocomplete="off"
+         placeholder="Search people by name"
+         [formControl]="query"
+         [matAutocomplete]="auto"
+      />
+   </div>
+   <ng-template #full>
+      <p class="caption">{{ max }} assignees is the limit. Remove someone to add another.</p>
+   </ng-template>
+
+   <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayWith" (optionSelected)="pick($event)">
+      <mat-option *ngIf="loading" disabled>Searching…</mat-option>
+      <ng-container *ngIf="!loading">
+         <mat-option *ngFor="let u of options; trackBy: trackById" [value]="u">
+            <span class="flex items-center gap-2 min-w-0">
+               <ow-avatar [name]="u" size="sm"></ow-avatar>
+               <span class="truncate">{{ nameOf(u) }}</span>
+               <span *ngIf="u.email" class="caption truncate">{{ u.email }}</span>
+            </span>
+         </mat-option>
+         <mat-option *ngIf="!options.length" disabled>
+            {{ queryText ? 'No people match "' + queryText + '"' : 'No people to add' }}
+         </mat-option>
+      </ng-container>
+   </mat-autocomplete>
+</div>

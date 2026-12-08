@@ -78,6 +78,12 @@ export interface ICompleteAuditDto {
   forceComplete?: boolean;
 }
 
+export interface IScanAuditAssetDto {
+  assetId?: string;
+  assetCode?: string;
+  comment?: string;
+}
+
 export interface IPagination {
   limit?: number;
   page?: number;

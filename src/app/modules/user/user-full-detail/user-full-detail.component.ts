@@ -146,6 +146,7 @@ export class UserFullDetailComponent implements OnInit, OnDestroy {
       [ModuleTypes.Branch]: "Branch",
       [ModuleTypes.Department]: "Department",
       [ModuleTypes.Audit]: "Audit",
+      [ModuleTypes.Task]: "Task",
       [ModuleTypes.Report]: "Report",
     };
     return displayNames[module] || module;
@@ -162,6 +163,7 @@ export class UserFullDetailComponent implements OnInit, OnDestroy {
       ModuleTypes.Branch,
       ModuleTypes.Department,
       ModuleTypes.Audit,
+      ModuleTypes.Task,
     ];
   }
 

@@ -1,94 +1,94 @@
 <div class="px-8 pt-6 pb-2">
-    <h1 class="ops-title">User Information</h1>
-    <p class="ops-muted mt-1" *ngIf="user">{{ getUserName() }}</p>
+    <h1 class="page-title">User Information</h1>
+    <p class="caption mt-1" *ngIf="user">{{ getUserName() }}</p>
 </div>
 
 <div class="grid grid-cols-6 gap-5 mx-8 pb-8" *ngIf="user">
     <div class="col-span-6 lg:col-span-4 flex flex-col gap-5">
         <!-- Identity -->
-        <div class="ops-surface p-5">
-            <h3 class="text-xs font-semibold uppercase tracking-wider ops-muted mb-4">Identity</h3>
+        <div class="ow-card p-5">
+            <h3 class="text-xs font-semibold uppercase caption mb-4">Identity</h3>
             <div class="grid grid-cols-2 gap-y-4 gap-x-6">
                 <div>
-                    <p class="text-sm ops-muted">First name</p>
+                    <p class="text-sm caption">First name</p>
                     <h3 class="font-medium text-gray-900">{{ user?.firstName }}</h3>
                 </div>
                 <div>
-                    <p class="text-sm ops-muted">Last name</p>
+                    <p class="text-sm caption">Last name</p>
                     <h3 class="font-medium text-gray-900">{{ user?.lastName }}</h3>
                 </div>
                 <div>
-                    <p class="text-sm ops-muted">Email</p>
+                    <p class="text-sm caption">Email</p>
                     <h3 class="font-medium text-gray-900">{{ user?.email }}</h3>
                 </div>
                 <div>
-                    <p class="text-sm ops-muted">Mobile number</p>
+                    <p class="text-sm caption">Mobile number</p>
                     <h3 class="font-medium text-gray-900">{{ user?.mobileNumber || '-' }}</h3>
                 </div>
             </div>
         </div>
 
         <!-- Organization -->
-        <div class="ops-surface p-5">
-            <h3 class="text-xs font-semibold uppercase tracking-wider ops-muted mb-4">Organization</h3>
+        <div class="ow-card p-5">
+            <h3 class="text-xs font-semibold uppercase caption mb-4">Organization</h3>
             <div class="grid grid-cols-2 gap-y-4 gap-x-6">
                 <div>
-                    <p class="text-sm ops-muted">Department</p>
+                    <p class="text-sm caption">Department</p>
                     <h3 class="font-medium text-gray-900">{{ getDepartmentName(user) }}</h3>
                 </div>
                 <div>
-                    <p class="text-sm ops-muted">Branch</p>
+                    <p class="text-sm caption">Branch</p>
                     <h3 class="font-medium text-gray-900">{{ getBranchName(user) }}</h3>
                 </div>
             </div>
         </div>
 
         <!-- Generated Ticket Information -->
-        <div class="ops-surface overflow-hidden">
+        <div class="ow-card overflow-hidden">
             <div class="px-5 py-3 border-b" style="border-color: #f0f1f4">
-                <h3 class="text-xs font-semibold uppercase tracking-wider ops-muted">Generated tickets</h3>
+                <h3 class="text-xs font-semibold uppercase caption">Generated tickets</h3>
             </div>
             <div class="grid grid-cols-2 divide-x" style="border-color: #f0f1f4">
                 <div class="flex flex-col items-center justify-center py-5">
                     <div class="font-semibold text-gray-900 text-2xl tabular-nums">{{ openTicketsCount }}</div>
-                    <div class="mt-1 text-center text-sm ops-muted">Open</div>
+                    <div class="mt-1 text-center text-sm caption">Open</div>
                 </div>
                 <div class="flex flex-col items-center justify-center py-5">
                     <div class="font-semibold text-gray-900 text-2xl tabular-nums">{{ completedTicketsCount }}</div>
-                    <div class="mt-1 text-center text-sm ops-muted">Completed</div>
+                    <div class="mt-1 text-center text-sm caption">Completed</div>
                 </div>
             </div>
         </div>
 
         <!--UAM Information -->
-        <div class="ops-surface overflow-hidden">
+        <div class="ow-card overflow-hidden">
             <div class="px-5 py-3 border-b" style="border-color: #f0f1f4">
-                <h3 class="text-xs font-semibold uppercase tracking-wider ops-muted">U.A.M</h3>
+                <h3 class="text-xs font-semibold uppercase caption">U.A.M</h3>
             </div>
             <div class="grid grid-cols-2 divide-x" style="border-color: #f0f1f4">
                 <div class="flex flex-col items-center justify-center py-5">
                     <div class="font-semibold text-gray-900 text-2xl tabular-nums">{{ openUAMCount }}</div>
-                    <div class="mt-1 text-center text-sm ops-muted">Open</div>
+                    <div class="mt-1 text-center text-sm caption">Open</div>
                 </div>
                 <div class="flex flex-col items-center justify-center py-5">
                     <div class="font-semibold text-gray-900 text-2xl tabular-nums">{{ completedUAMCount }}</div>
-                    <div class="mt-1 text-center text-sm ops-muted">Completed</div>
+                    <div class="mt-1 text-center text-sm caption">Completed</div>
                 </div>
             </div>
         </div>
 
         <!-- Assigned Assets -->
-        <div class="ops-surface overflow-hidden">
+        <div class="ow-card overflow-hidden">
             <div class="px-5 py-3 border-b" style="border-color: #f0f1f4">
-                <h3 class="text-xs font-semibold uppercase tracking-wider ops-muted">Assigned assets</h3>
+                <h3 class="text-xs font-semibold uppercase caption">Assigned assets</h3>
             </div>
             <div class="p-5">
                 <div *ngIf="isLoadingAssets" class="text-center py-8">
                     <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
-                    <p class="mt-2 text-sm ops-muted">Loading assets...</p>
+                    <p class="mt-2 text-sm caption">Loading assets...</p>
                 </div>
 
-                <div *ngIf="!isLoadingAssets && assignedAssets.length === 0" class="text-center py-8 ops-muted">
+                <div *ngIf="!isLoadingAssets && assignedAssets.length === 0" class="text-center py-8 caption">
                     <p class="text-sm">No assets assigned to this user</p>
                 </div>
 
@@ -100,9 +100,9 @@
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center gap-2 mb-2">
                                     <h4 class="text-sm font-semibold text-gray-900">{{ getAssetDisplayName(asset) }}</h4>
-                                    <span class="ops-pill ops-pill-info">{{ getAssetType(asset) }}</span>
+                                    <span class="ow-pill ow-pill--info">{{ getAssetType(asset) }}</span>
                                 </div>
-                                <div class="grid grid-cols-2 gap-4 text-xs ops-muted">
+                                <div class="grid grid-cols-2 gap-4 text-xs caption">
                                     <div>
                                         <span class="font-medium text-gray-700">Serial No:</span>
                                         <span class="ml-1">{{ getAssetSerialNumber(asset) }}</span>
@@ -124,28 +124,28 @@
 
     <!-- Role and permissions -->
     <div class="col-span-6 lg:col-span-2 flex flex-col gap-5">
-        <div class="ops-surface p-5">
-            <h3 class="text-xs font-semibold uppercase tracking-wider ops-muted mb-4">Role and permissions</h3>
+        <div class="ow-card p-5">
+            <h3 class="text-xs font-semibold uppercase caption mb-4">Role and permissions</h3>
 
             <div class="flex items-center gap-3 mb-4">
-                <span class="ops-pill"
+                <span class="ow-pill"
                     [ngClass]="{
-                        'ops-pill-info': user.role === 'level1',
-                        'ops-pill-warn': user.role === 'level2',
-                        'ops-pill-neutral': user.role === 'level3' || !user.role
+                        'ow-pill--info': user.role === 'level1',
+                        'ow-pill--warning': user.role === 'level2',
+                        'ow-pill--neutral': user.role === 'level3' || !user.role
                     }">
                     {{ getUserLevel(user) }}
                 </span>
-                <span class="ops-pill ops-pill-ok" *ngIf="hasAllocatedAssets()">Asset allocated</span>
+                <span class="ow-pill ow-pill--success" *ngIf="hasAllocatedAssets()">Asset allocated</span>
             </div>
 
-            <div class="space-y-2 text-sm ops-muted mb-5">
+            <div class="space-y-2 text-sm caption mb-5">
                 <p>Created {{ user.createdAt | date }}</p>
                 <p>Updated {{ user.updatedAt | date }}</p>
             </div>
 
             <div class="border-t pt-4" style="border-color: #f0f1f4" *ngIf="user">
-                <h4 class="text-xs font-semibold uppercase tracking-wider ops-muted mb-3">Module access</h4>
+                <h4 class="text-xs font-semibold uppercase caption mb-3">Module access</h4>
                 <ng-container *ngFor="let module of getModulesToDisplay()">
                     <div class="flex items-center justify-between py-2 border-t" style="border-color: #f0f1f4">
                         <span class="text-sm font-medium text-gray-900">{{ getModuleDisplayName(module) }}</span>

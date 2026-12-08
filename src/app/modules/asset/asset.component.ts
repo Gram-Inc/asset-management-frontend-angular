@@ -1,17 +1,14 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewEncapsulation } from "@angular/core";
-import { FormBuilder, UntypedFormControl, FormGroup, Validators } from "@angular/forms";
-import { MatDialog } from "@angular/material/dialog";
+import { ActivatedRoute } from "@angular/router";
 import { MatSnackBar } from "@angular/material/snack-bar";
-import { Observable, combineLatest, of, Subject } from "rxjs";
-import { debounceTime, map, switchMap, takeUntil } from "rxjs/operators";
+import { combineLatest, Observable, of, Subject } from "rxjs";
+import { map, switchMap, takeUntil } from "rxjs/operators";
 import { AssetService } from "src/app/core/asset/asset.service";
 import { IAsset, IPagination } from "src/app/core/asset/asset.types";
 import { PermissionService } from "src/app/core/auth/permission.service";
 import { AccessType, ModuleTypes } from "src/app/core/auth/permission.types";
 import { ReportService } from "src/app/core/report/report.service";
 import { UserService } from "src/app/core/user/user.service";
-import { RikielConfirmationService } from "src/app/custom/confirmation/confirmation.service";
-import { AssetFilterComponent } from "../shared/asset-filter/asset-filter.component";
 
 @Component({
    selector: "app-asset",
@@ -21,57 +18,53 @@ import { AssetFilterComponent } from "../shared/asset-filter/asset-filter.compon
 })
 export class AssetComponent implements OnInit, OnDestroy
 {
-   private _unsubscribeAll: Subject<any> = new Subject<any>();
+   private _unsubscribeAll: Subject<void> = new Subject<void>();
    assets$: Observable<IAsset[]>;
-   types: string[];
+   pagination: IPagination;
+   searchQuery = "";
 
-   flashMessage: "success" | "error" | null = null;
-
-   isLoading: boolean = false;
-   searchCtrl: UntypedFormControl = new UntypedFormControl("");
-
-   constructor(private _assetService: AssetService,
+   constructor(
+      private _assetService: AssetService,
       private _permissionService: PermissionService,
       private _userService: UserService,
       private _reportService: ReportService,
-      private _snackBar: MatSnackBar,) { }
+      private _snackBar: MatSnackBar,
+      private _activatedRoute: ActivatedRoute,
+      private _changeDetectorRef: ChangeDetectorRef
+   ) { }
 
    ngOnInit(): void
    {
-      this.searchCtrl.valueChanges
-         .pipe(
-            takeUntil(this._unsubscribeAll),
-            debounceTime(300),
-            switchMap((query) =>
-            {
-               this.isLoading = true;
-               return this._assetService.getAssets(1, 10, query);
-            }),
-            map(() =>
-            {
-               this.isLoading = false;
-            })
-         )
-         .subscribe();
-
-      // Get the Assets
       this.assets$ = this._assetService.assets$;
+
+      this._assetService.pagination$
+         .pipe(takeUntil(this._unsubscribeAll))
+         .subscribe((paginationResponse: IPagination) =>
+         {
+            this.pagination = paginationResponse;
+            this._changeDetectorRef.markForCheck();
+         });
+
+      this._activatedRoute.queryParamMap
+         .pipe(takeUntil(this._unsubscribeAll))
+         .subscribe((params) =>
+         {
+            this.searchQuery = params.get("q") || "";
+            this._changeDetectorRef.markForCheck();
+         });
    }
 
-   /**
-    * On destroy
-    */
    ngOnDestroy(): void
    {
-      // Unsubscribe from all subscriptions
       this._unsubscribeAll.next();
       this._unsubscribeAll.complete();
    }
 
-   /**
-    *
-    * Font View Manipulators ------Permissions
-    */
+   get hasSearchQuery(): boolean
+   {
+      return !!this.searchQuery?.trim();
+   }
+
    canExport(): Observable<boolean>
    {
       return combineLatest([
@@ -85,7 +78,7 @@ export class AssetComponent implements OnInit, OnDestroy
    exportCsv(): void
    {
       this._reportService.download("assets", {
-         searchText: this.searchCtrl.value || "",
+         searchText: this.searchQuery || "",
       }).subscribe({
          error: () => this._snackBar.open("Could not export assets", "Close", { duration: 3000 }),
       });
@@ -102,7 +95,6 @@ export class AssetComponent implements OnInit, OnDestroy
       return this._permissionService.checkCurrentUserPermission(ModuleTypes.Asset).pipe(
          switchMap(value =>
          {
-            //User should be able to Create only if He has Readwrite or full access
             if (value == AccessType.ReadWrite || value == AccessType.FullAccess) return of(true);
             return of(false);
          })

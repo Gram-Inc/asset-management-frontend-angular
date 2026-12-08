@@ -1,63 +1,62 @@
-<div class="panel">
-  <h2>Branch allocation</h2>
-  <div class="table-wrap">
-    <table
-      mat-table
-      [dataSource]="data.branchWiseAssetAllocationAssets"
-      class="studio-table"
-    >
+<div class="ow-card ow-card--flush" *ngIf="data as assets">
+  <div class="ow-card-header table-card-header">
+    <div class="min-w-0">
+      <h2 class="ow-card-title">Assets by office</h2>
+      <p class="caption">{{ totalCaption() }}</p>
+    </div>
+  </div>
+  <hr class="ow-divider" />
+
+  <ow-empty-state
+    *ngIf="!assets.branchWiseAssetAllocationAssets?.length"
+    icon="lucide:building-2"
+    title="No office data yet"
+    caption="Branch allocation appears when assets are registered across offices."
+  ></ow-empty-state>
+
+  <div *ngIf="assets.branchWiseAssetAllocationAssets?.length" class="ow-table-wrap">
+    <table mat-table [dataSource]="assets.branchWiseAssetAllocationAssets" class="branch-table">
       <ng-container matColumnDef="branchCode" sticky>
-        <th mat-header-cell *matHeaderCellDef>Branch</th>
+        <th mat-header-cell *matHeaderCellDef scope="col">Office</th>
         <td mat-cell *matCellDef="let branch">
           <span class="branch-code">{{ branch.branchCode }}</span>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="ASSIGNED">
-        <th mat-header-cell *matHeaderCellDef>Assigned</th>
+        <th mat-header-cell *matHeaderCellDef scope="col">Assigned</th>
         <td mat-cell *matCellDef="let branch">
-          <span class="num">{{ branch.ASSIGNED }}</span>
+          <span class="tabular num">{{ branch.ASSIGNED }}</span>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="IN_POOL">
-        <th mat-header-cell *matHeaderCellDef>In pool</th>
+        <th mat-header-cell *matHeaderCellDef scope="col">In pool</th>
         <td mat-cell *matCellDef="let branch">
-          <span class="num">{{ branch.IN_POOL }}</span>
+          <span class="tabular num">{{ branch.IN_POOL }}</span>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="DOWN">
-        <th mat-header-cell *matHeaderCellDef>Down</th>
+        <th mat-header-cell *matHeaderCellDef scope="col">Down</th>
         <td mat-cell *matCellDef="let branch">
-          <span class="num">{{ branch.DOWN }}</span>
+          <span class="tabular num">{{ branch.DOWN }}</span>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="SCRAP">
-        <th mat-header-cell *matHeaderCellDef>Scrap</th>
+        <th mat-header-cell *matHeaderCellDef scope="col">Scrap</th>
         <td mat-cell *matCellDef="let branch">
-          <span class="num">{{ branch.SCRAP }}</span>
+          <span class="tabular num">{{ branch.SCRAP }}</span>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="remainingPercentage">
-        <th mat-header-cell *matHeaderCellDef>Working</th>
+        <th mat-header-cell *matHeaderCellDef scope="col">Working</th>
         <td mat-cell *matCellDef="let branch">
-          <span class="working">
-            <span
-              class="bar"
-              [class.bar-low]="getPercentage(branch) < 30"
-              [class.bar-mid]="getPercentage(branch) >= 30 && getPercentage(branch) < 80"
-              [class.bar-high]="getPercentage(branch) >= 80"
-            >
-              <span
-                class="bar-fill"
-                [style.height.%]="getPercentage(branch)"
-              ></span>
-            </span>
-            <span class="num">{{ getPercentage(branch) }}%</span>
-          </span>
+          <div class="working-cell">
+            <ow-progress size="sm" [value]="getPercentage(branch)" [showPercent]="true"></ow-progress>
+          </div>
         </td>
       </ng-container>
 

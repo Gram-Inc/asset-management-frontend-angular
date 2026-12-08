@@ -68,13 +68,13 @@ export class LoadingService
     */
    show(): void
    {
-      this._document.body.classList.remove("rikiel-splash-screen-hidden");
+      this._document.body.classList.remove("ownure-splash-hidden");
    }
    /**
     * Hide the splash screen
     */
    hide(): void
    {
-      this._document.body.classList.add("rikiel-splash-screen-hidden");
+      this._document.body.classList.add("ownure-splash-hidden");
    }
 }

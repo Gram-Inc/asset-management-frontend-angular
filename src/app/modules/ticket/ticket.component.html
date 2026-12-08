@@ -1,26 +1,37 @@
-<div class="ticket-toolbar px-6 pt-6 pb-2">
-   <div class="flex flex-wrap items-center gap-3 justify-between">
-      <div class="flex items-center gap-3 flex-1 min-w-0">
-         <span class="hidden sm:block">
-            <app-user-filter></app-user-filter>
-         </span>
-         <mat-form-field class="ticket-search w-full max-w-xs" appearance="outline">
-            <mat-label>Search</mat-label>
-            <input matInput [formControl]="searchCtrl" />
-         </mat-form-field>
+<div class="ow-page">
+   <div class="ow-page-header">
+      <div class="min-w-0">
+         <h2 class="entity-title">Tickets</h2>
+         <p class="caption">
+            <ng-container *ngIf="pagination; else ticketCountHint">
+               <span class="tabular">{{ pagination.totalData }}</span>
+               ticket{{ pagination.totalData === 1 ? '' : 's' }}
+            </ng-container>
+            <ng-template #ticketCountHint>Service requests and incidents from your organisation</ng-template>
+         </p>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-         <button type="button" class="ticket-btn ticket-btn-secondary" *ngIf="canExport() | async"
-            (click)="exportCsv()">
-            <mat-icon class="icon-size-5 mr-2" svgIcon="feather:download-cloud"></mat-icon>
+      <div class="ow-toolbar">
+         <button type="button" class="ow-btn ow-btn--secondary" *ngIf="canExport() | async" (click)="exportCsv()">
+            <mat-icon svgIcon="lucide:download"></mat-icon>
             Export
          </button>
-         <button type="button" class="ticket-btn ticket-btn-primary" [routerLink]="['create']"
-            *ngIf="canCreate() | async">
-            <mat-icon class="icon-size-5 mr-2" svgIcon="heroicons_outline:plus"></mat-icon>
-            Create
-         </button>
+         <a class="ow-btn ow-btn--primary" routerLink="create" *ngIf="canCreate() | async">
+            <mat-icon svgIcon="lucide:plus"></mat-icon>
+            Create ticket
+         </a>
       </div>
    </div>
+
+   <div class="ow-card ow-card--flush">
+      <div class="ticket-list-filters">
+         <app-ticket-filter [statusControl]="statusFilter"></app-ticket-filter>
+         <div class="ow-search ticket-list-search">
+            <mat-icon svgIcon="lucide:search"></mat-icon>
+            <label class="sr-only" for="ticket-search">Search tickets</label>
+            <input id="ticket-search" class="ow-input" type="search" [formControl]="searchCtrl" placeholder="Search tickets" />
+         </div>
+      </div>
+      <hr class="ow-divider" />
+      <ticket-list [searchControl]="searchCtrl" [statusControl]="statusFilter"></ticket-list>
+   </div>
 </div>
-<ticket-list></ticket-list>

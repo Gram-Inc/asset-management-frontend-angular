@@ -1,0 +1,29 @@
+.asset-bottom-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.asset-bottom-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.asset-bottom-fields {
+  flex: 1;
+  min-width: 240px;
+}
+
+.asset-bottom-status {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.asset-status-segmented {
+  flex-wrap: wrap;
+}

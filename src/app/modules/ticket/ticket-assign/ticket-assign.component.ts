@@ -1,4 +1,4 @@
-import { Component, Inject, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -12,29 +12,6 @@ import { IUser } from 'src/app/core/user/user.types';
 @Component({
    selector: 'app-ticket-assign',
    templateUrl: './ticket-assign.component.html',
-   styles: [
-      /* language=SCSS */
-      `
-      .fuse-confirmation-dialog-panel {
-        /* @screen md {
-          @apply w-128;
-        } */
-
-        .mat-dialog-container {
-          padding: 0 !important;
-        }
-        .assign-search {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          margin-top: 8px;
-          color: #6b7280;
-          font-size: 0.8125rem;
-        }
-      }
-    `,
-   ],
-   encapsulation: ViewEncapsulation.None,
 })
 export class TicketAssignComponent implements OnInit, OnDestroy
 {
@@ -43,8 +20,8 @@ export class TicketAssignComponent implements OnInit, OnDestroy
    searching = false;
    assigning = false;
    private searchSeq = 0;
-   private _unsubscribeAll: Subject<any> = new Subject<any>();
-   ITUserCtrl = new FormControl('')
+   private _unsubscribeAll: Subject<void> = new Subject();
+   ITUserCtrl = new FormControl('');
    selectedUser: IUser;
    constructor(private _snackBar: MatSnackBar,
       private _autoCompleteService: AutoCompleteService,
@@ -80,7 +57,7 @@ export class TicketAssignComponent implements OnInit, OnDestroy
 
    ngOnDestroy(): void
    {
-      this._unsubscribeAll.next(null);
+      this._unsubscribeAll.next();
       this._unsubscribeAll.complete();
    }
 
@@ -125,7 +102,6 @@ export class TicketAssignComponent implements OnInit, OnDestroy
          duration: 3000,
          verticalPosition: "top",
          horizontalPosition: "center",
-         panelClass: type == "Error" ? "text-red-500" : type == "Info" ? "text-blue-500" : "text-green-500",
       });
    }
    assign()

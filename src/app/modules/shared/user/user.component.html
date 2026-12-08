@@ -1,33 +1,42 @@
-<!-- Button -->
-<button mat-icon-button [matMenuTriggerFor]="userActions">
-  <img
-    alt="Contact avatar"
-    style="display: inherit"
-    class="w-full h-full rounded-full"
-    src="assets/logo/avatar_default.jpg"
-  />
+<button type="button" class="ow-user-trigger" [matMenuTriggerFor]="userActions"
+   [attr.aria-label]="'Account menu for ' + fullName">
+   <ow-avatar [name]="fullName" tone="brand"></ow-avatar>
 </button>
 
-<mat-menu [xPosition]="'before'" #userActions="matMenu">
-  <button mat-menu-item>
-    <span class="flex flex-col leading-none">
-      <span>Signed in as</span>
-      <span class="mt-1.5 text-md font-medium">{{ user.email }}</span>
-    </span>
-  </button>
-  <mat-divider class="my-2"></mat-divider>
-  <button mat-menu-item>
-    <mat-icon svgIcon="heroicons_outline:user-circle"></mat-icon>
-    <span>Profile</span>
-  </button>
-  <button mat-menu-item>
-    <mat-icon svgIcon="heroicons_outline:cog"></mat-icon>
-    <span>Settings</span>
-  </button>
+<mat-menu xPosition="before" #userActions="matMenu" class="ow-user-menu">
+   <div class="ow-user-head" (click)="$event.stopPropagation()">
+      <ow-avatar [name]="fullName" size="lg" tone="brand"></ow-avatar>
+      <div class="min-w-0">
+         <div class="ow-user-name">{{ fullName }}</div>
+         <div class="caption truncate">{{ user?.email }}</div>
+         <span class="ow-pill ow-pill--neutral mt-1">{{ roleLabel }}</span>
+      </div>
+   </div>
 
-  <mat-divider class="my-2"></mat-divider>
-  <button mat-menu-item (click)="signOut()">
-    <mat-icon svgIcon="heroicons_outline:logout"></mat-icon>
-    <span>Sign out</span>
-  </button>
+   <div class="ow-divider"></div>
+   <div class="uppercase caption font-semibold ow-user-label">Theme</div>
+   <div class="ow-user-theme" role="radiogroup" aria-label="Theme" (click)="$event.stopPropagation()">
+      <button *ngFor="let opt of themeOptions" type="button" role="radio"
+         [attr.aria-checked]="(themeMode$ | async) === opt.value" [class.is-active]="(themeMode$ | async) === opt.value"
+         (click)="setTheme(opt.value)">
+         <mat-icon [svgIcon]="opt.icon"></mat-icon>
+         <span>{{ opt.label }}</span>
+      </button>
+   </div>
+
+   <div class="ow-divider"></div>
+   <button mat-menu-item (click)="toggleMute(); $event.stopPropagation()"
+      [attr.aria-pressed]="muted$ | async">
+      <mat-icon [svgIcon]="(muted$ | async) ? 'lucide:volume-x' : 'lucide:volume-2'"></mat-icon>
+      <span>{{ (muted$ | async) ? 'Unmute notification sound' : 'Mute notification sound' }}</span>
+   </button>
+   <button mat-menu-item (click)="toggleFullscreen()">
+      <mat-icon [svgIcon]="isFullscreen ? 'lucide:minimize' : 'lucide:maximize'"></mat-icon>
+      <span>{{ isFullscreen ? 'Exit full screen' : 'Full screen' }}</span>
+   </button>
+   <div class="ow-divider"></div>
+   <button mat-menu-item (click)="signOut()">
+      <mat-icon svgIcon="lucide:log-out"></mat-icon>
+      <span>Sign out</span>
+   </button>
 </mat-menu>

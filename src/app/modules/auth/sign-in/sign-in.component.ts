@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { throwError } from "rxjs";
 import { AuthService } from "src/app/core/auth/auth.service";
 import { LoadingService } from "src/app/core/loading/loading.service";
+import { ThemeService } from "src/app/core/theme/theme.service";
 
 @Component({
    selector: "app-sign-in",
@@ -22,6 +23,7 @@ export class SignInComponent implements OnInit
    };
    signInForm: UntypedFormGroup;
    showAlert: boolean = false;
+   readonly year = new Date().getFullYear();
 
    /**
     * Constructor
@@ -32,7 +34,8 @@ export class SignInComponent implements OnInit
       private _formBuilder: UntypedFormBuilder,
       private _router: Router,
       private _snackBar: MatSnackBar,
-      private _loadingService: LoadingService
+      private _loadingService: LoadingService,
+      public theme: ThemeService
    ) { }
 
    // -----------------------------------------------------------------------------------------------------
@@ -65,6 +68,7 @@ export class SignInComponent implements OnInit
       // Return if the form is invalid
       if (this.signInForm.invalid)
       {
+         this.signInForm.markAllAsTouched();
          return;
       }
 

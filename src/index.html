@@ -3,26 +3,46 @@
 
 <head>
    <meta charset="utf-8" />
-   <title>Lunar</title>
+   <title>Ownure</title>
    <base href="/" />
    <meta name="viewport" content="width=device-width, initial-scale=1" />
-   <link rel="icon" type="image/x-icon" href="assets/logo/rikielR.svg" />
+   <meta name="description" content="Ownure. Every asset. Every phase. One record." />
+   <meta name="theme-color" content="#F6F7FB" />
+   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+   <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/png/favicon-32.png" />
+   <link rel="icon" type="image/png" sizes="16x16" href="assets/brand/png/favicon-16.png" />
+   <link rel="apple-touch-icon" sizes="180x180" href="assets/brand/png/apple-touch-icon-180.png" />
+   <link rel="manifest" href="manifest.webmanifest" />
    <link rel="preconnect" href="https://fonts.googleapis.com" />
    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+   <script>
+      (function () {
+         try {
+            var stored = localStorage.getItem("ownure-theme");
+            var dark = stored === "dark" || (stored !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+            if (dark) {
+               document.documentElement.classList.add("dark");
+               document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0B1324");
+            }
+         } catch (e) { }
+      })();
+   </script>
 </head>
 
 <body>
-   <!-- Splash screen -->
-   <rikiel-splash-screen>
-      <img src="assets/logo/rikielR.svg" height="60px" width="60px" alt="Rikiel logo" />
-      <div class="spinner">
-         <div class="bounce1"></div>
-         <div class="bounce2"></div>
-         <div class="bounce3"></div>
-      </div>
-   </rikiel-splash-screen>
+   <ownure-splash>
+      <svg width="48" height="48" viewBox="0 0 120 120" role="img" aria-label="Ownure">
+         <circle cx="32" cy="32" r="20" fill="none" style="stroke: var(--ink)" stroke-width="6" />
+         <circle cx="88" cy="32" r="22" style="fill: var(--brand)" />
+         <circle cx="32" cy="88" r="20" fill="none" style="stroke: var(--ink)" stroke-width="6" />
+         <path d="M32 66 A22 22 0 0 1 32 110 Z" style="fill: var(--ink)" />
+         <circle cx="88" cy="88" r="20" fill="none" style="stroke: var(--ink)" stroke-width="6" />
+         <path d="M88 66 A22 22 0 0 1 88 110 A11 22 0 0 0 88 66 Z" style="fill: var(--ink)" />
+      </svg>
+      <div class="ownure-splash-bar" aria-hidden="true"></div>
+   </ownure-splash>
 
    <app-root></app-root>
 </body>

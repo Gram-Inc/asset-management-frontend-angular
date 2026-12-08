@@ -2,47 +2,42 @@
   display: contents;
 }
 
-.side-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  box-sizing: border-box;
-  height: 42px;
-  padding: 0 12px;
-  border-radius: 14px;
-  color: #9aa1ab;
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
-}
-
-.side-link mat-icon {
-  width: 20px;
-  height: 20px;
-  min-width: 20px;
-  font-size: 20px;
-  line-height: 20px;
-  padding: 0;
-  color: inherit;
-}
-
-.side-link.active {
-  background: #111827;
-  color: #fff;
-}
-
-.side-link:hover {
-  background: #f3f4f6;
-  color: #111827;
-}
-
-.side-link.active:hover {
-  background: #111827;
-  color: #fff;
-}
-
 .side-link.is-disabled {
   opacity: 0.4;
   pointer-events: none;
+}
+
+.side-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--primary-foreground);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.side-link.active .side-badge {
+  background: var(--sidebar-primary-foreground);
+  color: var(--sidebar-primary);
+}
+
+/* Collapsed rail: the badge becomes a corner counter */
+:host-context(.rail-nav:not(.labeled)) .side-badge {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  font-size: 10px;
+  line-height: 16px;
+  box-shadow: 0 0 0 2px var(--sidebar);
 }

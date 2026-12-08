@@ -1,1 +1,7 @@
-<p>server-unavailable works!</p>
+<div class="ow-error-shell">
+  <ow-mark [size]="40" tone="light" title="Ownure"></ow-mark>
+  <h1 class="page-title">Service unavailable</h1>
+  <p class="caption">We cannot reach the server right now. Try again in a few minutes.</p>
+  <button type="button" class="ow-btn ow-btn--primary" (click)="reload()">Try again</button>
+  <p class="caption ow-error-shell__copy">© {{ year }} Ownure</p>
+</div>

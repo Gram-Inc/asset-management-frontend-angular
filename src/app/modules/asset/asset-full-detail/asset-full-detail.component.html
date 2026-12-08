@@ -1,303 +1,275 @@
-<div class="min-h-screen py-8">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <!-- Loading State -->
-    <div *ngIf="isLoading" class="text-center py-12">
-      <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#111827]"></div>
-      <p class="mt-4 ops-muted">Loading asset details...</p>
-    </div>
-
-    <!-- Asset Details -->
-    <div *ngIf="!isLoading && asset" class="space-y-6">
-      <!-- Header -->
-      <div class="ops-surface overflow-hidden">
-        <div class="px-6 py-5 flex items-center justify-between border-b border-[#f0f1f4]">
-          <div class="flex items-center space-x-4">
-            <button
-              (click)="goBack()"
-              class="inline-flex items-center px-3 py-2 text-sm font-medium text-[#111827] bg-white border border-[#e8eaee] rounded-xl hover:bg-[#f8f9fb] focus:outline-none"
-            >
-              <mat-icon class="h-5 w-5 mr-2" svgIcon="heroicons_outline:arrow-left"></mat-icon>
-              Back
-            </button>
-            <div class="flex items-center">
-              <mat-icon style="height: 40px; width: 40px" class="text-gray-400 mr-4"
-                [matTooltip]="'Asset Type : ' + asset.type" svgIcon="heroicons_outline:desktop-computer"></mat-icon>
-              <div>
-                <h1 class="text-xl font-semibold text-[#111827]">
-                  {{ asset.name || asset.assetCode || 'Asset Details' }}
-                  <span class="ops-pill ml-3"
-                    [ngClass]="{
-                      'ops-pill-ok': asset.allocationStatus == 'IN_POOL',
-                      'ops-pill-info': asset.allocationStatus == 'ASSIGNED',
-                      'ops-pill-danger': asset.allocationStatus == 'SCRAP',
-                      'ops-pill-warn': asset.allocationStatus == 'DOWN'
-                    }">
-                    {{ asset.allocationStatus?.replace('_', ' ') | titlecase }}
-                  </span>
-                </h1>
-                <p class="mt-1 text-sm text-gray-500">{{ asset.sr_no || asset.assetCode }}</p>
-              </div>
-            </div>
-          </div>
-          <div class="flex gap-x-2">
-            <img *ngIf="getLogo()" style="max-width: 84px; max-height: 48px" [src]="getLogo()" alt="" />
-            <img *ngIf="getProcessorLogo()" style="max-width: 84px; max-height: 48px" [src]="getProcessorLogo()" alt="" />
-          </div>
-        </div>
-
-        <!-- Asset Information Section -->
-        <div class="px-6 py-5">
-          <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-4">Asset Information</h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <ng-container *ngIf="asset.type == 'laptop' || asset.type == 'pc' || asset.type == 'server'; else otherAssetInfo">
-              <div class="bg-[#fafbfc] border border-[#f0f1f4] px-4 py-3 rounded-xl">
-                <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">Model Name</dt>
-                <dd class="mt-1 text-sm text-[#111827]">{{ asset[asset.type]?.system?.model || 'N/A' }}</dd>
-              </div>
-              <div class="bg-[#fafbfc] border border-[#f0f1f4] px-4 py-3 rounded-xl">
-                <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">Serial Number</dt>
-                <dd class="mt-1 text-sm text-[#111827]">{{ asset[asset.type]?.system?.serial || 'N/A' }}</dd>
-              </div>
-            </ng-container>
-            <ng-template #otherAssetInfo>
-              <div class="bg-[#fafbfc] border border-[#f0f1f4] px-4 py-3 rounded-xl">
-                <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">Asset Code</dt>
-                <dd class="mt-1 text-sm text-[#111827]">{{ asset.assetCode || 'N/A' }}</dd>
-              </div>
-              <div class="bg-[#fafbfc] border border-[#f0f1f4] px-4 py-3 rounded-xl">
-                <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">Asset Type</dt>
-                <dd class="mt-1 text-sm text-[#111827]">{{ asset.type || 'N/A' }}</dd>
-              </div>
-            </ng-template>
-            <div class="bg-[#fafbfc] border border-[#f0f1f4] px-4 py-3 rounded-xl">
-              <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">Asset Code</dt>
-              <dd class="mt-1 text-sm text-[#111827]">{{ asset.assetCode || 'N/A' }}</dd>
-            </div>
-            <div class="bg-[#fafbfc] border border-[#f0f1f4] px-4 py-3 rounded-xl">
-              <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">Category</dt>
-              <dd class="mt-1 text-sm text-[#111827]">{{ asset.category || 'N/A' }}</dd>
-            </div>
-            <div class="bg-[#fafbfc] border border-[#f0f1f4] px-4 py-3 rounded-xl">
-              <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">Location</dt>
-              <dd class="mt-1 text-sm text-[#111827]">{{ asset.location || 'N/A' }}</dd>
-            </div>
-            <div class="bg-[#fafbfc] border border-[#f0f1f4] px-4 py-3 rounded-xl">
-              <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">Purchase Date</dt>
-              <dd class="mt-1 text-sm text-[#111827]">{{ asset.purchaseDate ? (asset.purchaseDate | date) : 'N/A' }}</dd>
-            </div>
-            <div class="bg-[#fafbfc] border border-[#f0f1f4] px-4 py-3 rounded-xl">
-              <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">PO Number</dt>
-              <dd class="mt-1 text-sm text-[#111827]">{{ asset.poNumber || 'N/A' }}</dd>
-            </div>
-          </div>
-        </div>
-
-        <!-- Allocation Information -->
-        <div class="px-6 py-5 border-t border-[#f0f1f4]">
-          <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-4">Allocation Information</h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="bg-[#fafbfc] border border-[#f0f1f4] px-4 py-3 rounded-xl">
-              <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">Branch</dt>
-              <dd class="mt-1 text-sm text-[#111827]">
-                {{ getBranchName(asset.branch) | titlecase }}
-                <span class="text-gray-400 ml-2">({{ getBranchShortCode(asset.branch) | uppercase }})</span>
-              </dd>
-            </div>
-            <div class="bg-[#fafbfc] border border-[#f0f1f4] px-4 py-3 rounded-xl">
-              <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">Current User</dt>
-              <dd class="mt-1 text-sm text-[#111827]">{{ getCurrentUser(asset) }}</dd>
-            </div>
-            <div class="bg-[#fafbfc] border border-[#f0f1f4] px-4 py-3 rounded-xl">
-              <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">Previous User</dt>
-              <dd class="mt-1 text-sm text-[#111827]">{{ getPreviousUser(asset) }}</dd>
-            </div>
-            <div class="bg-[#fafbfc] border border-[#f0f1f4] px-4 py-3 rounded-xl" *ngIf="asset.totalRepairTime">
-              <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">Total Repair Time</dt>
-              <dd class="mt-1 text-sm text-[#111827]">
-                {{ formatDuration(asset.totalRepairTime.totalDays || 0, asset.totalRepairTime.totalHours || 0, asset.totalRepairTime.totalMinutes || 0) }}
-              </dd>
-            </div>
-          </div>
-        </div>
-
-        <!-- Warranty Information -->
-        <div class="px-6 py-5 border-t border-[#f0f1f4]" *ngIf="asset.warranty && asset.warranty.length > 0">
-          <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-4">Warranty Information</h2>
-          <div class="space-y-2">
-            <div *ngFor="let warranty of asset.warranty" class="bg-[#fafbfc] border border-[#f0f1f4] px-4 py-3 rounded-xl">
-              <div class="flex justify-between items-center">
-                <div>
-                  <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">{{ warranty.type || 'Warranty' }}</dt>
-                  <dd class="mt-1 text-sm text-[#111827]">
-                    {{ warranty.startAt ? (warranty.startAt | date) : 'N/A' }} -
-                    {{ warranty.endAt ? (warranty.endAt | date) : 'N/A' }}
-                  </dd>
-                </div>
-                <mat-icon *ngIf="warranty.endAt" class="h-5 w-5"
-                  [ngClass]="{
-                    'text-green-500': isWarrantyValid(warranty.endAt),
-                    'text-red-500': !isWarrantyValid(warranty.endAt)
-                  }"
-                  [svgIcon]="getWarrantyIcon(warranty.endAt)">
-                </mat-icon>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Specifications -->
-        <div class="px-6 py-5 border-t border-[#f0f1f4]" *ngIf="asset.type == 'laptop' || asset.type == 'pc' || asset.type == 'server'">
-          <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-4">Specifications</h2>
-          <app-spec-card-list [asset]="asset[asset.type]"></app-spec-card-list>
-        </div>
-
-        <!-- QR Code -->
-        <div class="px-6 py-5 border-t border-[#f0f1f4]">
-          <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-4">QR Code</h2>
-          <app-qrcode [id]="asset._id"></app-qrcode>
-        </div>
-      </div>
-
-      <!-- Timeline Section -->
-      <div class="ops-surface overflow-hidden">
-        <div class="px-6 py-5 border-b border-[#f0f1f4]">
-          <div class="flex justify-between items-center">
-            <div>
-              <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-500">Asset Timeline</h2>
-              <p class="mt-1 text-sm text-gray-500">Complete chronological history including creation, assignments, tickets, and status changes</p>
-            </div>
-            <div *ngIf="asset.totalTimeInPool" class="text-right">
-              <div class="text-xs text-gray-500">Total Time in Pool</div>
-              <div class="text-sm font-semibold text-[#111827]">
-                {{ formatDuration(asset.totalTimeInPool.totalDays || 0, asset.totalTimeInPool.totalHours || 0, asset.totalTimeInPool.totalMinutes || 0) }}
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="px-6 py-5">
-          <app-asset-timeline [data]="asset.timeline || []"></app-asset-timeline>
-        </div>
-      </div>
-
-      <!-- Repair Periods -->
-      <div class="ops-surface overflow-hidden" *ngIf="asset.repairPeriods && asset.repairPeriods.length > 0">
-        <div class="px-6 py-5 border-b border-[#f0f1f4]">
-          <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-500">Repair History</h2>
-          <p class="mt-1 text-sm text-gray-500">Periods when asset was in repair (DOWN status)</p>
-        </div>
-        <div class="px-6 py-5">
-          <div class="space-y-4">
-            <div *ngFor="let period of asset.repairPeriods; let i = index" class="border-l-4 border-amber-300 pl-4 py-2">
-              <div class="flex justify-between items-start">
-                <div>
-                  <p class="text-sm font-medium text-[#111827]">Repair Period #{{ i + 1 }}</p>
-                  <p class="text-sm text-gray-600">
-                    {{ period.startDate ? (period.startDate | date: 'short') : 'N/A' }} -
-                    {{ period.endDate ? (period.endDate | date: 'short') : 'N/A' }}
-                  </p>
-                  <p class="text-sm text-gray-500 mt-1">
-                    Duration: {{ formatDuration(period.durationInDays || 0, period.durationInHours || 0, period.durationInMinutes || 0) }}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tickets Section -->
-      <div class="ops-surface overflow-hidden">
-        <div class="px-6 py-5 border-b border-[#f0f1f4]">
-          <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-500">Related Tickets</h2>
-          <p class="mt-1 text-sm text-gray-500">All tickets raised for this asset</p>
-        </div>
-        <div class="px-6 py-5">
-          <div *ngIf="isLoadingTickets" class="text-center py-8">
-            <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#111827]"></div>
-            <p class="mt-2 text-sm text-gray-600">Loading tickets...</p>
-          </div>
-          <div *ngIf="!isLoadingTickets && tickets.length === 0" class="text-center py-8">
-            <mat-icon class="h-12 w-12 text-gray-400 mx-auto mb-2" svgIcon="heroicons_outline:inbox"></mat-icon>
-            <p class="text-sm text-gray-600">No tickets found for this asset</p>
-          </div>
-          <div *ngIf="!isLoadingTickets && tickets.length > 0" class="ops-table overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-100">
-              <thead>
-                <tr>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ticket ID</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Priority</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Requester</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assigned To</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                </tr>
-              </thead>
-              <tbody class="bg-white divide-y divide-gray-100">
-                <tr *ngFor="let ticket of tickets">
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-[#111827]">
-                    {{ ticket._id?.substring(0, 8) || 'N/A' }}
-                  </td>
-                  <td class="px-6 py-4 text-sm text-[#111827]">
-                    {{ ticket.subject || ticket.description?.substring(0, 50) || 'N/A' }}
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="ops-pill"
-                      [ngClass]="{
-                        'ops-pill-ok': ticket.callStatus == 'Closed',
-                        'ops-pill-info': ticket.callStatus == 'Open' || ticket.callStatus == 'Assigned',
-                        'ops-pill-warn': ticket.callStatus == 'In Progress' || ticket.callStatus == 'Hold',
-                        'ops-pill-danger': ticket.callStatus == 'Vendor Dependency'
-                      }">
-                      {{ ticket.callStatus || 'N/A' }}
-                    </span>
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="ops-pill"
-                      [ngClass]="{
-                        'ops-pill-danger': ticket.priority == 'Critical' || ticket.priority == 'High',
-                        'ops-pill-warn': ticket.priority == 'Medium',
-                        'ops-pill-neutral': ticket.priority == 'Low'
-                      }">
-                      {{ ticket.priority || 'N/A' }}
-                    </span>
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {{ getTicketRequesterName(ticket) }}
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {{ getTicketAssignedToName(ticket) }}
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {{ ticket.createdAt ? (ticket.createdAt | date: 'short') : 'N/A' }}
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                    <button
-                      (click)="openTicket(ticket._id)"
-                      class="text-[#111827] hover:underline font-medium"
-                    >
-                      View
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Error State -->
-    <div *ngIf="!isLoading && !asset" class="text-center py-12">
-      <mat-icon class="h-12 w-12 text-gray-400 mx-auto mb-2" svgIcon="heroicons_outline:exclamation-circle"></mat-icon>
-      <p class="text-gray-600">Asset not found</p>
-      <button
-        (click)="goBack()"
-        class="mt-4 inline-flex items-center px-4 py-2.5 text-sm font-medium text-white bg-[#111827] rounded-xl hover:bg-black focus:outline-none"
-      >
-        Go Back
-      </button>
-    </div>
+<div class="ow-page asset-detail-page">
+  <div *ngIf="isLoading" class="p-2">
+    <ow-skeleton variant="rows" [count]="10"></ow-skeleton>
   </div>
+
+  <ow-error-state
+    *ngIf="!isLoading && loadError"
+    title="Couldn't load asset"
+    (retry)="reload()"
+  ></ow-error-state>
+
+  <ng-container *ngIf="!isLoading && !loadError && asset as ast">
+    <div class="ow-page-header asset-detail-header">
+      <div class="min-w-0 flex items-start gap-4">
+        <button type="button" class="ow-btn ow-btn--secondary ow-btn--sm" (click)="goBack()">
+          <mat-icon svgIcon="lucide:arrow-left"></mat-icon>
+          Back
+        </button>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <mat-icon class="asset-type-icon" [matTooltip]="'Type: ' + ast.type" svgIcon="lucide:monitor"></mat-icon>
+            <h2 class="entity-title">{{ assetDisplayName }}</h2>
+            <ow-asset-status-pill [status]="ast.allocationStatus"></ow-asset-status-pill>
+          </div>
+          <p class="caption mono">{{ getSerialNumber(ast) || ast.assetCode }}</p>
+        </div>
+      </div>
+      <div class="asset-detail-logos" *ngIf="getLogo() || getProcessorLogo()">
+        <img *ngIf="getLogo()" [src]="getLogo()" alt="" />
+        <img *ngIf="getProcessorLogo()" [src]="getProcessorLogo()" alt="" />
+      </div>
+    </div>
+
+    <div class="asset-detail-grid">
+      <div class="ow-card">
+        <div class="ow-card-header">
+          <h3 class="ow-card-title">Asset information</h3>
+        </div>
+        <div class="ow-field-grid asset-field-grid">
+          <ng-container *ngIf="ast.type == 'laptop' || ast.type == 'pc' || ast.type == 'server'; else otherAssetInfo">
+            <div>
+              <div class="uppercase caption font-semibold">Model name</div>
+              <div>{{ ast[ast.type]?.system?.model || '—' }}</div>
+            </div>
+            <div>
+              <div class="uppercase caption font-semibold">Serial number</div>
+              <div class="mono">{{ ast[ast.type]?.system?.serial || '—' }}</div>
+            </div>
+          </ng-container>
+          <ng-template #otherAssetInfo>
+            <div>
+              <div class="uppercase caption font-semibold">Asset code</div>
+              <div class="mono">{{ ast.assetCode || '—' }}</div>
+            </div>
+            <div>
+              <div class="uppercase caption font-semibold">Asset type</div>
+              <div>{{ ast.type || '—' }}</div>
+            </div>
+          </ng-template>
+          <div>
+            <div class="uppercase caption font-semibold">Asset code</div>
+            <div class="mono">{{ ast.assetCode || '—' }}</div>
+          </div>
+          <div>
+            <div class="uppercase caption font-semibold">Category</div>
+            <div>{{ ast.category || '—' }}</div>
+          </div>
+          <div>
+            <div class="uppercase caption font-semibold">Location</div>
+            <div>{{ ast.location || '—' }}</div>
+          </div>
+          <div>
+            <div class="uppercase caption font-semibold">Purchase date</div>
+            <div>{{ ast.purchaseDate ? (ast.purchaseDate | owDate) : '—' }}</div>
+          </div>
+          <div>
+            <div class="uppercase caption font-semibold">PO number</div>
+            <div class="mono">{{ ast.poNumber || '—' }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ow-card">
+        <div class="ow-card-header">
+          <h3 class="ow-card-title">Cost and value</h3>
+          <span class="caption">Straight-line from purchase date</span>
+        </div>
+        <ng-container *ngIf="hasCostData; else noCost">
+          <div class="ow-stat-grid asset-cost-stats">
+            <ow-stat-tile label="Purchase cost" [value]="purchaseCostLabel"></ow-stat-tile>
+            <ow-stat-tile
+              label="Book value today"
+              [value]="bookValueLabel"
+              [caption]="bookValue ? bookValue.depreciatedPercent + '% depreciated' : ''"
+            ></ow-stat-tile>
+          </div>
+          <div class="asset-cost-meta">
+            <div class="caption">
+              Useful life: <strong class="tabular">{{ ast.usefulLifeMonths || 36 }}</strong> months
+            </div>
+            <div *ngIf="bookValue?.fullyDepreciatedOn" class="caption">
+              Fully depreciated on {{ bookValue.fullyDepreciatedOn | owDate }}
+            </div>
+          </div>
+          <ow-progress
+            *ngIf="bookValue"
+            [value]="bookValue.depreciatedPercent"
+            [max]="100"
+            label="Depreciation"
+            [showPercent]="true"
+          ></ow-progress>
+        </ng-container>
+        <ng-template #noCost>
+          <ow-empty-state
+            icon="lucide:banknote"
+            title="No cost on record"
+            caption="Add purchase cost and useful life when editing this asset."
+          ></ow-empty-state>
+        </ng-template>
+      </div>
+
+      <div class="ow-card">
+        <div class="ow-card-header">
+          <h3 class="ow-card-title">Allocation</h3>
+        </div>
+        <div class="ow-field-grid asset-field-grid">
+          <div>
+            <div class="uppercase caption font-semibold">Office</div>
+            <div>
+              {{ getBranchName(ast.branch) | titlecase }}
+              <span class="caption">({{ getBranchShortCode(ast.branch) | uppercase }})</span>
+            </div>
+          </div>
+          <div>
+            <div class="uppercase caption font-semibold">Current user</div>
+            <div>{{ getCurrentUser(ast) }}</div>
+          </div>
+          <div>
+            <div class="uppercase caption font-semibold">Previous user</div>
+            <div>{{ getPreviousUser(ast) }}</div>
+          </div>
+          <div *ngIf="ast.totalRepairTime">
+            <div class="uppercase caption font-semibold">Total repair time</div>
+            <div>{{ formatDuration(ast.totalRepairTime.totalDays || 0, ast.totalRepairTime.totalHours || 0, ast.totalRepairTime.totalMinutes || 0) }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ow-card" *ngIf="ast.warranty?.length">
+        <div class="ow-card-header">
+          <h3 class="ow-card-title">Warranty</h3>
+        </div>
+        <div class="asset-warranty-list">
+          <div class="ow-callout" [class.ow-callout--success]="isWarrantyValid(warranty.endAt)" [class.ow-callout--warning]="warranty.endAt && !isWarrantyValid(warranty.endAt)" *ngFor="let warranty of ast.warranty">
+            <div>
+              <div class="uppercase caption font-semibold">{{ warranty.type || 'Warranty' }}</div>
+              <div>
+                {{ warranty.startAt ? (warranty.startAt | owDate) : '—' }} – {{ warranty.endAt ? (warranty.endAt | owDate) : '—' }}
+              </div>
+            </div>
+            <mat-icon *ngIf="warranty.endAt" [svgIcon]="getWarrantyIcon(warranty.endAt)"></mat-icon>
+          </div>
+        </div>
+      </div>
+
+      <div class="ow-card" *ngIf="ast.type == 'laptop' || ast.type == 'pc' || ast.type == 'server'">
+        <div class="ow-card-header">
+          <h3 class="ow-card-title">Specifications</h3>
+        </div>
+        <app-spec-card-list [asset]="ast[ast.type]"></app-spec-card-list>
+      </div>
+
+      <div class="ow-card asset-qr-card">
+        <div class="ow-card-header">
+          <h3 class="ow-card-title">QR code</h3>
+          <span class="caption">Click to print label</span>
+        </div>
+        <app-qrcode [id]="ast._id"></app-qrcode>
+      </div>
+
+      <div class="ow-card ow-card--flush asset-timeline-card">
+        <div class="ow-card-header asset-timeline-header">
+          <div>
+            <h3 class="ow-card-title">Timeline</h3>
+            <p class="caption">Creation, assignments, tickets, and status changes</p>
+          </div>
+          <div *ngIf="ast.totalTimeInPool as poolTime" class="asset-pool-stat">
+            <span class="uppercase caption font-semibold">Total time in pool</span>
+            <span class="section-title tabular">{{ formatDuration(poolTime.totalDays || 0, poolTime.totalHours || 0, poolTime.totalMinutes || 0) }}</span>
+          </div>
+        </div>
+        <div class="p-5 pt-0">
+          <app-asset-timeline [data]="ast.timeline || []"></app-asset-timeline>
+        </div>
+      </div>
+
+      <div class="ow-card" *ngIf="ast.repairPeriods?.length">
+        <div class="ow-card-header">
+          <h3 class="ow-card-title">Repair history</h3>
+          <span class="caption">Periods in repair (DOWN)</span>
+        </div>
+        <ul class="asset-repair-list">
+          <li *ngFor="let period of ast.repairPeriods; let i = index">
+            <span class="section-title">Repair #{{ i + 1 }}</span>
+            <span class="caption">
+              {{ period.startDate ? (period.startDate | owDate:'datetime') : '—' }} –
+              {{ period.endDate ? (period.endDate | owDate:'datetime') : '—' }}
+              · {{ formatDuration(period.durationInDays || 0, period.durationInHours || 0, period.durationInMinutes || 0) }}
+            </span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="ow-card ow-card--flush">
+        <div class="ow-card-header">
+          <h3 class="ow-card-title">Related tickets</h3>
+          <span class="caption">Raised for this asset</span>
+        </div>
+        <div *ngIf="isLoadingTickets" class="p-5">
+          <ow-skeleton variant="rows" [count]="4"></ow-skeleton>
+        </div>
+        <ow-error-state
+          *ngIf="!isLoadingTickets && ticketsError"
+          title="Couldn't load tickets"
+          (retry)="loadAssetTickets(ast._id, ast.assetCode, getSerialNumber(ast))"
+        ></ow-error-state>
+        <ng-container *ngIf="!isLoadingTickets && !ticketsError">
+          <ng-container *ngIf="tickets.length; else noTickets">
+            <div class="ow-table-wrap">
+              <table class="ow-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Ticket</th>
+                    <th scope="col">Subject</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Priority</th>
+                    <th scope="col">Requester</th>
+                    <th scope="col">Assigned</th>
+                    <th scope="col">Created</th>
+                    <th scope="col" class="num"><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let ticket of tickets">
+                    <td class="mono tabular">{{ ticket._id?.substring(0, 8) || '—' }}</td>
+                    <td>{{ ticket.subject || '—' }}</td>
+                    <td><ow-ticket-status-pill [status]="ticket.callStatus"></ow-ticket-status-pill></td>
+                    <td><ow-priority-pill [priority]="ticket.priority"></ow-priority-pill></td>
+                    <td>{{ getTicketRequesterName(ticket) }}</td>
+                    <td>{{ getTicketAssignedToName(ticket) }}</td>
+                    <td>{{ ticket.createdAt ? (ticket.createdAt | owDate:'datetime') : '—' }}</td>
+                    <td class="num">
+                      <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="openTicket(ticket._id)">View</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </ng-container>
+          <ng-template #noTickets>
+            <ow-empty-state icon="lucide:inbox" title="No tickets" caption="Nothing raised for this asset yet."></ow-empty-state>
+          </ng-template>
+        </ng-container>
+      </div>
+    </div>
+  </ng-container>
+
+  <ow-empty-state
+    *ngIf="!isLoading && !loadError && !asset"
+    icon="lucide:circle-alert"
+    title="Asset not found"
+    actionLabel="Back to assets"
+    (action)="goBack()"
+  ></ow-empty-state>
 </div>

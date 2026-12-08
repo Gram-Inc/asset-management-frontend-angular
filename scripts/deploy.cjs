@@ -8,7 +8,7 @@ const api = (process.env.API_BASE_URL || '').trim().replace(/\/$/, '');
 
 if (!api) {
   console.error('Set API_BASE_URL to the Render API origin, with no trailing slash.');
-  console.error('Example: API_BASE_URL=https://lunar-api.onrender.com npm run deploy');
+  console.error('Example: API_BASE_URL=https://lunar-api-typf.onrender.com npm run deploy');
   process.exit(1);
 }
 
@@ -61,4 +61,4 @@ if (deploy.status !== 0) process.exit(deploy.status || 1);
 console.log(`Pages project: ${project}`);
 console.log(`API used for this build: ${api}`);
 console.log('On Render, CORS_ORIGIN must include this site, for example:');
-console.log(`https://${project}.pages.dev,https://*.${project}.pages.dev`);
+console.log('https://app.ownure.com,https://lunar-33o.pages.dev,https://*.lunar-33o.pages.dev');

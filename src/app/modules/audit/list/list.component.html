@@ -1,186 +1,143 @@
-<div class="p-6">
-  <!-- Toolbar -->
-  <div class="ops-surface p-4 mb-4">
-    <div class="flex flex-col lg:flex-row lg:items-center gap-3">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 flex-1">
-        <input
-          [formControl]="searchCtrl"
-          type="text"
-          placeholder="Search audits..."
-          class="px-3 py-2 border border-gray-300 rounded-xl shadow-sm sm:text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 focus:border-gray-900"
-        />
-        <select
-          [formControl]="statusFilter"
-          class="px-3 py-2 border border-gray-300 rounded-xl shadow-sm sm:text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 focus:border-gray-900"
-        >
-          <option *ngFor="let opt of statusOptions" [value]="opt.value">
-            {{ opt.label }}
-          </option>
-        </select>
-        <select
-          [formControl]="branchFilter"
-          class="px-3 py-2 border border-gray-300 rounded-xl shadow-sm sm:text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 focus:border-gray-900"
-        >
-          <option value="">All Branches</option>
-          <option *ngFor="let branch of branches" [value]="branch._id">
-            {{ branch.name }}
-          </option>
-        </select>
-        <select
-          [formControl]="departmentFilter"
-          class="px-3 py-2 border border-gray-300 rounded-xl shadow-sm sm:text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 focus:border-gray-900"
-        >
-          <option value="">All Departments</option>
-          <option *ngFor="let dept of departments" [value]="dept._id">
-            {{ dept.name }}
-          </option>
-        </select>
-      </div>
-      <button
-        type="button"
-        class="inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-xl text-sm font-medium text-white bg-gray-900 hover:bg-gray-800 focus:outline-none whitespace-nowrap"
-        (click)="createAudit()"
-      >
-        <mat-icon class="-ml-1 mr-2 h-5 w-5" svgIcon="heroicons_outline:plus"></mat-icon>
-        Create
+<div class="ow-page">
+  <div class="ow-page-header">
+    <div class="min-w-0">
+      <h2 class="entity-title">Audits</h2>
+      <p class="caption">
+        <ng-container *ngIf="pagination; else countSkel">
+          <span class="tabular">{{ pagination.totalData }}</span> audit{{ pagination.totalData === 1 ? "" : "s" }}
+          <ng-container *ngIf="hasFilters"> match your filters</ng-container>
+        </ng-container>
+        <ng-template #countSkel>Physical checks of assets by office and department</ng-template>
+      </p>
+    </div>
+    <div class="ow-toolbar">
+      <a *ngIf="isLevel2$ | async" class="ow-btn ow-btn--secondary" routerLink="/audit/scan">
+        <mat-icon svgIcon="lucide:scan-line"></mat-icon>
+        Scanner
+      </a>
+      <a class="ow-btn ow-btn--secondary" routerLink="/audit/dashboard">
+        <mat-icon svgIcon="lucide:layout-dashboard"></mat-icon>
+        Dashboard
+      </a>
+      <button type="button" class="ow-btn ow-btn--primary" (click)="createAudit()">
+        <mat-icon svgIcon="lucide:plus"></mat-icon>
+        Create audit
       </button>
     </div>
   </div>
 
-  <div *ngIf="isLoading" class="text-center py-8 ops-muted">Loading...</div>
-
-  <ng-container *ngIf="audits$ | async as audits; else noAudits">
-    <ng-container *ngIf="audits.length > 0; else noAudits">
-      <div class="ops-table">
-        <table class="min-w-full divide-y divide-gray-200">
-          <thead class="bg-gray-50">
-            <tr>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Name
-              </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Branch
-              </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Departments
-              </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Status
-              </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Progress
-              </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Created
-              </th>
-              <th scope="col" class="relative px-6 py-3">
-                <span class="sr-only">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody class="bg-white divide-y divide-gray-200">
-            <tr
-              *ngFor="let audit of audits; trackBy: trackByFn"
-              class="cursor-pointer"
-              (click)="viewAudit(audit)"
-            >
-              <td class="px-6 py-4 whitespace-nowrap">
-                <div class="text-sm font-medium text-gray-900">
-                  {{ audit.name }}
-                </div>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <div class="text-sm text-gray-500">
-                  {{ getBranchName(audit) }}
-                </div>
-              </td>
-              <td class="px-6 py-4">
-                <div class="text-sm text-gray-500">
-                  {{ getDepartmentNames(audit) }}
-                </div>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <span class="ops-pill" [ngClass]="getStatusColor(audit.status || '')">
-                  {{ audit.status }}
-                </span>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <div class="flex items-center min-w-[120px]">
-                  <div class="w-full bg-gray-100 rounded-full h-2 mr-2">
-                    <div
-                      class="bg-gray-900 h-2 rounded-full"
-                      [style.width.%]="getProgressPercentage(audit)"
-                    ></div>
-                  </div>
-                  <span class="text-sm text-gray-500 tabular-nums">
-                    {{ getProgressPercentage(audit) }}%
-                  </span>
-                </div>
-                <div class="text-xs ops-muted mt-1">
-                  {{ audit.scannedAssets || 0 }}/{{ audit.totalAssets || 0 }}
-                  scanned
-                </div>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                {{ audit.createdAt | date: "short" }}
-              </td>
-              <td
-                class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
-                (click)="$event.stopPropagation()"
-              >
-                <button
-                  *ngIf="!audit.isClosed"
-                  type="button"
-                  (click)="completeAudit(audit, $event)"
-                  class="text-gray-900 hover:text-gray-700 mr-3"
-                >
-                  Complete
-                </button>
-                <button
-                  type="button"
-                  (click)="viewAudit(audit)"
-                  class="inline-flex items-center px-3 py-1.5 border border-gray-300 rounded-xl text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
-                >
-                  View
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+  <div class="ow-card ow-card--flush">
+    <div class="audit-filters">
+      <div class="ow-search audit-filters-search">
+        <mat-icon svgIcon="lucide:search"></mat-icon>
+        <label class="sr-only" for="audit-search">Search audits</label>
+        <input id="audit-search" class="ow-input" type="search" [formControl]="searchCtrl" placeholder="Search audits" />
       </div>
-
-      <div *ngIf="pagination" class="mt-4 flex flex-col sm:flex-row justify-between items-center gap-2">
-        <div class="ops-muted">
-          Showing
-          {{ pagination.page * pagination.limit + 1 }} to
-          {{
-            (pagination.page + 1) * pagination.limit > pagination.totalData
-              ? pagination.totalData
-              : (pagination.page + 1) * pagination.limit
-          }}
-          of {{ pagination.totalData }} audits
-        </div>
-        <mat-paginator
-          [length]="pagination.totalData"
-          [pageSize]="pagination.limit"
-          [pageIndex]="pagination.page"
-          [pageSizeOptions]="[5, 10, 25, 50]"
-        ></mat-paginator>
-      </div>
-    </ng-container>
-  </ng-container>
-
-  <ng-template #noAudits>
-    <div class="ops-surface p-10 text-center" *ngIf="!isLoading">
-      <p class="ops-muted text-base">No audits yet</p>
-      <button
-        type="button"
-        (click)="createAudit()"
-        class="mt-4 inline-flex items-center px-4 py-2 border border-transparent rounded-xl text-sm font-medium text-white bg-gray-900 hover:bg-gray-800 focus:outline-none"
-      >
-        <mat-icon class="-ml-1 mr-2 h-5 w-5" svgIcon="heroicons_outline:plus"></mat-icon>
-        Create First Audit
-      </button>
+      <label class="sr-only" for="audit-status">Status</label>
+      <select id="audit-status" class="ow-select" [formControl]="statusFilter">
+        <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
+      </select>
+      <label class="sr-only" for="audit-branch">Office</label>
+      <select id="audit-branch" class="ow-select" [formControl]="branchFilter">
+        <option value="">All offices</option>
+        <option *ngFor="let branch of branches" [value]="branch._id">{{ branch.name }}</option>
+      </select>
+      <label class="sr-only" for="audit-department">Department</label>
+      <select id="audit-department" class="ow-select" [formControl]="departmentFilter">
+        <option value="">All departments</option>
+        <option *ngFor="let dept of departments" [value]="dept._id">{{ dept.name }}</option>
+      </select>
     </div>
-  </ng-template>
+    <hr class="ow-divider" />
+
+    <div *ngIf="isLoading && !audits.length" class="p-5">
+      <ow-skeleton variant="rows" [count]="6"></ow-skeleton>
+    </div>
+
+    <ow-error-state
+      *ngIf="!isLoading && loadError"
+      title="Couldn't load audits"
+      (retry)="reload()"
+    ></ow-error-state>
+
+    <ng-container *ngIf="!loadError && !(isLoading && !audits.length)">
+      <ng-container *ngIf="audits.length; else emptyState">
+        <div class="ow-table-wrap" [class.is-refreshing]="isLoading">
+          <table class="ow-table">
+            <thead>
+              <tr>
+                <th scope="col">Audit</th>
+                <th scope="col">Office</th>
+                <th scope="col">Departments</th>
+                <th scope="col">Status</th>
+                <th scope="col">Progress</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let audit of audits; trackBy: trackByFn" class="is-clickable" (click)="viewAudit(audit)">
+                <td>
+                  <a class="primary-cell" [routerLink]="['/audit', audit._id]" (click)="$event.stopPropagation()">{{ audit.name }}</a>
+                  <span class="ow-row-meta">Created {{ audit.createdAt | owDate }}</span>
+                </td>
+                <td class="whitespace-nowrap">{{ getBranchName(audit) }}</td>
+                <td class="audit-depts">{{ getDepartmentNames(audit) }}</td>
+                <td><ow-status-pill kind="audit" [status]="audit.status"></ow-status-pill></td>
+                <td class="audit-progress-cell">
+                  <ow-progress size="sm" [value]="audit.scannedAssets || 0" [max]="audit.totalAssets || 0"></ow-progress>
+                  <span class="ow-row-meta tabular">
+                    {{ audit.scannedAssets || 0 }} of {{ audit.totalAssets || 0 }} scanned · {{ getProgressPercentage(audit) }}%
+                  </span>
+                </td>
+                <td class="num whitespace-nowrap" (click)="$event.stopPropagation()">
+                  <button
+                    *ngIf="!audit.isClosed"
+                    type="button"
+                    class="ow-btn ow-btn--ghost ow-btn--sm"
+                    [disabled]="completingId === audit._id"
+                    (click)="completeAudit(audit, $event)"
+                  >
+                    {{ completingId === audit._id ? "Completing…" : "Complete" }}
+                  </button>
+                  <button type="button" class="ow-btn ow-btn--secondary ow-btn--sm" (click)="viewAudit(audit)">View</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </ng-container>
+
+      <ng-template #emptyState>
+        <ow-empty-state
+          *ngIf="hasFilters; else noAudits"
+          icon="lucide:search"
+          title="No audits match these filters"
+          caption="Try another search term, or clear the filters."
+          actionLabel="Clear filters"
+          (action)="clearFilters()"
+        ></ow-empty-state>
+        <ng-template #noAudits>
+          <ow-empty-state
+            icon="lucide:clipboard-check"
+            title="No audits yet"
+            caption="Create an audit to check which assets are physically in an office."
+            actionLabel="Create audit"
+            (action)="createAudit()"
+          ></ow-empty-state>
+        </ng-template>
+      </ng-template>
+    </ng-container>
+
+    <ng-container *ngIf="pagination && pagination.totalData > 0 && !loadError">
+      <hr class="ow-divider" />
+      <mat-paginator
+        [length]="pagination.totalData"
+        [pageSize]="pageSize"
+        [pageIndex]="pageIndex"
+        [pageSizeOptions]="[5, 10, 25, 50]"
+        (page)="onPage($event)"
+        aria-label="Audit pages"
+      ></mat-paginator>
+    </ng-container>
+  </div>
 </div>

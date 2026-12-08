@@ -1,15 +1,19 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { Observable, Subject, of } from 'rxjs';
-import { map, switchMap, takeUntil } from 'rxjs/operators';
+import { finalize, map, switchMap, takeUntil } from 'rxjs/operators';
+import { AssetService } from 'src/app/core/asset/asset.service';
+import { IAsset } from 'src/app/core/asset/asset.types';
 import { AuthService } from 'src/app/core/auth/auth.service';
 import { TicketService } from 'src/app/core/ticket/ticket.service';
 import { ITicket, ITicketChat, TicketStatus } from 'src/app/core/ticket/ticket.types';
 import { UserService } from 'src/app/core/user/user.service';
 import { IUser } from 'src/app/core/user/user.types';
+import { OwComment } from 'src/app/modules/shared/ui/interactive.components';
+import { OwStep } from 'src/app/modules/shared/ui/recipes.components';
 import { TicketAssignComponent } from '../ticket-assign/ticket-assign.component';
 
 @Component({
@@ -23,12 +27,16 @@ export class TicketDetailComponent implements OnInit, OnDestroy
    ticket: ITicket;
    requestedUser: IUser;
    assignedUser: IUser;
-   currentUserId: string = '';
-   commentCtrl: FormControl = new FormControl('', [Validators.required])
+   currentUserId = '';
    chat: ITicketChat[];
+   chatLoading = false;
+   postingComment = false;
    statusCtrl: FormControl = new FormControl('');
    closingDescriptionCtrl: FormControl = new FormControl('', [Validators.required]);
-   showCloseDialog: boolean = false;
+   showCloseDialog = false;
+   linkedAsset: IAsset | null = null;
+   linkedAssetLoading = false;
+   ticketSteps: OwStep[] = [];
    TicketStatus = TicketStatus;
    availableStatuses: TicketStatus[] = [
       TicketStatus.Open,
@@ -38,15 +46,17 @@ export class TicketDetailComponent implements OnInit, OnDestroy
       TicketStatus.VendorDependency,
       TicketStatus.Closed
    ];
-   private _unsubscribeAll: Subject<any> = new Subject();
+   private _unsubscribeAll: Subject<void> = new Subject();
+
    constructor(
       private _ticketService: TicketService,
       private _authService: AuthService,
       private _userService: UserService,
+      private _assetService: AssetService,
       private dialog: MatDialog,
       private _snackBar: MatSnackBar,
-      private _router: Router,
-      private _route: ActivatedRoute
+      private _route: ActivatedRoute,
+      private _changeDetectorRef: ChangeDetectorRef
    ) { }
 
    private ticketId(): string
@@ -73,10 +83,10 @@ export class TicketDetailComponent implements OnInit, OnDestroy
       {
          if (x)
          {
-            this.ticket = x
+            this.ticket = x;
             this.statusCtrl.setValue(x.callStatus || TicketStatus.Open);
+            this.ticketSteps = this.buildTicketSteps(x.callStatus || TicketStatus.Open);
 
-            // Get User
             const requestFromUserId = typeof x.requestFromUserId === 'string'
                ? x.requestFromUserId
                : (x.requestFromUserId?._id || '');
@@ -95,18 +105,148 @@ export class TicketDetailComponent implements OnInit, OnDestroy
                } else if (typeof x.assignedToUserId === 'object' && x.assignedToUserId !== null) {
                   this.assignedUser = x.assignedToUserId as IUser;
                }
+            } else {
+               this.assignedUser = null;
             }
+
+            this.loadLinkedAsset(x.assetId);
+
             const chatTicketId = x._id || this.ticketId();
             if (chatTicketId) {
-               this._ticketService.getTicketChat(chatTicketId).subscribe(y => { this.chat = y })
+               this.loadChat(chatTicketId);
             }
          }
-      })
+      });
    }
+
    ngOnDestroy(): void
    {
-      this._unsubscribeAll.next(null);
+      this._unsubscribeAll.next();
       this._unsubscribeAll.complete();
+   }
+
+   get threadComments(): OwComment[]
+   {
+      return (this.chat || []).map((cht) => ({
+         id: cht._id,
+         author: cht.messageByUser,
+         time: cht.createdAt,
+         text: cht.message,
+         mine: this.isMine(cht),
+      }));
+   }
+
+   loadChat(ticketId: string): void
+   {
+      this.chatLoading = true;
+      this._ticketService.getTicketChat(ticketId).pipe(
+         finalize(() =>
+         {
+            this.chatLoading = false;
+            this._changeDetectorRef.markForCheck();
+         })
+      ).subscribe((messages) =>
+      {
+         this.chat = messages || [];
+         this._changeDetectorRef.markForCheck();
+      });
+   }
+
+   onPostComment(text: string): void
+   {
+      if (!text?.trim() || !this.ticket?._id) return;
+      this.postingComment = true;
+      this._ticketService.postTicketChatComment({ ticket: this.ticket._id, message: text.trim() }).pipe(
+         finalize(() =>
+         {
+            this.postingComment = false;
+            this._changeDetectorRef.markForCheck();
+         })
+      ).subscribe(() =>
+      {
+         this.loadChat(this.ticket._id);
+      });
+   }
+
+   private loadLinkedAsset(assetRef: ITicket['assetId']): void
+   {
+      const id = typeof assetRef === 'string' ? assetRef : assetRef?._id;
+      if (!id)
+      {
+         this.linkedAsset = null;
+         this.linkedAssetLoading = false;
+         return;
+      }
+      if (typeof assetRef === 'object' && assetRef?.assetCode)
+      {
+         this.linkedAsset = assetRef as IAsset;
+         return;
+      }
+      this.linkedAssetLoading = true;
+      this._assetService.getAssetById(id).pipe(
+         finalize(() =>
+         {
+            this.linkedAssetLoading = false;
+            this._changeDetectorRef.markForCheck();
+         })
+      ).subscribe({
+         next: (asset) => { this.linkedAsset = asset; },
+         error: () => { this.linkedAsset = null; },
+      });
+   }
+
+   buildTicketSteps(status: string): OwStep[]
+   {
+      const steps: { status: TicketStatus; label: string }[] = [
+         { status: TicketStatus.Open, label: 'Open' },
+         { status: TicketStatus.Assigned, label: 'Assigned' },
+         { status: TicketStatus.InProgress, label: 'In progress' },
+         { status: TicketStatus.Closed, label: 'Closed' },
+      ];
+
+      if (status === TicketStatus.Hold || status === TicketStatus.VendorDependency)
+      {
+         return steps.map((step, i) =>
+         {
+            if (i < 2) return { label: step.label, state: 'done' as const };
+            if (i === 2)
+            {
+               return {
+                  label: step.label,
+                  state: 'current' as const,
+                  meta: status === TicketStatus.Hold ? 'On hold' : 'Vendor dependency',
+               };
+            }
+            return { label: step.label, state: 'future' as const };
+         });
+      }
+
+      if (status === TicketStatus.Closed)
+      {
+         return steps.map((step) => ({ label: step.label, state: 'done' as const }));
+      }
+
+      const currentIndex = Math.max(0, steps.findIndex((s) => s.status === status));
+      return steps.map((step, i) => ({
+         label: step.label,
+         state: i < currentIndex ? 'done' : i === currentIndex ? 'current' : 'future',
+      }));
+   }
+
+   branchName(user?: IUser): string
+   {
+      const branch = user?.branch as { name?: string } | string | undefined;
+      if (!branch) return '—';
+      if (typeof branch === 'object' && branch?.name) return branch.name;
+      return typeof branch === 'string' ? branch : '—';
+   }
+
+   departmentName(user?: IUser): string
+   {
+      const dept = user?.departmentId as { name?: string } | string | undefined;
+      if (!dept) return '—';
+      if (typeof dept === 'object' && dept?.name) return dept.name;
+      return typeof dept === 'string' ? dept : '—';
    }
 
    checkRole(role: 'level1' | 'level2' | 'level3')
@@ -137,15 +277,6 @@ export class TicketDetailComponent implements OnInit, OnDestroy
          map(hasAccess => !hasAccess || this.ticket?.callStatus === 'Closed')
       );
    }
-   postComment()
-   {
-      if (this.commentCtrl.invalid) return;
-      this._ticketService.postTicketChatComment({ ticket: this.ticket._id, message: this.commentCtrl.value }).subscribe(x =>
-      {
-         this._ticketService.getTicketChat(this.ticket._id).subscribe(y => { this.chat = y })
-         this.commentCtrl.reset();
-      })
-   }
 
    assignTicket()
    {
@@ -157,14 +288,14 @@ export class TicketDetailComponent implements OnInit, OnDestroy
       }
       this.dialog.open(TicketAssignComponent, {
          data: { ...this.ticket, _id: ticketId },
-         panelClass: "fuse-confirmation-dialog-panel",
+         panelClass: "ow-confirm-panel",
       }).afterClosed().subscribe((assigned) =>
       {
          if (assigned === true)
          {
             this._ticketService.getTicketById(ticketId).subscribe();
          }
-      })
+      });
    }
 
    selectStatus(status: TicketStatus)
@@ -188,7 +319,6 @@ export class TicketDetailComponent implements OnInit, OnDestroy
 
       const newStatus = this.statusCtrl.value;
 
-      // Only update if status actually changed
       if (newStatus === this.ticket.callStatus) {
          return;
       }
@@ -205,7 +335,6 @@ export class TicketDetailComponent implements OnInit, OnDestroy
          },
          (err) => {
             this.openSnackBar('Error', err.message || 'Failed to update ticket status');
-            // Revert status on error
             this.statusCtrl.setValue(this.ticket.callStatus || TicketStatus.Open);
          }
       );
@@ -265,31 +394,12 @@ export class TicketDetailComponent implements OnInit, OnDestroy
       return !!(this.currentUserId && cht?.messageByUser?._id === this.currentUserId);
    }
 
-   statusPillClass(status?: string): string
-   {
-      switch (status)
-      {
-         case 'Closed':
-            return 'ops-pill-ok';
-         case 'In Progress':
-         case 'Hold':
-            return 'ops-pill-warn';
-         case 'Open':
-         case 'Assigned':
-            return 'ops-pill-info';
-         case 'Vendor Dependency':
-         default:
-            return 'ops-pill-neutral';
-      }
-   }
-
    openSnackBar(type: "Error" | "Info" | "Success", msg: string)
    {
       this._snackBar.open(msg, "Close", {
          duration: 3000,
          verticalPosition: "top",
          horizontalPosition: "center",
-         panelClass: type == "Error" ? "text-red-500" : type == "Info" ? "text-blue-500" : "text-green-500",
       });
    }
 }

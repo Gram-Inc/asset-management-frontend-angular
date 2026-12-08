@@ -1,109 +1,103 @@
-<div class="p-6" *ngIf="audit">
-  <!-- Summary -->
-  <div class="ops-surface p-5 mb-4">
-    <h2 class="text-lg font-semibold text-gray-900 tracking-tight mb-4">{{ audit.name }}</h2>
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div>
-        <p class="ops-muted">Total Assets</p>
-        <p class="text-2xl font-semibold text-gray-900 tabular-nums mt-1">{{ audit.totalAssets || 0 }}</p>
-      </div>
-      <div>
-        <p class="ops-muted">Scanned</p>
-        <p class="text-2xl font-semibold text-gray-900 tabular-nums mt-1">
-          {{ audit.scannedAssets || 0 }}
-        </p>
-      </div>
-      <div>
-        <p class="ops-muted">Missing</p>
-        <p class="text-2xl font-semibold text-gray-900 tabular-nums mt-1">
-          {{ audit.missingAssets || 0 }}
-        </p>
-      </div>
+<div class="ow-page" *ngIf="audit; else loadingReport">
+  <div class="ow-page-header">
+    <div class="min-w-0">
+      <h2 class="entity-title">Audit report</h2>
+      <p class="caption">{{ audit.name }}</p>
+    </div>
+    <div class="ow-toolbar">
+      <a class="ow-btn ow-btn--secondary" routerLink="/audit">Back to list</a>
     </div>
   </div>
 
-  <!-- Scanned Assets -->
-  <div class="ops-table mb-4">
-    <div class="px-5 py-4 border-b border-[#f0f1f4]">
-      <h3 class="text-base font-semibold text-gray-900">Scanned Assets</h3>
-      <p class="ops-muted mt-1">
-        {{ audit.scannedAssets || 0 }} assets were successfully scanned during this audit.
-      </p>
-    </div>
-    <table *ngIf="scannedAssets.length > 0" class="min-w-full divide-y divide-gray-200">
-      <thead class="bg-gray-50">
-        <tr>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Asset Name</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Scanned At</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Scanned By</th>
-        </tr>
-      </thead>
-      <tbody class="bg-white divide-y divide-gray-200">
-        <tr *ngFor="let asset of scannedAssets">
-          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-            {{ getAssetName(asset) }}
-          </td>
-          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-            {{ asset.scannedAt | date: 'short' }}
-          </td>
-          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-            {{ getScannedByName(asset) }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <div *ngIf="scannedAssets.length === 0" class="text-center py-4 ops-muted">
-      No scanned assets found.
-    </div>
+  <div class="ow-stat-grid audit-report-stats">
+    <ow-stat-tile label="Total assets" [value]="audit.totalAssets || 0"></ow-stat-tile>
+    <ow-stat-tile label="Scanned" [value]="audit.scannedAssets || 0"></ow-stat-tile>
+    <ow-stat-tile
+      label="Missing"
+      [value]="audit.missingAssets || 0"
+      [warning]="(audit.missingAssets || 0) > 0"
+    ></ow-stat-tile>
   </div>
 
-  <!-- Missing Assets -->
-  <div
-    class="ops-table mb-4"
-    *ngIf="audit.missingAssets && audit.missingAssets > 0"
-  >
-    <div class="px-5 py-4 border-b border-[#f0f1f4]">
-      <h3 class="text-base font-semibold text-gray-900">Missing Assets</h3>
-      <p class="ops-muted mt-1">
-        {{ audit.missingAssets }} assets were not scanned and marked as missing.
-      </p>
+  <div class="ow-card ow-card--flush">
+    <div class="ow-card-header">
+      <div>
+        <h3 class="ow-card-title">Scanned assets</h3>
+        <p class="caption">{{ audit.scannedAssets || 0 }} assets were scanned during this audit</p>
+      </div>
     </div>
-    <table *ngIf="missingAssets.length > 0" class="min-w-full divide-y divide-gray-200">
-      <thead class="bg-gray-50">
-        <tr>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Asset Name</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-        </tr>
-      </thead>
-      <tbody class="bg-white divide-y divide-gray-200">
-        <tr *ngFor="let asset of missingAssets">
-          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-            {{ getAssetName(asset) }}
-          </td>
-          <td class="px-6 py-4 whitespace-nowrap">
-            <span class="ops-pill ops-pill-danger">
-              Missing
-            </span>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <div *ngIf="missingAssets.length === 0" class="text-center py-4 ops-muted">
-      No missing assets found.
+    <hr class="ow-divider" />
+
+    <div *ngIf="isLoading && !scannedAssets.length" class="p-5">
+      <ow-skeleton variant="rows" [count]="4"></ow-skeleton>
     </div>
+
+    <ow-error-state *ngIf="!isLoading && loadError" title="Couldn't load report" (retry)="loadReportData()"></ow-error-state>
+
+    <ng-container *ngIf="!loadError && !(isLoading && !scannedAssets.length)">
+      <ng-container *ngIf="scannedAssets.length; else noScanned">
+        <div class="ow-table-wrap">
+          <table class="ow-table">
+            <thead>
+              <tr>
+                <th scope="col">Asset</th>
+                <th scope="col">Scanned at</th>
+                <th scope="col">Scanned by</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let asset of scannedAssets; trackBy: trackByAsset">
+                <td class="primary-cell">{{ getAssetName(asset) }}</td>
+                <td class="caption whitespace-nowrap">{{ asset.scannedAt | owDate:'datetime' }}</td>
+                <td class="caption">{{ getScannedByName(asset) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </ng-container>
+      <ng-template #noScanned>
+        <ow-empty-state icon="lucide:scan-line" title="No scanned assets" caption="No assets were marked as scanned in this audit."></ow-empty-state>
+      </ng-template>
+    </ng-container>
   </div>
 
-  <div class="flex gap-3">
-    <button
-      type="button"
-      (click)="router.navigate(['/audit'])"
-      class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
-    >
-      Back to List
-    </button>
+  <div class="ow-card ow-card--flush" *ngIf="audit.missingAssets && audit.missingAssets > 0">
+    <div class="ow-card-header">
+      <div>
+        <h3 class="ow-card-title">Missing assets</h3>
+        <p class="caption">{{ audit.missingAssets }} assets were not scanned and were marked missing</p>
+      </div>
+    </div>
+    <hr class="ow-divider" />
+    <ng-container *ngIf="missingAssets.length; else noMissing">
+      <div class="ow-table-wrap">
+        <table class="ow-table">
+          <thead>
+            <tr>
+              <th scope="col">Asset</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let asset of missingAssets; trackBy: trackByAsset">
+              <td class="primary-cell">{{ getAssetName(asset) }}</td>
+              <td><ow-pill tone="danger">Missing</ow-pill></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+    <ng-template #noMissing>
+      <ow-empty-state icon="lucide:circle-check" title="No missing asset rows" caption="Missing counts are summary-only for this audit."></ow-empty-state>
+    </ng-template>
   </div>
 </div>
 
-<div *ngIf="!audit" class="p-6 text-center">
-  <p class="ops-muted">Loading report...</p>
-</div>
+<ng-template #loadingReport>
+  <div class="ow-page">
+    <ow-error-state *ngIf="auditError" title="Couldn't load audit" (retry)="reloadAudit()"></ow-error-state>
+    <div *ngIf="!auditError" class="p-5">
+      <ow-skeleton variant="rows" [count]="4"></ow-skeleton>
+    </div>
+  </div>
+</ng-template>

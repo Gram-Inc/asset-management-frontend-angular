@@ -1,120 +1,75 @@
-<div class="p-6" [formGroup]="auditForm">
-  <div class="ops-surface p-5">
-    <div class="grid grid-cols-6 gap-6">
-      <!-- Audit Name -->
-      <div class="col-span-6 sm:col-span-4">
-        <label for="name" class="block text-sm font-medium text-gray-700">Audit Name</label>
+<div class="ow-page" [formGroup]="auditForm">
+  <div class="ow-page-header">
+    <div class="min-w-0">
+      <h2 class="entity-title">Create audit</h2>
+      <p class="caption">Name the audit, pick an office and departments, then assign a Level 2 auditor</p>
+    </div>
+  </div>
+
+  <div class="ow-card">
+    <div class="ow-field-grid create-audit-grid">
+      <div class="create-audit-wide">
+        <label class="ow-label" for="audit-name">Audit name</label>
         <input
+          id="audit-name"
           type="text"
-          [formControlName]="'name'"
-          [class]="
-            auditForm.controls['name'].invalid && auditForm.controls['name'].touched
-              ? 'border-red-500'
-              : 'border-gray-300'
-          "
-          class="mt-1 focus:ring-gray-900 focus:border-gray-900 block w-full shadow-sm sm:text-sm border rounded-xl px-3 py-2"
-          placeholder="Enter audit name"
+          class="ow-input"
+          formControlName="name"
+          placeholder="e.g. Q1 IT office check"
+          autocomplete="off"
         />
         <span
-          *ngIf="
-            auditForm.controls['name'].invalid &&
-            (auditForm.controls['name'].dirty || auditForm.controls['name'].touched)
-          "
-          class="text-xs text-red-700"
-          >*Required.</span
-        >
+          *ngIf="auditForm.controls['name'].invalid && auditForm.controls['name'].touched"
+          class="ow-field-error"
+        >Required</span>
       </div>
 
-      <!-- Branch -->
-      <div class="col-span-6 sm:col-span-3">
-        <label for="branchId" class="block text-sm font-medium text-gray-700">Branch</label>
-        <select
-          [formControlName]="'branchId'"
-          [class]="
-            auditForm.controls['branchId'].invalid && auditForm.controls['branchId'].touched
-              ? 'border-red-500'
-              : 'border-gray-300'
-          "
-          class="mt-1 focus:ring-gray-900 focus:border-gray-900 block w-full shadow-sm sm:text-sm border rounded-xl px-3 py-2"
-        >
-          <option value="">Select Branch</option>
-          <option *ngFor="let branch of branches" [value]="branch._id">
-            {{ branch.name }}
-          </option>
+      <div>
+        <label class="ow-label" for="audit-branch">Office</label>
+        <select id="audit-branch" class="ow-select" formControlName="branchId">
+          <option value="">Select office</option>
+          <option *ngFor="let branch of branches" [value]="branch._id">{{ branch.name }}</option>
         </select>
         <span
-          *ngIf="
-            auditForm.controls['branchId'].invalid &&
-            (auditForm.controls['branchId'].dirty || auditForm.controls['branchId'].touched)
-          "
-          class="text-xs text-red-700"
-          >*Required.</span
-        >
+          *ngIf="auditForm.controls['branchId'].invalid && auditForm.controls['branchId'].touched"
+          class="ow-field-error"
+        >Required</span>
       </div>
 
-      <!-- Departments -->
-      <div class="col-span-6 sm:col-span-3">
-        <label for="departmentIds" class="block text-sm font-medium text-gray-700">Departments</label>
-        <select
-          [formControlName]="'departmentIds'"
-          multiple
-          [class]="
-            auditForm.controls['departmentIds'].invalid && auditForm.controls['departmentIds'].touched
-              ? 'border-red-500'
-              : 'border-gray-300'
-          "
-          class="mt-1 focus:ring-gray-900 focus:border-gray-900 block w-full shadow-sm sm:text-sm border rounded-xl px-3 py-2"
-          size="5"
-        >
-          <option *ngFor="let dept of departments" [value]="dept._id">
-            {{ dept.name }}
-          </option>
-        </select>
-        <p class="ops-muted mt-1">
-          Hold Ctrl/Cmd to select multiple departments
-        </p>
-        <span
-          *ngIf="
-            auditForm.controls['departmentIds'].invalid &&
-            (auditForm.controls['departmentIds'].dirty || auditForm.controls['departmentIds'].touched)
-          "
-          class="text-xs text-red-700"
-          >*Required.</span
-        >
-      </div>
-
-      <!-- Assign to User -->
-      <div class="col-span-6 sm:col-span-3">
-        <label for="assignedToUserId" class="block text-sm font-medium text-gray-700">Assign to User (Optional)</label>
-        <select
-          [formControlName]="'assignedToUserId'"
-          class="mt-1 focus:ring-gray-900 focus:border-gray-900 block w-full shadow-sm sm:text-sm border border-gray-300 rounded-xl px-3 py-2"
-        >
+      <div>
+        <label class="ow-label" for="audit-assign">Assign to (optional)</label>
+        <select id="audit-assign" class="ow-select" formControlName="assignedToUserId">
           <option value="">None</option>
           <option *ngFor="let user of level2Users" [value]="user._id">
             {{ user.firstName }} {{ user.lastName }}
           </option>
         </select>
       </div>
+
+      <div class="create-audit-wide">
+        <label class="ow-label" for="audit-departments">Departments</label>
+        <select id="audit-departments" class="ow-select create-audit-multiselect" formControlName="departmentIds" multiple size="6">
+          <option *ngFor="let dept of departments" [value]="dept._id">{{ dept.name }}</option>
+        </select>
+        <p class="caption create-audit-hint">Hold Ctrl or Cmd to select multiple departments</p>
+        <span
+          *ngIf="auditForm.controls['departmentIds'].invalid && auditForm.controls['departmentIds'].touched"
+          class="ow-field-error"
+        >Select at least one department</span>
+      </div>
     </div>
   </div>
 
-  <div class="flex items-center justify-end mt-4 gap-3">
+  <div class="create-audit-actions">
+    <a class="ow-btn ow-btn--secondary" routerLink="/audit">Cancel</a>
     <button
       type="button"
-      [routerLink]="['../']"
-      class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
-    >
-      Back
-    </button>
-    <button
-      type="button"
-      class="inline-flex items-center px-4 py-2 border border-transparent rounded-xl text-sm font-medium text-white bg-gray-900 hover:bg-gray-800 focus:outline-none disabled:bg-gray-400 disabled:cursor-not-allowed"
+      class="ow-btn ow-btn--primary"
       (click)="onSubmit()"
-      [disabled]="auditForm.invalid"
+      [disabled]="auditForm.invalid || isSubmitting"
     >
-      <mat-icon class="-ml-1 mr-2 h-5 w-5" svgIcon="heroicons_outline:plus"></mat-icon>
-      Create Audit
+      <mat-icon svgIcon="lucide:plus"></mat-icon>
+      {{ isSubmitting ? "Creating…" : "Create audit" }}
     </button>
   </div>
 </div>

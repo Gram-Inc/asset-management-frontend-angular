@@ -1,255 +1,188 @@
-import
-{
-   AfterViewInit,
-   ChangeDetectorRef,
-   Component,
-   OnDestroy,
-   OnInit,
-   ViewChild,
-   ViewEncapsulation,
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  ViewEncapsulation,
 } from "@angular/core";
-import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, Validators } from "@angular/forms";
+import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup } from "@angular/forms";
 import { MatDialog } from "@angular/material/dialog";
 import { MatPaginator } from "@angular/material/paginator";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { MatSort } from "@angular/material/sort";
-import { merge, Observable, of, Subject } from "rxjs";
-import { debounceTime, map, switchMap, takeUntil } from "rxjs/operators";
+import { EMPTY, merge, Observable, of, Subject } from "rxjs";
+import { catchError, debounceTime, finalize, map, switchMap, takeUntil } from "rxjs/operators";
 import { IPagination } from "src/app/core/asset/asset.types";
 import { AuthService } from "src/app/core/auth/auth.service";
 import { PermissionService } from "src/app/core/auth/permission.service";
 import { AccessType, ModuleTypes } from "src/app/core/auth/permission.types";
 import { UserService } from "src/app/core/user/user.service";
 import { IUser } from "src/app/core/user/user.types";
-import { RikielConfirmationService } from "src/app/custom/confirmation/confirmation.service";
-import { DetailsComponent } from "../details/details.component";
+import { Tone } from "src/app/modules/shared/ui/status";
+import { OwnureConfirmationService } from "src/app/custom/confirmation/confirmation.service";
 
 @Component({
-   selector: "user-list",
-   templateUrl: "./user-list.component.html",
-   styles: [
-      /* language=SCSS */
-      `
-      .inventory-grid {
-        grid-template-columns: auto 40px;
-
-        @screen sm {
-          grid-template-columns: auto 112px 72px;
-        }
-
-        @screen md {
-          grid-template-columns: auto 112px 72px;
-        }
-
-        @screen lg {
-          grid-template-columns: auto 112px 96px 96px 72px;
-        }
-      }
-    `,
-   ],
-   encapsulation: ViewEncapsulation.None,
+  selector: "user-list",
+  templateUrl: "./user-list.component.html",
+  styleUrls: ["./user-list.component.scss"],
+  encapsulation: ViewEncapsulation.None,
 })
-export class UserListComponent implements OnInit, AfterViewInit, OnDestroy
-{
-   @ViewChild(MatPaginator) private _paginator: MatPaginator;
-   @ViewChild(MatSort) private _sort: MatSort;
+export class UserListComponent implements OnInit, AfterViewInit, OnDestroy {
+  @ViewChild(MatPaginator) private _paginator: MatPaginator;
+  @ViewChild(MatSort) private _sort: MatSort;
 
-   private _unsubscribeAll: Subject<any> = new Subject<any>();
-   users$: Observable<IUser[]>;
-   types: string[];
-   pagination: IPagination;
-   selectedAsset: IUser | null = null;
-   flashMessage: "success" | "error" | null = null;
+  private _unsubscribeAll: Subject<void> = new Subject<void>();
+  users$: Observable<IUser[]>;
+  users: IUser[] = [];
+  pagination: IPagination;
+  flashMessage: "success" | "error" | null = null;
+  selectedAssetForm: UntypedFormGroup;
+  isLoading = false;
+  loadError = false;
+  searchCtrl: UntypedFormControl = new UntypedFormControl("");
 
-   selectedAssetForm: UntypedFormGroup;
-   isLoading: boolean = false;
-   searchCtrl: UntypedFormControl = new UntypedFormControl("");
+  constructor(
+    private _userService: UserService,
+    private _formBuilder: UntypedFormBuilder,
+    private _changeDetectorRef: ChangeDetectorRef,
+    private _ownureConfirmationService: OwnureConfirmationService,
+    private _matDialog: MatDialog,
+    private _permissionService: PermissionService,
+    private _authService: AuthService,
+    private _snackBar: MatSnackBar
+  ) {}
 
-   constructor(
-      private _userService: UserService,
-      private _formBuilder: UntypedFormBuilder,
-      private _changeDetectorRef: ChangeDetectorRef,
-      private _rikielConfirmationService: RikielConfirmationService,
-      private _matDialog: MatDialog,
-      private _permissionService: PermissionService,
-      private _authService: AuthService,
-      private _snackBar: MatSnackBar,
-   ) { }
+  ngOnInit(): void {
+    this.users$ = this._userService.users$;
+    this._userService.users$
+      .pipe(takeUntil(this._unsubscribeAll))
+      .subscribe((users) => {
+        this.users = users ?? [];
+        this._changeDetectorRef.markForCheck();
+      });
 
-   ngOnInit(): void
-   {
-      // If Search value changes
-      this.searchCtrl.valueChanges
-         .pipe(
-            takeUntil(this._unsubscribeAll),
-            debounceTime(300),
-            switchMap((query) =>
-            {
-               this.isLoading = true;
-               return this._userService.getUsers(1, 10, query);
-            }),
-            map(() =>
-            {
-               this.isLoading = false;
-            })
-         )
-         .subscribe();
+    this.searchCtrl.valueChanges
+      .pipe(
+        takeUntil(this._unsubscribeAll),
+        debounceTime(300),
+        switchMap((query) => this._fetchUsers(1, this._paginator?.pageSize || 10, query))
+      )
+      .subscribe();
 
-      // Get the Assets
-      this.users$ = this._userService.users$;
+    this._userService.pagination$
+      .pipe(takeUntil(this._unsubscribeAll))
+      .subscribe((paginationResponse: IPagination) => (this.pagination = paginationResponse));
+  }
 
-      this._userService.pagination$
-         .pipe(takeUntil(this._unsubscribeAll))
-         .subscribe((paginationResponse: IPagination) => (this.pagination = paginationResponse));
-   }
-
-   ngAfterViewInit(): void
-   {
-      if (this._sort && this._paginator)
-      {
-         // Set the initial sort
-         /* this._sort.sort({
-           id: "name",
-           start: "asc",
-           disableClear: true,
-         }); */
-
-         // Mark for check
-         this._changeDetectorRef.markForCheck();
-
-         // If the user changes the sort order...
-         this._sort.sortChange.pipe(takeUntil(this._unsubscribeAll)).subscribe(() =>
-         {
-            // Reset back to the first page
-            this._paginator.pageIndex = 0;
-         });
-
-         // Get products if sort or page changes
-         merge(this._sort.sortChange, this._paginator.page)
-            .pipe(
-               switchMap(() =>
-               {
-                  this.isLoading = true;
-                  return this._userService.getUsers(
-                     this._paginator.pageIndex + 1,
-                     this._paginator.pageSize
-                     /* "",
-                     "",
-                     "",
-                     this._sort.direction,
-                     this._sort.active */
-                  );
-               }),
-               map(() =>
-               {
-                  this.isLoading = false;
-               })
-            )
-            .subscribe();
-      }
-   }
-   /**
-    * On destroy
-    */
-   ngOnDestroy(): void
-   {
-      // Unsubscribe from all subscriptions
-      this._unsubscribeAll.next();
-      this._unsubscribeAll.complete();
-   }
-
-   openDetail(ast: IUser)
-   {
-      //Open User Detail Page
-   }
-   /**
-    * Show flash message
-    */
-   showFlashMessage(type: "success" | "error"): void
-   {
-      // Show the message
-      this.flashMessage = type;
-
-      // Mark for check
+  ngAfterViewInit(): void {
+    if (this._paginator) {
       this._changeDetectorRef.markForCheck();
 
-      // Hide it after 3 seconds
-      setTimeout(() =>
-      {
-         this.flashMessage = null;
+      merge(this._sort?.sortChange ?? EMPTY, this._paginator.page)
+        .pipe(
+          takeUntil(this._unsubscribeAll),
+          switchMap(() =>
+            this._fetchUsers(
+              this._paginator.pageIndex + 1,
+              this._paginator.pageSize,
+              this.searchCtrl.value
+            )
+          )
+        )
+        .subscribe();
+    }
+  }
 
-         // Mark for check
-         this._changeDetectorRef.markForCheck();
-      }, 3000);
-   }
+  ngOnDestroy(): void {
+    this._unsubscribeAll.next();
+    this._unsubscribeAll.complete();
+  }
 
-   /**
-    * Track by function for ngFor loops
-    *
-    * @param index
-    * @param item
-    */
-   trackByFn(index: number, item: any): any
-   {
-      return item._id || index;
-   }
+  retryLoad(): void {
+    this._fetchUsers(
+      (this._paginator?.pageIndex ?? 0) + 1,
+      this._paginator?.pageSize ?? 10,
+      this.searchCtrl.value
+    ).subscribe();
+  }
 
-   // Check For Branch Code
-   getBranchShortCode(obj: any)
-   {
-      if (obj) return typeof obj === "object" ? obj.branchCode : "-";
-      return "NULL";
-   }
-   getUserName(user: IUser)
-   {
-      if (user.firstName && user.lastName)
-      {
-         if (user.firstName?.toUpperCase() == user.lastName?.toUpperCase()) return user.firstName;
-         return user.firstName + " " + user.lastName;
-      }
-      return "N/A";
-   }
-   getDepartmentCode(user: IUser)
-   {
-      if (user.departmentId && typeof user.departmentId == "object") return user.departmentId.name;
-      return "-";
-   }
-   resetPassword(user: IUser)
-   {
-      let pas = prompt('Enter new password', '')// @Gramosx
-      if (pas && pas.trim())
-      {
-         this._authService.resetPassword({ id: user._id, password: pas }).subscribe(_ =>
-         {
-            this.openSnackBar('Success', _.message)
-         })
-      }
-   }
+  roleTone(role: string): Tone {
+    if (role === "level1") return "info";
+    if (role === "level2") return "warning";
+    return "neutral";
+  }
 
-   openSnackBar(type: "Error" | "Info" | "Success", msg: string)
-   {
-      this._snackBar.open(msg, "Close", {
-         duration: 3000,
-         verticalPosition: "top",
-         horizontalPosition: "center",
-         panelClass: type == "Error" ? "text-red-500" : type == "Info" ? "text-blue-500" : "text-green-500",
+  roleLabel(role: string): string {
+    if (role === "level1") return "Level 1";
+    if (role === "level2") return "Level 2";
+    return "Level 3";
+  }
+
+  trackByFn(index: number, item: IUser): string | number {
+    return item._id || index;
+  }
+
+  getBranchShortCode(obj: unknown): string {
+    if (obj && typeof obj === "object" && "branchCode" in (obj as object)) {
+      return String((obj as { branchCode?: string }).branchCode ?? "-");
+    }
+    return "—";
+  }
+
+  getUserName(user: IUser): string {
+    if (user.firstName && user.lastName) {
+      if (user.firstName?.toUpperCase() === user.lastName?.toUpperCase()) return user.firstName;
+      return `${user.firstName} ${user.lastName}`;
+    }
+    return "N/A";
+  }
+
+  getDepartmentCode(user: IUser): string {
+    if (user.departmentId && typeof user.departmentId === "object") return user.departmentId.name;
+    return "—";
+  }
+
+  resetPassword(user: IUser): void {
+    const pas = prompt("Enter new password", "");
+    if (pas && pas.trim()) {
+      this._authService.resetPassword({ id: user._id, password: pas }).subscribe((_) => {
+        this.openSnackBar("Success", _.message);
       });
-   }
+    }
+  }
 
-   /**
- *
- * Font View Manipulators ------Permissions
- */
+  openSnackBar(type: "Error" | "Info" | "Success", msg: string): void {
+    this._snackBar.open(msg, "Close", {
+      duration: 3000,
+      verticalPosition: "top",
+      horizontalPosition: "center",
+      panelClass: type === "Error" ? "text-red-500" : type === "Info" ? "text-blue-500" : "text-green-500",
+    });
+  }
 
-   canEdit(): Observable<boolean>
-   {
-      return this._permissionService.checkCurrentUserPermission(ModuleTypes.User).pipe(
-         switchMap(value =>
-         {
-            //User should be able to Edit only if He has Readwrite or full access
-            if (value == AccessType.ReadWrite || value == AccessType.FullAccess) return of(true);
-            return of(false);
-         })
-      );
-   }
+  canEdit(): Observable<boolean> {
+    return this._permissionService.checkCurrentUserPermission(ModuleTypes.User).pipe(
+      switchMap((value) => {
+        if (value === AccessType.ReadWrite || value === AccessType.FullAccess) return of(true);
+        return of(false);
+      })
+    );
+  }
+
+  private _fetchUsers(page: number, limit: number, searchText = "") {
+    this.isLoading = true;
+    this.loadError = false;
+    return this._userService.getUsers(page, limit, searchText || "").pipe(
+      catchError(() => {
+        this.loadError = true;
+        return of(null);
+      }),
+      finalize(() => {
+        this.isLoading = false;
+        this._changeDetectorRef.markForCheck();
+      })
+    );
+  }
 }

@@ -1,29 +1,44 @@
-<div class="px-8 pt-6 pb-2">
-   <div class="flex flex-wrap items-center justify-between gap-4">
-      <div class="flex flex-wrap items-center gap-3 min-w-0 flex-1">
-         <span class="hidden sm:block">
-            <app-user-filter></app-user-filter>
-         </span>
-         <mat-form-field class="w-56" style="font-size: small">
-            <mat-label>Search</mat-label>
-            <input matInput [formControl]="searchCtrl" />
-         </mat-form-field>
+<div class="ow-page">
+  <div class="ow-page-header">
+    <div class="min-w-0">
+      <h2 class="entity-title">People</h2>
+      <p class="caption">Users across branches and departments</p>
+    </div>
+    <div class="ow-toolbar">
+      <button
+        type="button"
+        class="ow-btn ow-btn--secondary"
+        *ngIf="canExport() | async"
+        (click)="exportCsv()"
+      >
+        <mat-icon svgIcon="lucide:download"></mat-icon>
+        Export CSV
+      </button>
+      <a class="ow-btn ow-btn--primary" [routerLink]="['create']" *ngIf="canCreate() | async">
+        <mat-icon svgIcon="lucide:plus"></mat-icon>
+        Create user
+      </a>
+    </div>
+  </div>
+
+  <div class="ow-card ow-card--flush">
+    <div class="user-list-toolbar">
+      <span class="hidden sm:block">
+        <app-user-filter></app-user-filter>
+      </span>
+      <div class="ow-search user-list-search">
+        <mat-icon svgIcon="lucide:search" aria-hidden="true"></mat-icon>
+        <input
+          id="user-search"
+          class="ow-input"
+          type="search"
+          [formControl]="searchCtrl"
+          placeholder="Search people"
+          aria-label="Search people"
+        />
       </div>
-      <div class="flex items-center gap-2">
-         <button type="button"
-            class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white rounded-xl hover:bg-gray-50 focus:outline-none"
-            style="border: 1px solid #e8eaee"
-            *ngIf="canExport() | async" (click)="exportCsv()">
-            <mat-icon class="-ml-1 mr-2 h-5 w-5 text-gray-500" svgIcon="feather:download-cloud"></mat-icon>
-            Export
-         </button>
-         <button type="button"
-            class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-gray-900 hover:bg-gray-800 rounded-xl focus:outline-none"
-            [routerLink]="['create']" *ngIf="canCreate() | async">
-            <mat-icon class="-ml-1 mr-2 h-5 w-5" svgIcon="heroicons_outline:plus"></mat-icon>
-            Create
-         </button>
-      </div>
-   </div>
+    </div>
+    <hr class="ow-divider" />
+    <user-list></user-list>
+  </div>
 </div>
-<user-list></user-list>

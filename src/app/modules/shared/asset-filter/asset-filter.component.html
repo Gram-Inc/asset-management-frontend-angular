@@ -1,29 +1,25 @@
-<mat-form-field class="w-100" style="font-size: small">
-  <mat-label>Filter</mat-label>
-  <mat-chip-list #chipListFilter>
-    <mat-chip
-      required
-      *ngFor="let filter of filters"
-      [selectable]="true"
-      [removable]="true"
-      (removed)="removeFilter(filter)"
-    >
+<div class="ow-search asset-filter-shell">
+  <mat-icon svgIcon="lucide:filter"></mat-icon>
+  <div class="asset-filter-chips">
+    <span class="ow-pill ow-pill--neutral asset-filter-chip" *ngFor="let filter of filters">
       {{ filter }}
-      <mat-icon matChipRemove *ngIf="removableFilter">cancel</mat-icon>
-    </mat-chip>
+      <button type="button" class="ow-icon-btn ow-icon-btn--sm" aria-label="Remove filter" (click)="removeFilter(filter)">
+        <mat-icon svgIcon="lucide:x"></mat-icon>
+      </button>
+    </span>
     <input
-      placeholder="New Filter..."
-      [formControl]="filterCtrl"
       #filterInput
+      class="ow-input asset-filter-input"
+      type="text"
+      placeholder="Add filter…"
+      [formControl]="filterCtrl"
       [matAutocomplete]="auto2"
-      [matChipInputFor]="chipListFilter"
-      [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
-      [matChipInputAddOnBlur]="true"
+      aria-label="Asset filter"
     />
-  </mat-chip-list>
+  </div>
   <mat-autocomplete #auto2="matAutocomplete" (optionSelected)="selectedFilter($event)">
     <mat-option *ngFor="let filter of filteredFilters | async" [value]="filter">
       {{ filter }}
     </mat-option>
   </mat-autocomplete>
-</mat-form-field>
+</div>

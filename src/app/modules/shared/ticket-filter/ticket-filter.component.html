@@ -1,1 +1,4 @@
-<p>ticket-filter works!</p>
+<label class="sr-only" for="ticket-status-filter">Status</label>
+<select id="ticket-status-filter" class="ow-select" [formControl]="statusControl">
+   <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
+</select>

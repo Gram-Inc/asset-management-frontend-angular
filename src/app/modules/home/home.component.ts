@@ -11,6 +11,7 @@ import { AuditService } from 'src/app/core/audit/audit.service';
 import { VendorService } from 'src/app/core/vendor/vendor.service';
 import { BranchService } from 'src/app/core/branch/branch.service';
 import { DepartmentService } from 'src/app/core/department/department.service';
+import { TaskService } from 'src/app/core/task/task.service';
 import { UserService } from 'src/app/core/user/user.service';
 import { IAsset } from 'src/app/core/asset/asset.types';
 import { IUser } from 'src/app/core/user/user.types';
@@ -58,6 +59,9 @@ interface ModuleStats {
   department?: {
     total?: number;
   };
+  task?: {
+    total?: number;
+  };
 }
 
 @Component({
@@ -86,6 +90,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   vendorAccess$: Observable<AccessType>;
   branchAccess$: Observable<AccessType>;
   departmentAccess$: Observable<AccessType>;
+  taskAccess$: Observable<AccessType>;
 
   // Access type enum for template
   AccessType = AccessType;
@@ -101,6 +106,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     private _vendorService: VendorService,
     private _branchService: BranchService,
     private _departmentService: DepartmentService,
+    private _taskService: TaskService,
     private _router: Router,
     private _changeDetectorRef: ChangeDetectorRef
   ) {
@@ -112,6 +118,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.vendorAccess$ = this._permissionService.checkCurrentUserPermission(ModuleTypes.Vendor);
     this.branchAccess$ = this._permissionService.checkCurrentUserPermission(ModuleTypes.Branch);
     this.departmentAccess$ = this._permissionService.checkCurrentUserPermission(ModuleTypes.Department);
+    this.taskAccess$ = this._permissionService.checkCurrentUserPermission(ModuleTypes.Task);
   }
 
   ngOnInit(): void {
@@ -141,10 +148,11 @@ export class HomeComponent implements OnInit, OnDestroy {
       this.auditAccess$,
       this.vendorAccess$,
       this.branchAccess$,
-      this.departmentAccess$
+      this.departmentAccess$,
+      this.taskAccess$
     ]).pipe(
       takeUntil(this._unsubscribeAll),
-      switchMap(([assetAccess, ticketAccess, uamAccess, auditAccess, vendorAccess, branchAccess, departmentAccess]) => {
+      switchMap(([assetAccess, ticketAccess, uamAccess, auditAccess, vendorAccess, branchAccess, departmentAccess, taskAccess]) => {
         this.moduleAccesses = [
           { module: ModuleTypes.Asset, accessType: assetAccess, hasAccess: assetAccess !== AccessType.NoAcess },
           { module: ModuleTypes.Ticket, accessType: ticketAccess, hasAccess: ticketAccess !== AccessType.NoAcess },
@@ -152,7 +160,8 @@ export class HomeComponent implements OnInit, OnDestroy {
           { module: ModuleTypes.Audit, accessType: auditAccess, hasAccess: auditAccess !== AccessType.NoAcess },
           { module: ModuleTypes.Vendor, accessType: vendorAccess, hasAccess: vendorAccess !== AccessType.NoAcess },
           { module: ModuleTypes.Branch, accessType: branchAccess, hasAccess: branchAccess !== AccessType.NoAcess },
-          { module: ModuleTypes.Department, accessType: departmentAccess, hasAccess: departmentAccess !== AccessType.NoAcess }
+          { module: ModuleTypes.Department, accessType: departmentAccess, hasAccess: departmentAccess !== AccessType.NoAcess },
+          { module: ModuleTypes.Task, accessType: taskAccess, hasAccess: taskAccess !== AccessType.NoAcess }
         ];
 
         // Load data for accessible modules
@@ -261,6 +270,19 @@ export class HomeComponent implements OnInit, OnDestroy {
           );
         }
 
+        if (taskAccess !== AccessType.NoAcess) {
+          dataLoaders.push(
+            this._taskService.paginate({ page: 1, limit: 1, scope: 'all' }).pipe(
+              map((response) => {
+                this.moduleStats.task = {
+                  total: response.totaldata || 0
+                };
+                return response;
+              })
+            )
+          );
+        }
+
         if (dataLoaders.length > 0) {
           return forkJoin(dataLoaders);
         }
@@ -271,8 +293,7 @@ export class HomeComponent implements OnInit, OnDestroy {
         this.isLoading = false;
         this._changeDetectorRef.markForCheck();
       },
-      error: (err) => {
-        console.error('Error loading home data:', err);
+      error: () => {
         this.isLoading = false;
         this._changeDetectorRef.markForCheck();
       }
@@ -292,8 +313,7 @@ export class HomeComponent implements OnInit, OnDestroy {
           this.isLoadingAssets = false;
           this._changeDetectorRef.markForCheck();
         },
-        error: (err) => {
-          console.error('Error loading allocated assets:', err);
+        error: () => {
           this.allocatedAssets = [];
           this.coverageBanner = null;
           this.isLoadingAssets = false;
@@ -325,7 +345,8 @@ export class HomeComponent implements OnInit, OnDestroy {
       [ModuleTypes.Audit]: '/audit',
       [ModuleTypes.Vendor]: '/vendor',
       [ModuleTypes.Branch]: '/branch',
-      [ModuleTypes.Department]: '/department'
+      [ModuleTypes.Department]: '/department',
+      [ModuleTypes.Task]: '/task'
     };
 
     const route = routeMap[module];
@@ -342,7 +363,8 @@ export class HomeComponent implements OnInit, OnDestroy {
       [ModuleTypes.Audit]: '/audit/create',
       [ModuleTypes.Vendor]: '/vendor/create',
       [ModuleTypes.Branch]: '/branch/create',
-      [ModuleTypes.Department]: '/department/create'
+      [ModuleTypes.Department]: '/department/create',
+      [ModuleTypes.Task]: '/task/create'
     };
 
     const route = routeMap[module];
@@ -431,24 +453,76 @@ export class HomeComponent implements OnInit, OnDestroy {
       [ModuleTypes.Branch]: 'Branches',
       [ModuleTypes.Department]: 'Departments',
       [ModuleTypes.User]: 'Users',
-      [ModuleTypes.Report]: 'Reports'
+      [ModuleTypes.Report]: 'Reports',
+      [ModuleTypes.Task]: 'Tasks'
     };
     return displayNames[module] || module;
   }
 
   getModuleIcon(module: ModuleTypes): string {
     const iconMap: { [key in ModuleTypes]: string } = {
-      [ModuleTypes.Asset]: 'heroicons_outline:archive',
-      [ModuleTypes.Ticket]: 'heroicons_outline:ticket',
-      [ModuleTypes.UAM]: 'heroicons_outline:key',
-      [ModuleTypes.Audit]: 'heroicons_outline:clipboard-check',
-      [ModuleTypes.Vendor]: 'heroicons_outline:office-building',
-      [ModuleTypes.Branch]: 'heroicons_outline:map',
-      [ModuleTypes.Department]: 'heroicons_outline:building-office',
-      [ModuleTypes.User]: 'heroicons_outline:users',
-      [ModuleTypes.Report]: 'heroicons_outline:document-chart-bar'
+      [ModuleTypes.Asset]: 'lucide:archive',
+      [ModuleTypes.Ticket]: 'lucide:ticket',
+      [ModuleTypes.UAM]: 'lucide:key-round',
+      [ModuleTypes.Audit]: 'lucide:clipboard-check',
+      [ModuleTypes.Vendor]: 'lucide:building',
+      [ModuleTypes.Branch]: 'lucide:map',
+      [ModuleTypes.Department]: 'lucide:building-2',
+      [ModuleTypes.User]: 'lucide:users',
+      [ModuleTypes.Report]: 'lucide:chart-bar',
+      [ModuleTypes.Task]: 'lucide:list-checks'
     };
-    return iconMap[module] || 'heroicons_outline:cube';
+    return iconMap[module] || 'lucide:box';
+  }
+
+  getModuleTotal(module: ModuleTypes): number {
+    switch (module) {
+      case ModuleTypes.Asset:
+        return this.moduleStats.asset?.total || 0;
+      case ModuleTypes.Ticket:
+        return this.moduleStats.ticket?.total || 0;
+      case ModuleTypes.UAM:
+        return this.moduleStats.uam?.total || 0;
+      case ModuleTypes.Audit:
+        return this.moduleStats.audit?.total || 0;
+      case ModuleTypes.Vendor:
+        return this.moduleStats.vendor?.total || 0;
+      case ModuleTypes.Branch:
+        return this.moduleStats.branch?.total || 0;
+      case ModuleTypes.Department:
+        return this.moduleStats.department?.total || 0;
+      case ModuleTypes.Task:
+        return this.moduleStats.task?.total || 0;
+      default:
+        return 0;
+    }
+  }
+
+  getModuleMeta(module: ModuleTypes): string {
+    const meta: { [key in ModuleTypes]?: string } = {
+      [ModuleTypes.Asset]: 'Total assets',
+      [ModuleTypes.Ticket]: 'Total tickets',
+      [ModuleTypes.UAM]: 'Total UAM requests',
+      [ModuleTypes.Audit]: 'Total audits',
+      [ModuleTypes.Vendor]: 'Total vendors',
+      [ModuleTypes.Branch]: 'Total branches',
+      [ModuleTypes.Department]: 'Total departments',
+      [ModuleTypes.Task]: 'Total tasks'
+    };
+    return meta[module] || 'Total records';
+  }
+
+  getAccessPillClass(accessType: AccessType): string {
+    switch (accessType) {
+      case AccessType.FullAccess:
+        return 'ow-pill--success';
+      case AccessType.ReadWrite:
+        return 'ow-pill--info';
+      case AccessType.Read:
+        return 'ow-pill--neutral';
+      default:
+        return 'ow-pill--neutral';
+    }
   }
 
   hasAnyAccess(): boolean {

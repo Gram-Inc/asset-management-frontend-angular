@@ -1,0 +1,26 @@
+.audit-detail-meta {
+  margin-left: 8px;
+}
+
+.audit-progress-card {
+  margin-bottom: 16px;
+}
+
+.audit-progress-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.audit-progress-caption {
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .audit-progress-caption {
+    text-align: left;
+  }
+}

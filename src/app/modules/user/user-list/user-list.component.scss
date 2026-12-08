@@ -1,0 +1,12 @@
+.is-refreshing {
+  opacity: 0.6;
+  transition: opacity 120ms var(--ease-ownure);
+}
+
+.user-list-paginator {
+  padding: 0 8px 8px;
+}
+
+.num .ow-icon-btn + .ow-btn {
+  margin-left: 4px;
+}

@@ -1,66 +1,120 @@
 @import "~@angular/material/theming";
 @include mat-core();
 
-// Typography
 $custom-typography: mat-typography-config(
-  $font-family: 'Inter, "Segoe UI", system-ui, sans-serif',
-  $headline: mat-typography-level(24px, 48px, 400),
-  $body-1: mat-typography-level(16px, 24px, 400),
+  $font-family: 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif',
+  $headline: mat-typography-level(22px, 28px, 600),
+  $title: mat-typography-level(15px, 22px, 600),
+  $body-1: mat-typography-level(14px, 21px, 400),
+  $body-2: mat-typography-level(13px, 19px, 500),
+  $caption: mat-typography-level(12px, 16px, 400),
+  $button: mat-typography-level(13px, 16px, 600),
 );
 @include angular-material-typography($custom-typography);
 
-// Default colors
-$rikiel-orange: (
-  50: #fff8e2,
-  100: #ffecb5,
-  200: #ffe185,
-  300: #ffd655,
-  400: #ffcb32,
-  500: #ffc21e,
-  600: #ffb519,
-  700: #ffa218,
-  800: #ff9116,
-  900: #ff7214,
+// Ownure palettes (values from design/tokens/tokens.json). Runtime colours come from CSS variables in ownure/_material.scss.
+$ownure-ink: (
+  50: #F6F7FB,
+  100: #E3E7F0,
+  200: #C9D1E4,
+  300: #9AA1AE,
+  400: #8A93AB,
+  500: #0B1324,
+  600: #0B1324,
+  700: #0B1324,
+  800: #1E2A44,
+  900: #0B1324,
+  A100: #E3E7F0,
+  A200: #C9D1E4,
+  A400: #5B6478,
+  A700: #0B1324,
+  contrast: (
+    50: #0B1324,
+    100: #0B1324,
+    200: #0B1324,
+    300: #0B1324,
+    400: #0B1324,
+    500: #FFFFFF,
+    600: #FFFFFF,
+    700: #FFFFFF,
+    800: #FFFFFF,
+    900: #FFFFFF,
+    A100: #0B1324,
+    A200: #0B1324,
+    A400: #FFFFFF,
+    A700: #FFFFFF,
+  ),
 );
 
-$rikiel-accent: (
-  50: #e1f1fe,
-  100: #b7ddfe,
-  200: #87c8fe,
-  300: #51b2fe,
-  400: #14a1ff,
-  500: #0091fe,
-  600: #0083f0,
-  700: #0071dd,
-  800: #0060cb,
-  900: #0041aa,
+$ownure-indigo: (
+  50: #EEF0FD,
+  100: #C9CEF5,
+  200: #C9CEF5,
+  300: #959DE6,
+  400: #959DE6,
+  500: #4F5BD5,
+  600: #4F5BD5,
+  700: #3B45B0,
+  800: #3B45B0,
+  900: #3B45B0,
+  A100: #EEF0FD,
+  A200: #959DE6,
+  A400: #4F5BD5,
+  A700: #3B45B0,
+  contrast: (
+    50: #3B45B0,
+    100: #0B1324,
+    200: #0B1324,
+    300: #0B1324,
+    400: #0B1324,
+    500: #FFFFFF,
+    600: #FFFFFF,
+    700: #FFFFFF,
+    800: #FFFFFF,
+    900: #FFFFFF,
+    A100: #3B45B0,
+    A200: #0B1324,
+    A400: #FFFFFF,
+    A700: #FFFFFF,
+  ),
 );
-$my-app-primary: mat-palette($mat-deep-orange, 400);
-// mat-palette($mat-brown, 200);
 
-$my-app-accent: mat-palette($mat-blue);
+$ownure-danger: (
+  50: #FDEDE4,
+  100: #FDEDE4,
+  200: #F6D0BE,
+  300: #F07A4A,
+  400: #F07A4A,
+  500: #C2410C,
+  600: #C2410C,
+  700: #9A3412,
+  800: #9A3412,
+  900: #9A3412,
+  A100: #FDEDE4,
+  A200: #F07A4A,
+  A400: #C2410C,
+  A700: #9A3412,
+  contrast: (
+    50: #9A3412,
+    100: #9A3412,
+    200: #9A3412,
+    300: #0B1324,
+    400: #0B1324,
+    500: #FFFFFF,
+    600: #FFFFFF,
+    700: #FFFFFF,
+    800: #FFFFFF,
+    900: #FFFFFF,
+    A100: #9A3412,
+    A200: #0B1324,
+    A400: #FFFFFF,
+    A700: #FFFFFF,
+  ),
+);
 
-$my-app-theme: mat-light-theme($my-app-primary, $my-app-accent);
+$my-app-primary: mat-palette($ownure-ink, 500);
+$my-app-accent: mat-palette($ownure-indigo, 500);
+$my-app-warn: mat-palette($ownure-danger, 500);
+
+$my-app-theme: mat-light-theme($my-app-primary, $my-app-accent, $my-app-warn);
 @include angular-material-theme($my-app-theme);
-
-// Dark theme
-// $dark-primary: mat-palette($mat-blue-grey);
-// $dark-accent: mat-palette($mat-amber, A200, A100, A400);
-// $dark-warn: mat-palette($mat-deep-orange);
-
-// $dark-theme: mat-dark-theme($dark-primary, $dark-accent, $dark-warn);
-
-// .dark-theme {
-//   @include angular-material-theme($dark-theme);
-// }
-
-// Light theme
-// $light-primary: mat-palette($mat-grey, 200, 500, 300);
-// $light-accent: mat-palette($mat-brown, 200);
-// $light-warn: mat-palette($mat-deep-orange, 200);
-
-// $light-theme: mat-light-theme($light-primary, $light-accent, $light-warn);
-
-// .light-theme {
-//   @include angular-material-theme($light-theme);
-// }

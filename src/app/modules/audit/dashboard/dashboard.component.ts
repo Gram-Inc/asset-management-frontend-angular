@@ -1,5 +1,7 @@
-import { Component, OnInit } from "@angular/core";
-import { ActivatedRoute, Router } from "@angular/router";
+import { Component, OnDestroy, OnInit } from "@angular/core";
+import { ActivatedRoute } from "@angular/router";
+import { EMPTY, Subject } from "rxjs";
+import { catchError, finalize, takeUntil } from "rxjs/operators";
 import { AuditService } from "src/app/core/audit/audit.service";
 import {
   IAuditStatistics,
@@ -11,75 +13,98 @@ import {
   templateUrl: "./dashboard.component.html",
   styleUrls: ["./dashboard.component.scss"],
 })
-export class AuditDashboardComponent implements OnInit {
+export class AuditDashboardComponent implements OnInit, OnDestroy {
   statistics: IAuditStatistics | null = null;
   departmentHistory: IDepartmentAuditHistory[] = [];
-  isLoading: boolean = false;
+  isLoading = false;
+  loadError = false;
+  private _destroy$ = new Subject<void>();
 
   constructor(
     private _auditService: AuditService,
-    private _route: ActivatedRoute,
-    private _router: Router
+    private _route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
-    // Load from resolver
     const routeData = this._route.snapshot.data;
-    if (routeData && Array.isArray(routeData) && routeData.length >= 2) {
-      this.statistics = routeData[0];
-      this.departmentHistory = routeData[1] || [];
-      // Data loaded from resolver, no need to show loading
-      this.isLoading = false;
+    const resolved = this._unwrapResolver(routeData);
+    if (resolved?.length >= 2) {
+      this.statistics = resolved[0];
+      this.departmentHistory = resolved[1] || [];
       return;
     }
+    this.reload();
+  }
 
-    // Load if not in resolver data
+  ngOnDestroy(): void {
+    this._destroy$.next();
+    this._destroy$.complete();
+  }
+
+  reload(): void {
     this.isLoading = true;
-    let statsLoaded = false;
-    let historyLoaded = false;
+    this.loadError = false;
+    let statsDone = false;
+    let historyDone = false;
 
-    const checkComplete = () => {
-      if (statsLoaded && historyLoaded) {
+    const finish = () => {
+      if (statsDone && historyDone) {
         this.isLoading = false;
       }
     };
 
-    if (!this.statistics) {
-      this._auditService.getAuditStatistics().subscribe({
-        next: (stats) => {
-          this.statistics = stats;
-          statsLoaded = true;
-          checkComplete();
-        },
-        error: () => {
-          statsLoaded = true;
-          checkComplete();
-        },
+    this._auditService
+      .getAuditStatistics()
+      .pipe(
+        takeUntil(this._destroy$),
+        catchError(() => {
+          this.loadError = true;
+          return EMPTY;
+        }),
+        finalize(() => {
+          statsDone = true;
+          finish();
+        })
+      )
+      .subscribe((stats) => {
+        this.statistics = stats;
       });
-    } else {
-      statsLoaded = true;
-    }
 
-    if (this.departmentHistory.length === 0) {
-      this._auditService.getDepartmentAuditHistory().subscribe({
-        next: (history) => {
-          this.departmentHistory = history || [];
-          historyLoaded = true;
-          checkComplete();
-        },
-        error: () => {
-          historyLoaded = true;
-          checkComplete();
-        },
+    this._auditService
+      .getDepartmentAuditHistory()
+      .pipe(
+        takeUntil(this._destroy$),
+        catchError(() => {
+          this.loadError = true;
+          return EMPTY;
+        }),
+        finalize(() => {
+          historyDone = true;
+          finish();
+        })
+      )
+      .subscribe((history) => {
+        this.departmentHistory = history || [];
       });
-    } else {
-      historyLoaded = true;
-      checkComplete();
-    }
   }
 
-  formatDate(date: Date | string | null): string {
-    if (!date) return "Never";
-    return new Date(date).toLocaleDateString();
+  trackByDept(_index: number, dept: IDepartmentAuditHistory): string {
+    return dept.departmentId;
+  }
+
+  private _unwrapResolver(routeData: unknown): any[] | null {
+    if (Array.isArray(routeData)) {
+      return routeData;
+    }
+    if (routeData && typeof routeData === "object") {
+      const values = Object.values(routeData);
+      if (values.length === 1 && Array.isArray(values[0])) {
+        return values[0] as any[];
+      }
+      if (values.length >= 2) {
+        return values as any[];
+      }
+    }
+    return null;
   }
 }

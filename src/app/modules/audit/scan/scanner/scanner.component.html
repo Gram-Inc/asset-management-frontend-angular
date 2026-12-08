@@ -1,0 +1,102 @@
+<div class="audit-scanner" *ngIf="!isLoading && audit && !loadError; else scannerLoading">
+  <header class="audit-scanner-header">
+    <a class="ow-icon-btn" routerLink="/audit/scan" aria-label="Back to audits">
+      <mat-icon svgIcon="lucide:arrow-left"></mat-icon>
+    </a>
+    <div class="min-w-0 flex-1">
+      <h1 class="section-title truncate">{{ audit.name }}</h1>
+      <p class="caption tabular">
+        {{ audit.scannedAssets || 0 }} / {{ audit.totalAssets || 0 }} · {{ progressPct() }}%
+      </p>
+    </div>
+  </header>
+
+  <ow-progress [value]="audit.scannedAssets || 0" [max]="audit.totalAssets || 1"></ow-progress>
+
+  <div class="ow-card audit-scanner-camera-card">
+    <div class="audit-scanner-viewport" [class.is-idle]="!cameraActive">
+      <video #videoEl class="audit-scanner-video" playsinline muted aria-hidden="true"></video>
+      <div *ngIf="!cameraActive" class="audit-scanner-camera-fallback">
+        <mat-icon [svgIcon]="cameraError || manualOnly ? 'lucide:camera-off' : 'lucide:camera'"></mat-icon>
+        <p class="caption">
+          <ng-container *ngIf="cameraError">Camera unavailable. Enter the asset code below.</ng-container>
+          <ng-container *ngIf="!cameraError && manualOnly">Use manual entry to record scans in this browser.</ng-container>
+          <ng-container *ngIf="!cameraError && !manualOnly">Starting camera…</ng-container>
+        </p>
+      </div>
+      <span class="audit-scanner-reticle" aria-hidden="true"></span>
+    </div>
+    <p class="caption audit-scanner-hint">Aim at the asset barcode or QR code</p>
+  </div>
+
+  <div
+    *ngIf="lastScanMessage"
+    class="ow-callout"
+    [class.ow-callout--success]="lastScanOk"
+    [class.ow-callout--danger]="!lastScanOk"
+    role="status"
+  >
+    <mat-icon [svgIcon]="lastScanOk ? 'lucide:circle-check' : 'lucide:triangle-alert'"></mat-icon>
+    <span>{{ lastScanMessage }}</span>
+  </div>
+
+  <div class="ow-card audit-scanner-manual">
+    <button type="button" class="audit-scanner-manual-toggle" (click)="toggleManual()" [attr.aria-expanded]="showManual">
+      <mat-icon svgIcon="lucide:keyboard"></mat-icon>
+      <span>Enter code manually</span>
+      <mat-icon [svgIcon]="showManual ? 'lucide:chevron-up' : 'lucide:chevron-down'"></mat-icon>
+    </button>
+    <div *ngIf="showManual || manualOnly || cameraError" class="audit-scanner-manual-body">
+      <label class="ow-label" for="manual-asset-code">Asset code</label>
+      <div class="audit-scanner-manual-row">
+        <input
+          id="manual-asset-code"
+          type="text"
+          class="ow-input"
+          [formControl]="manualCode"
+          placeholder="Scan or type asset code"
+          autocomplete="off"
+          (keyup.enter)="submitManual()"
+        />
+        <button
+          type="button"
+          class="ow-btn ow-btn--primary"
+          (click)="submitManual()"
+          [disabled]="manualCode.invalid || scanBusy"
+        >
+          {{ scanBusy ? "…" : "Scan" }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ow-card audit-scanner-pending" *ngIf="pendingCount() > 0">
+    <div class="ow-card-header">
+      <h3 class="ow-card-title">Still pending</h3>
+      <span class="caption tabular">{{ pendingCount() }}</span>
+    </div>
+    <ul class="audit-scanner-pending-list">
+      <li *ngFor="let asset of pendingAssets">{{ assetLabel(asset) }}</li>
+    </ul>
+  </div>
+
+  <footer class="audit-scanner-footer">
+    <button
+      type="button"
+      class="ow-btn ow-btn--primary ow-btn--lg audit-scanner-complete"
+      (click)="completeAudit()"
+      [disabled]="completing || audit.isClosed"
+    >
+      {{ completing ? "Completing…" : "Complete audit" }}
+    </button>
+  </footer>
+</div>
+
+<ng-template #scannerLoading>
+  <div class="audit-scanner audit-scanner--loading">
+    <ow-error-state *ngIf="loadError" title="Couldn't open scanner" (retry)="loadAudit()"></ow-error-state>
+    <div *ngIf="!loadError" class="p-5">
+      <ow-skeleton variant="rows" [count]="3"></ow-skeleton>
+    </div>
+  </div>
+</ng-template>

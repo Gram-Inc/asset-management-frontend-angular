@@ -1,14 +1,14 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewEncapsulation } from "@angular/core";
 import { UntypedFormBuilder, UntypedFormControl, FormGroup, Validators } from "@angular/forms";
 import { MatDialog } from "@angular/material/dialog";
-import { Observable, of, Subject } from "rxjs";
-import { debounceTime, map, switchMap, takeUntil } from "rxjs/operators";
+import { EMPTY, Observable, of, Subject } from "rxjs";
+import { catchError, debounceTime, finalize, switchMap, takeUntil } from "rxjs/operators";
 import { IPagination } from "src/app/core/asset/asset.types";
 import { PermissionService } from "src/app/core/auth/permission.service";
 import { AccessType, ModuleTypes } from "src/app/core/auth/permission.types";
 import { VendorService } from "src/app/core/vendor/vendor.service";
 import { IVendor } from "src/app/core/vendor/vendor.types";
-import { RikielConfirmationService } from "src/app/custom/confirmation/confirmation.service";
+import { OwnureConfirmationService } from "src/app/custom/confirmation/confirmation.service";
 
 @Component({
    selector: "app-vendor",
@@ -33,11 +33,10 @@ export class VendorComponent implements OnInit, OnDestroy
             switchMap((query) =>
             {
                this.isLoading = true;
-               return this._vendorService.getVendors(1, 10, query);
-            }),
-            map(() =>
-            {
-               this.isLoading = false;
+               return this._vendorService.getVendors(1, 10, query).pipe(
+                  catchError(() => EMPTY),
+                  finalize(() => (this.isLoading = false))
+               );
             })
          )
          .subscribe();

@@ -1,106 +1,92 @@
-<div class="p-4">
-   <div class="ops-surface p-4 mb-4">
-      <div class="flex flex-row items-center">
-         <div class="flex-auto">
-            <div class="py-2 sm:grid sm:grid-cols-3 sm:gap-4">
-               <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">Model Name</dt>
-               <dd class="mt-1 text-sm text-[#111827] sm:mt-0 sm:col-span-2">{{ asset.name }}</dd>
-            </div>
-            <div class="py-2 sm:grid sm:grid-cols-3 sm:gap-4">
-               <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">Serial Number</dt>
-               <dd class="mt-1 text-sm text-[#111827] sm:mt-0 sm:col-span-2">{{ getSerialNumber(asset) }}</dd>
-            </div>
-            <div class="py-2 sm:grid sm:grid-cols-3 sm:gap-4">
-               <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">Branch</dt>
-               <dd class="mt-1 text-sm text-[#111827] sm:mt-0 sm:col-span-2">
-                  {{ getBranchName(asset.branch) | titlecase }} &nbsp; &nbsp; &nbsp;
-                  <span class="text-gray-400">{{ getBranchShortCode(asset.branch) | uppercase }}</span>
-               </dd>
-            </div>
-            <div class="py-2 sm:grid sm:grid-cols-3 sm:gap-4">
-               <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">Warranty Period</dt>
-               <dd class="flex items-center content-center mt-1 text-sm text-[#111827] sm:mt-0 sm:col-span-2">
-                  {{ asset.warranty[0] ? (asset.warranty[0].endAt | date) : "N/A" }} &nbsp; &nbsp;
-                  <mat-icon *ngIf="asset.warranty[0]" class="h-4 w-4" [ngClass]="{
-                                    'text-green-500': isDateFuture(asset.warranty[0].endAt),
-                                    'text-red-500': !isDateFuture(asset.warranty[0].endAt)
-                                  }" [svgIcon]="
-                                    isDateFuture(asset.warranty[0].endAt)
-                                      ? 'heroicons_solid:badge-check'
-                                      : 'heroicons_solid:x-circle'
-                                  "></mat-icon>
-               </dd>
-            </div>
-         </div>
-
-         <app-qrcode [id]="asset._id" class="flex-none"></app-qrcode>
+<div class="asset-bottom-sheet">
+  <div class="ow-card asset-bottom-summary">
+    <div class="ow-field-grid asset-bottom-fields">
+      <div>
+        <div class="uppercase caption font-semibold">Model name</div>
+        <div>{{ asset.name }}</div>
       </div>
-      <div class="py-2 sm:grid sm:grid-cols-3 sm:gap-4">
-         <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">Current User</dt>
-         <dd class="mt-1 text-sm text-[#111827] sm:mt-0 sm:col-span-2 cursor-pointer hover:underline"
-            (click)="openCurrentUser(asset)">
-            {{ getCurrentUser(asset) }}
-         </dd>
+      <div>
+        <div class="uppercase caption font-semibold">Serial number</div>
+        <div class="mono">{{ getSerialNumber(asset) }}</div>
       </div>
-   </div>
-
-   <div class="mx-1 text-sm text-[#111827] sm:mx-3 sm:col-span-3">
-      <div class="flex flex-col items-center">
-         <div class="flex items-center p-0.5 my-5 rounded-full overflow-hidden bg-[#f0f1f4]">
-            <button class="px-6 rounded-full" [ngClass]="{
-            'bg-white pointer-events-none shadow-sm': asset.allocationStatus == AllocationStatus.ASSIGNED,
-            'bg-transparent': !(asset.allocationStatus == AllocationStatus.ASSIGNED)
-          }" mat-flat-button (click)="asset.allocationStatus = AllocationStatus.ASSIGNED; searchCtrl.enable()"
-               disableRipple>
-               Assign
-            </button>
-            <button class="px-6 rounded-full" [ngClass]="{
-            'bg-white pointer-events-none shadow-sm': asset.allocationStatus == AllocationStatus.IN_POOL,
-            'bg-transparent': !(asset.allocationStatus == AllocationStatus.IN_POOL)
-          }" mat-flat-button (click)="asset.allocationStatus = AllocationStatus.IN_POOL; searchCtrl.disable()"
-               disableRipple>
-               Move to pool
-            </button>
-
-            <button class="px-6 rounded-full" [ngClass]="{
-            'bg-white pointer-events-none shadow-sm': asset.allocationStatus == AllocationStatus.SCRAP,
-            'bg-transparent': !(asset.allocationStatus == AllocationStatus.SCRAP)
-          }" mat-flat-button (click)="asset.allocationStatus = AllocationStatus.SCRAP; searchCtrl.disable()"
-               disableRipple>
-               Move to Scrap
-            </button>
-            <button class="px-6 rounded-full" [ngClass]="{
-            'bg-white pointer-events-none shadow-sm': asset.allocationStatus == AllocationStatus.DOWN,
-            'bg-transparent': !(asset.allocationStatus == AllocationStatus.DOWN)
-          }" mat-flat-button (click)="asset.allocationStatus = AllocationStatus.DOWN; searchCtrl.disable()"
-               disableRipple>
-               Move to Down
-            </button>
-         </div>
+      <div>
+        <div class="uppercase caption font-semibold">Office</div>
+        <div>
+          {{ getBranchName(asset.branch) | titlecase }}
+          <span class="caption">({{ getBranchShortCode(asset.branch) | uppercase }})</span>
+        </div>
       </div>
-   </div>
+      <div>
+        <div class="uppercase caption font-semibold">Warranty ends</div>
+        <div class="flex items-center gap-2">
+          {{ asset.warranty?.[0] ? (asset.warranty[0].endAt | owDate) : '—' }}
+          <mat-icon
+            *ngIf="asset.warranty?.[0]"
+            [svgIcon]="isDateFuture(asset.warranty[0].endAt) ? 'lucide:circle-check' : 'lucide:circle-alert'"
+          ></mat-icon>
+        </div>
+      </div>
+      <div>
+        <div class="uppercase caption font-semibold">Current user</div>
+        <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="openCurrentUser(asset)">{{ getCurrentUser(asset) }}</button>
+      </div>
+    </div>
+    <app-qrcode [id]="asset._id"></app-qrcode>
+  </div>
 
-   <ng-container>
-      <span class="mx-3 hidden sm:block" style="font-size: small">
-         <mat-form-field class="w-full">
-            <mat-label>Search User</mat-label>
-            <input matInput [formControl]="searchCtrl" [matAutocomplete]="name" />
-            <mat-autocomplete #name="matAutocomplete" [displayWith]="displayFn">
-               <mat-option *ngFor="let user of users$ | async" [value]="user">
-                  {{ user.firstName + " " + user.lastName }}
-               </mat-option>
-            </mat-autocomplete>
-         </mat-form-field>
-      </span>
-   </ng-container>
+  <div class="asset-bottom-status">
+    <span class="uppercase caption font-semibold">New status</span>
+    <div class="ow-segmented asset-status-segmented">
+      <button
+        type="button"
+        [class.is-active]="asset.allocationStatus == AllocationStatus.ASSIGNED"
+        (click)="asset.allocationStatus = AllocationStatus.ASSIGNED; searchCtrl.enable()"
+      >
+        Assign
+      </button>
+      <button
+        type="button"
+        [class.is-active]="asset.allocationStatus == AllocationStatus.IN_POOL"
+        (click)="asset.allocationStatus = AllocationStatus.IN_POOL; searchCtrl.disable()"
+      >
+        Move to pool
+      </button>
+      <button
+        type="button"
+        [class.is-active]="asset.allocationStatus == AllocationStatus.SCRAP"
+        (click)="asset.allocationStatus = AllocationStatus.SCRAP; searchCtrl.disable()"
+      >
+        Retire
+      </button>
+      <button
+        type="button"
+        [class.is-active]="asset.allocationStatus == AllocationStatus.DOWN"
+        (click)="asset.allocationStatus = AllocationStatus.DOWN; searchCtrl.disable()"
+      >
+        In repair
+      </button>
+    </div>
+  </div>
+
+  <div class="ow-field" *ngIf="asset.allocationStatus == AllocationStatus.ASSIGNED">
+    <label class="ow-label" for="asset-assign-user">Assign to user</label>
+    <mat-form-field class="w-full" appearance="outline">
+      <input id="asset-assign-user" matInput [formControl]="searchCtrl" [matAutocomplete]="name" placeholder="Search people" />
+      <mat-autocomplete #name="matAutocomplete" [displayWith]="displayFn">
+        <mat-option *ngFor="let user of users$ | async" [value]="user">
+          {{ user.firstName + " " + user.lastName }}
+        </mat-option>
+      </mat-autocomplete>
+    </mat-form-field>
+  </div>
+
+  <button
+    type="button"
+    class="ow-btn ow-btn--primary w-full"
+    [disabled]="!isAssetEdited()"
+    (click)="updateAllocation()"
+  >
+    <mat-icon svgIcon="lucide:check"></mat-icon>
+    Update allocation
+  </button>
 </div>
-<span class="sm:ml-3 m-3 flex justify-center">
-   <button type="button" [disabled]="!isAssetEdited()" [ngClass]="{
-      'text-white bg-[#111827] hover:bg-black': isAssetEdited(),
-      'text-gray-400 bg-gray-100': !isAssetEdited()
-    }" class="inline-flex items-center px-4 py-2.5 border border-transparent rounded-xl text-sm font-medium focus:outline-none"
-      (click)="updateAllocation()">
-      <mat-icon class="-ml-1 mr-2 h-5 w-5" svgIcon="heroicons_outline:check-circle"></mat-icon>
-      Update
-   </button>
-</span>

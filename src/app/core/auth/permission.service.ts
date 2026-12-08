@@ -43,7 +43,11 @@ export class PermissionService
       "AuditCreate",
       "AuditView",
       "AuditUpdate",
-      "AuditDelete"
+      "AuditDelete",
+      "TaskCreate",
+      "TaskView",
+      "TaskUpdate",
+      "TaskDelete"
    ];
    constructor(private _userService: UserService) { }
 

@@ -49,15 +49,18 @@ export class TicketService
       this._ticket.next(null);
    }
 
-   getTickets(page: number = 1, limit: number = 10, searchText: string = "")
+   getTickets(page: number = 1, limit: number = 10, searchText: string = "", callStatus: string = "")
    {
+      const params: Record<string, string> = {
+         searchText: searchText || "",
+         limit: String(limit),
+         page: String(page),
+      };
+      if (callStatus) params.callStatus = callStatus;
+
       return this._httpClient
          .get<IDTO>(`${this._baseUrl}/ticketing/paginate`, {
-            params: {
-               searchText: searchText,
-               limit: limit,
-               page: page,
-            },
+            params,
          })
          .pipe(
             tap((response: IDTO) =>

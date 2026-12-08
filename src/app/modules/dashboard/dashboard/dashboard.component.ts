@@ -1,11 +1,14 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from "@angular/core";
 import { Router } from "@angular/router";
 import { Subject } from "rxjs";
-import { takeUntil } from "rxjs/operators";
+import { finalize, takeUntil } from "rxjs/operators";
 import { DashboardService } from "src/app/core/dashboard/dashboard.service";
-import { IDashboard } from "src/app/core/dashboard/dashboard.types";
+import { IDashboard, IWarrantyCoverageItem } from "src/app/core/dashboard/dashboard.types";
 import { UserService } from "src/app/core/user/user.service";
 import { IUser } from "src/app/core/user/user.types";
+import { AssetStatus, formatINRCompact } from "../../shared/ui/status";
+
+type CoverageType = "WARRANTY" | "AMC";
 
 @Component({
   selector: "app-dashboard",
@@ -15,12 +18,12 @@ import { IUser } from "src/app/core/user/user.types";
 export class DashboardComponent implements OnInit, OnDestroy {
   user: IUser;
   dashboard: IDashboard;
-  ticketStatuses: { key: string; label: string; chipClass: string }[] = [
-    { key: "Open", label: "Open", chipClass: "bg-blue-100 text-blue-800" },
-    { key: "In Progress", label: "In Progress", chipClass: "bg-yellow-100 text-yellow-800" },
-    { key: "Hold", label: "Hold", chipClass: "bg-orange-100 text-orange-800" },
-    { key: "Vendor Dependency", label: "Vendor Dependency", chipClass: "bg-gray-100 text-gray-800" },
-  ];
+  loading = false;
+  error = false;
+
+  /** Ticket statuses that still need work, in the order they move through the desk */
+  readonly openTicketStatuses: string[] = ["Open", "Assigned", "In Progress", "Hold", "Vendor Dependency"];
+
   private _unsubscribeAll: Subject<any> = new Subject<any>();
   constructor(
     private _userService: UserService,
@@ -30,95 +33,135 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    // Subscribe to user changes
+    this.loading = this.dashboard == null;
+
     this._userService.user$.pipe(takeUntil(this._unsubscribeAll)).subscribe((user: IUser) => {
       if (user != null) this.user = user;
-      // Mark for check
       this._changeDetectorRef.markForCheck();
     });
 
-    //Subscribe to Dashboard Data
-    this._dashboardService.dashboard$.pipe(takeUntil(this._unsubscribeAll)).subscribe((val: IDashboard) => {
-      this.dashboard = val;
+    this._dashboardService.dashboard$.pipe(takeUntil(this._unsubscribeAll)).subscribe((val: IDashboard | null) => {
+      if (val != null) {
+        this.dashboard = val;
+        this.loading = false;
+        this.error = false;
+      } else if (this.loading) {
+        this.loading = false;
+        this.error = true;
+      }
+      this._changeDetectorRef.markForCheck();
     });
   }
+
   ngOnDestroy(): void {
     this._unsubscribeAll.next();
     this._unsubscribeAll.complete();
   }
 
-  warrantyBellText(): string {
-    const expired = this.dashboard?.assets?.assetsCountExpired?.WARRANTY || 0;
-    const soon = this.dashboard?.assets?.assetsCountWithUpcommingExpireingInDays?.WARRANTY || 0;
-    if (!expired && !soon) {
-      return "No warranties expiring in the next 30 days";
-    }
-
-    const parts: string[] = [];
-    if (expired) {
-      parts.push(`${expired} ${expired === 1 ? "warranty" : "warranties"} expired`);
-    }
-    if (soon) {
-      parts.push(`${soon} ${soon === 1 ? "expires" : "expire"} within 30 days`);
-    }
-    return parts.join(", ");
+  reload(): void {
+    this.loading = true;
+    this.error = false;
+    this._dashboardService
+      .getDashboardData()
+      .pipe(
+        takeUntil(this._unsubscribeAll),
+        finalize(() => {
+          this.loading = false;
+          this._changeDetectorRef.markForCheck();
+        })
+      )
+      .subscribe({
+        error: () => {
+          this.error = !this.dashboard;
+        },
+      });
   }
 
-  coverageCount(type: "WARRANTY" | "AMC"): number {
+  /* ---------- Assets ---------- */
+
+  statusCount(key: AssetStatus): number {
+    return this.dashboard?.assets?.assetStatusCount?.[key] || 0;
+  }
+
+  fleetTotal(): number {
+    return this.statusCount("IN_POOL") + this.statusCount("ASSIGNED") + this.statusCount("DOWN") + this.statusCount("SCRAP");
+  }
+
+  share(key: AssetStatus): number {
+    const total = this.fleetTotal();
+    if (!total) return 0;
+    return Math.round((this.statusCount(key) / total) * 100);
+  }
+
+  shareCaption(key: AssetStatus): string {
+    return `${this.share(key)}% of fleet`;
+  }
+
+  officeCount(): number {
+    return this.dashboard?.assets?.branchWiseAssetAllocationAssets?.length || 0;
+  }
+
+  totalCaption(): string {
+    const offices = this.officeCount();
+    return `Across ${offices} ${offices === 1 ? "office" : "offices"}`;
+  }
+
+  /* ---------- Fleet value ---------- */
+
+  hasFleetValue(): boolean {
+    return this.dashboard?.assets?.totalBookValue != null;
+  }
+
+  fleetValueCaption(): string {
+    const assets = this.dashboard?.assets;
+    if (!this.hasFleetValue()) return "Book value isn't available yet";
+    const costed = assets?.costedAssets || 0;
+    if (!costed) return "No purchase costs recorded yet";
+    return `Cost ${formatINRCompact(assets?.totalPurchaseCost || 0)} · ${costed} costed ${costed === 1 ? "asset" : "assets"}`;
+  }
+
+  /* ---------- Coverage ---------- */
+
+  coverageCount(type: CoverageType): number {
     const expired = this.dashboard?.assets?.assetsCountExpired?.[type] || 0;
     const soon = this.dashboard?.assets?.assetsCountWithUpcommingExpireingInDays?.[type] || 0;
     return expired + soon;
   }
 
-  openCoverageList(warrantyType: "WARRANTY" | "AMC"): void {
-    this._router.navigate(["/asset"], {
-      queryParams: {
-        expiring: true,
-        expired: true,
-        expiringIn: 30,
-        warrantyType,
-      },
-    });
+  coverageCaption(type: CoverageType): string {
+    const expired = this.dashboard?.assets?.assetsCountExpired?.[type] || 0;
+    const soon = this.dashboard?.assets?.assetsCountWithUpcommingExpireingInDays?.[type] || 0;
+    if (!expired && !soon) return "Nothing ending in the next 30 days";
+    return `${expired} expired · ${soon} ending in 30 days`;
   }
+
+  coverageQuery(warrantyType: CoverageType): Record<string, any> {
+    return { expiring: true, expired: true, expiringIn: 30, warrantyType };
+  }
+
+  openCoverageAsset(item: IWarrantyCoverageItem): void {
+    if (item?.assetId) this._router.navigate(["/asset", item.assetId]);
+  }
+
+  /* ---------- Tickets ---------- */
 
   ticketCount(status: string): number {
     const counts = this.dashboard?.ticket?.ticketStatusCount as { [key: string]: number } | undefined;
     return counts?.[status] || 0;
   }
 
-  statusCount(key: "IN_POOL" | "ASSIGNED" | "SCRAP" | "DOWN"): number {
-    return this.dashboard?.assets?.assetStatusCount?.[key] || 0;
+  openTicketTotal(): number {
+    return this.openTicketStatuses.reduce((sum, status) => sum + this.ticketCount(status), 0);
   }
 
-  fleetTotal(): number {
-    return (
-      this.statusCount("IN_POOL") +
-      this.statusCount("ASSIGNED") +
-      this.statusCount("SCRAP") +
-      this.statusCount("DOWN")
-    );
+  openTicketCaption(): string {
+    return `${this.ticketCount("Open")} new · ${this.ticketCount("In Progress")} in progress`;
   }
 
-  share(key: "IN_POOL" | "ASSIGNED" | "SCRAP" | "DOWN"): number {
-    const total = this.fleetTotal();
-    if (!total) return 0;
-    return Math.round((this.statusCount(key) / total) * 100);
-  }
+  /* ---------- People ---------- */
 
-  donutBackground(): string {
-    const total = this.fleetTotal() || 1;
-    const parts: [string, number][] = [
-      ["#34d399", this.statusCount("IN_POOL")],
-      ["#60a5fa", this.statusCount("ASSIGNED")],
-      ["#fbbf24", this.statusCount("DOWN")],
-      ["#f87171", this.statusCount("SCRAP")],
-    ];
-    let cursor = 0;
-    const stops = parts.map(([color, count]) => {
-      const start = cursor;
-      cursor += (count / total) * 100;
-      return `${color} ${start}% ${cursor}%`;
-    });
-    return `conic-gradient(${stops.join(", ")})`;
+  peopleCaption(): string {
+    const joined = this.dashboard?.users?.thisWeekNewJoinees?.length || 0;
+    return `${joined} joined this week`;
   }
 }

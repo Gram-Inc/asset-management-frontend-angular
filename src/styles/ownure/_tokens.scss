@@ -1,0 +1,155 @@
+/* Ownure tokens. Copied from design/tokens/globals.css (:root and .dark). The token files win over everything else. */
+
+:root {
+  --background: #F6F7FB;
+  --foreground: #0B1324;
+  --card: #FFFFFF;
+  --card-foreground: #0B1324;
+  --popover: #FFFFFF;
+  --popover-foreground: #0B1324;
+  --primary: #0B1324;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F6F7FB;
+  --secondary-foreground: #0B1324;
+  --muted: #F6F7FB;
+  --muted-foreground: #5B6478;
+  --accent: #EEF0FD;
+  --accent-foreground: #3B45B0;
+  --destructive: #C2410C;
+  --destructive-foreground: #FFFFFF;
+  --destructive-border: #F6D0BE;
+  --border: #E3E7F0;
+  --input: #DCE1EB;
+  --ring: #4F5BD5;
+  --radius: 0.625rem;
+
+  --brand: #4F5BD5;
+  --brand-hover: #3B45B0;
+  --brand-subtle: #EEF0FD;
+  --brand-on-dark: #959DE6;
+  --ink: #0B1324;
+  --ink-800: #1E2A44;
+  --lunar: #C9D1E4;
+
+  --surface-sunken: #FAFBFD;
+  --divider: #EEF1F6;
+  --text-strong-body: #2E3750;
+  --text-secondary: #3D4659;
+
+  /* Night surfaces (sign-in hero, toasts) stay navy in both themes */
+  --night: #0B1324;
+  --night-raised: #1E2A44;
+  --night-foreground: #FFFFFF;
+  --night-body: #C9D0E2;
+
+  --status-pool: #0E9384;        --status-pool-tint: #E3F5F2;     --status-pool-text: #0B6B60;
+  --status-assigned: #4F5BD5;    --status-assigned-tint: #EEF0FD; --status-assigned-text: #3B45B0;
+  --status-repair: #D69E2E;      --status-repair-tint: #FBF1DE;   --status-repair-text: #8A5A12;
+  --status-retired: #9AA1AE;     --status-retired-tint: #F1F3F6;  --status-retired-text: #4B5260;
+
+  --success: #0E9384;  --success-tint: #E3F5F2;  --success-text: #0B6B60;
+  --warning: #D69E2E;  --warning-tint: #FBF1DE;  --warning-text: #8A5A12;
+  --warning-callout: #FFFBF3; --warning-border: #F0D9B5;
+  --danger: #C2410C;   --danger-tint: #FDEDE4;   --danger-text: #9A3412;
+  --critical-tint: #FDE8E8; --critical-text: #B42318;
+
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #3D4659;
+  --sidebar-primary: #0B1324;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F6F7FB;
+  --sidebar-accent-foreground: #0B1324;
+  --sidebar-border: #E3E7F0;
+  --sidebar-ring: #4F5BD5;
+
+  --chart-1: #4F5BD5;
+  --chart-2: #0E9384;
+  --chart-3: #D69E2E;
+  --chart-4: #C2410C;
+  --chart-5: #9AA1AE;
+  --chart-grid: #EEF1F6;
+  --chart-area: #EEF0FD;
+
+  --shadow-popover: 0 8px 24px -6px rgb(11 19 36 / 0.16), 0 2px 6px rgb(11 19 36 / 0.06);
+  --shadow-modal: 0 24px 60px -12px rgb(11 19 36 / 0.28);
+  --shadow-toast: 0 12px 32px -8px rgb(11 19 36 / 0.30);
+
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --ease-ownure: cubic-bezier(0.2, 0, 0, 1);
+
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0B1324;
+  --foreground: #E8ECF7;
+  --card: #121C31;
+  --card-foreground: #E8ECF7;
+  --popover: #121C31;
+  --popover-foreground: #E8ECF7;
+  --primary: #E8ECF7;
+  --primary-foreground: #0B1324;
+  --secondary: #1E2A44;
+  --secondary-foreground: #E8ECF7;
+  --muted: #1E2A44;
+  --muted-foreground: #A9B2C8;
+  --accent: #232E57;
+  --accent-foreground: #C9CEF5;
+  --destructive: #F07A4A;
+  --destructive-foreground: #0B1324;
+  --destructive-border: #5C2A17;
+  --border: #1F2A45;
+  --input: #2A3654;
+  --ring: #959DE6;
+
+  --brand: #959DE6;
+  --brand-hover: #C9CEF5;
+  --brand-subtle: #232E57;
+  --ink: #E8ECF7;
+  --ink-800: #1E2A44;
+  --lunar: #2A3654;
+
+  --surface-sunken: #0E1729;
+  --divider: #1A2540;
+  --text-strong-body: #D5DBEA;
+  --text-secondary: #B8C0D6;
+
+  --night: #121C31;
+  --night-raised: #1E2A44;
+
+  --status-pool: #2DBFAE;        --status-pool-tint: #0F3B38;     --status-pool-text: #7FE0D4;
+  --status-assigned: #959DE6;    --status-assigned-tint: #232E57; --status-assigned-text: #C9CEF5;
+  --status-repair: #E3B341;      --status-repair-tint: #3D2F12;   --status-repair-text: #F5D38A;
+  --status-retired: #8A93AB;     --status-retired-tint: #1E2A44;  --status-retired-text: #C9D0E2;
+
+  --success: #2DBFAE;  --success-tint: #0F3B38;  --success-text: #7FE0D4;
+  --warning: #E3B341;  --warning-tint: #3D2F12;  --warning-text: #F5D38A;
+  --warning-callout: #2A2210; --warning-border: #5C4719;
+  --danger: #F07A4A;   --danger-tint: #3F1D10;   --danger-text: #F9B08F;
+  --critical-tint: #45161A; --critical-text: #F59A94;
+
+  --sidebar: #0E1729;
+  --sidebar-foreground: #B8C0D6;
+  --sidebar-primary: #E8ECF7;
+  --sidebar-primary-foreground: #0B1324;
+  --sidebar-accent: #1E2A44;
+  --sidebar-accent-foreground: #E8ECF7;
+  --sidebar-border: #1F2A45;
+  --sidebar-ring: #959DE6;
+
+  --chart-1: #959DE6;
+  --chart-2: #2DBFAE;
+  --chart-3: #E3B341;
+  --chart-4: #F07A4A;
+  --chart-5: #8A93AB;
+  --chart-grid: #1A2540;
+  --chart-area: #232E57;
+
+  --shadow-popover: 0 8px 24px -6px rgb(0 0 0 / 0.5);
+  --shadow-modal: 0 24px 60px -12px rgb(0 0 0 / 0.6);
+  --shadow-toast: 0 12px 32px -8px rgb(0 0 0 / 0.6);
+
+  color-scheme: dark;
+}

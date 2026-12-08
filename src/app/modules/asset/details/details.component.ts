@@ -17,16 +17,6 @@ import { IVendor } from "src/app/core/vendor/vendor.types";
 @Component({
   selector: "app-details",
   templateUrl: "./details.component.html",
-  styles: [
-    /* language=SCSS */
-    `
-      .fuse-confirmation-dialog-panel {
-        .mat-dialog-container {
-          padding: 0 !important;
-        }
-      }
-    `,
-  ],
 })
 export class AssetDetailComponent implements OnInit, OnDestroy {
   private _unsubscribeAll: Subject<any> = new Subject<any>();

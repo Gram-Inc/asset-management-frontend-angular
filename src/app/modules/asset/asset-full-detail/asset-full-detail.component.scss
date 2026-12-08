@@ -1,0 +1,103 @@
+.asset-detail-page {
+  .asset-detail-header {
+    align-items: flex-start;
+  }
+
+  .asset-type-icon {
+    width: 28px;
+    height: 28px;
+    color: var(--muted-foreground);
+  }
+
+  .asset-detail-logos {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+
+    img {
+      max-width: 84px;
+      max-height: 48px;
+      object-fit: contain;
+    }
+  }
+
+  .asset-detail-grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  .asset-field-grid {
+    margin-top: 4px;
+  }
+
+  .asset-cost-stats {
+    margin-bottom: 12px;
+  }
+
+  .asset-cost-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    margin-bottom: 12px;
+  }
+
+  .asset-warranty-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ow-callout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    mat-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+  }
+
+  .asset-qr-card app-qrcode {
+    display: block;
+    padding: 0 4px 8px;
+  }
+
+  .asset-timeline-header {
+    padding: 16px 20px;
+    align-items: flex-start;
+  }
+
+  .asset-pool-stat {
+    text-align: right;
+
+    .section-title {
+      display: block;
+      margin-top: 2px;
+    }
+  }
+
+  .asset-repair-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    li {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--divider);
+
+      &:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+    }
+  }
+}

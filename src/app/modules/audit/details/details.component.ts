@@ -1,119 +1,116 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnDestroy, OnInit } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { MatDialog } from "@angular/material/dialog";
+import { Observable, Subject } from "rxjs";
+import { finalize, take, takeUntil } from "rxjs/operators";
 import { AuditService } from "src/app/core/audit/audit.service";
 import { AssetService } from "src/app/core/asset/asset.service";
-import { IAudit, IAuditAsset, AuditStatus } from "src/app/core/audit/audit.types";
+import { AuthService } from "src/app/core/auth/auth.service";
+import { IAudit, IAuditAsset } from "src/app/core/audit/audit.types";
 import { IAsset } from "src/app/core/asset/asset.types";
 import { AssetShortDetailComponent } from "../../shared/asset-short-detail/asset-short-detail.component";
+import { OwnureConfirmationService } from "src/app/custom/confirmation/confirmation.service";
 
 @Component({
   selector: "app-audit-details",
   templateUrl: "./details.component.html",
   styleUrls: ["./details.component.scss"],
 })
-export class AuditDetailsComponent implements OnInit {
+export class AuditDetailsComponent implements OnInit, OnDestroy {
   audit: IAudit | null = null;
   assets: IAuditAsset[] = [];
   missingAssets: any[] = [];
   missingAssetsLoaded = false;
-  progress: any = null;
-  isLoading = true;
+  assetsLoading = true;
+  assetsError = false;
+  auditError = false;
+  completing = false;
+  isLevel2$: Observable<boolean>;
+  private auditId: string | null = null;
+  private _destroy$ = new Subject<void>();
 
   constructor(
     private _route: ActivatedRoute,
     public router: Router,
     private _auditService: AuditService,
     private _assetService: AssetService,
-    private _matDialog: MatDialog
+    private _authService: AuthService,
+    private _matDialog: MatDialog,
+    private _confirmation: OwnureConfirmationService
   ) {}
 
   ngOnInit(): void {
-    const id = this._route.snapshot.paramMap.get("id");
-    if (!id) {
+    this.isLevel2$ = this._authService.checkRole("level2");
+    this.auditId = this._route.snapshot.paramMap.get("id");
+    if (!this.auditId) {
       this.router.navigate(["/audit"]);
       return;
     }
+    this.reloadAudit();
+  }
 
-    // Try to get data from resolver first (if available)
-    const routeData = this._route.snapshot.data;
-    let resolverData: any[] = null;
+  ngOnDestroy(): void {
+    this._destroy$.next();
+    this._destroy$.complete();
+  }
 
-    // Angular stores resolver data - check if it's an array or object with array values
-    if (Array.isArray(routeData)) {
-      resolverData = routeData;
-    } else if (routeData && typeof routeData === 'object') {
-      const values = Object.values(routeData);
-      if (values.length > 0) {
-        if (Array.isArray(values[0])) {
-          resolverData = values[0];
-        } else if (values.length >= 2) {
-          resolverData = values as any[];
-        }
-      }
-    }
-
-    // Always load from service for reliability
-    // Resolver data can be used as fallback, but service call ensures fresh data
-    this._auditService.getAuditById(id).subscribe({
-      next: (audit) => {
-        this.audit = audit;
-        this.loadAssets();
-        this.loadProgress();
-        this.loadMissingAssets();
-      },
-      error: (err) => {
-        console.error("Error loading audit:", err);
-        // Try to use resolver data as fallback
-        if (resolverData && resolverData.length >= 1 && resolverData[0]) {
-          this.audit = resolverData[0];
-          if (resolverData.length >= 2 && resolverData[1]) {
-            this.progress = resolverData[1];
-          }
+  reloadAudit(): void {
+    if (!this.auditId) return;
+    this.auditError = false;
+    this._auditService
+      .getAuditById(this.auditId)
+      .pipe(takeUntil(this._destroy$))
+      .subscribe({
+        next: (audit) => {
+          this.audit = audit;
           this.loadAssets();
           this.loadMissingAssets();
-        } else {
-          this.router.navigate(["/audit"]);
-        }
-      },
-    });
+        },
+        error: () => {
+          this.auditError = true;
+        },
+      });
   }
 
   loadAssets(): void {
     if (!this.audit?._id) return;
-    this._auditService.getAuditAssets(this.audit._id).subscribe({
-      next: (assets) => {
-        this.assets = assets;
-        this.isLoading = false;
-      },
-      error: () => {
-        this.isLoading = false;
-      },
-    });
+    this.assetsLoading = true;
+    this.assetsError = false;
+    this._auditService
+      .getAuditAssets(this.audit._id)
+      .pipe(
+        takeUntil(this._destroy$),
+        finalize(() => {
+          this.assetsLoading = false;
+        })
+      )
+      .subscribe({
+        next: (assets) => {
+          this.assets = assets;
+        },
+        error: () => {
+          this.assetsError = true;
+        },
+      });
   }
 
   loadMissingAssets(): void {
     if (!this.audit?._id) return;
     const auditId = this.audit._id;
-    this._auditService.getMissingAssets().subscribe({
-      next: (rows) => {
-        this.missingAssets = (rows || []).filter((row) => row?.auditId === auditId);
-        this.missingAssetsLoaded = true;
-      },
-      error: () => {
-        this.missingAssets = [];
-        this.missingAssetsLoaded = true;
-      },
-    });
-  }
-
-  loadProgress(): void {
-    if (!this.audit?._id) return;
-    this._auditService.getAuditProgress(this.audit._id).subscribe({
-      next: (progress) => {
-        this.progress = progress;
-      },
-    });
+    this.missingAssetsLoaded = false;
+    this._auditService
+      .getMissingAssets()
+      .pipe(takeUntil(this._destroy$))
+      .subscribe({
+        next: (rows) => {
+          this.missingAssets = (rows || []).filter((row) => row?.auditId === auditId);
+          this.missingAssetsLoaded = true;
+        },
+        error: () => {
+          this.missingAssets = [];
+          this.missingAssetsLoaded = true;
+        },
+      });
   }
 
   getProgressPercentage(): number {
@@ -123,35 +120,39 @@ export class AuditDetailsComponent implements OnInit {
     );
   }
 
-  getStatusColor(status: string): string {
-    switch (status) {
-      case AuditStatus.OPEN:
-        return "ops-pill-info";
-      case AuditStatus.IN_PROGRESS:
-        return "ops-pill-warn";
-      case AuditStatus.COMPLETED:
-        return "ops-pill-ok";
-      case AuditStatus.CLOSED:
-        return "ops-pill-neutral";
-      default:
-        return "ops-pill-neutral";
-    }
-  }
-
   completeAudit(): void {
-    if (!this.audit?._id || this.audit.isClosed) return;
+    if (!this.audit?._id || this.audit.isClosed || this.completing) return;
 
     const unscanned =
       (this.audit.totalAssets || 0) - (this.audit.scannedAssets || 0);
     if (unscanned > 0) {
-      const confirmed = confirm(
-        `There are ${unscanned} unscanned assets. Do you want to mark them as missing and complete the audit?`
-      );
-      if (!confirmed) return;
+      this._confirmation
+        .open({
+          title: "Complete audit?",
+          message: `${unscanned} asset${unscanned === 1 ? " is" : "s are"} not scanned and will be marked as missing.`,
+          icon: { name: "lucide:clipboard-check", color: "warning" },
+          actions: { confirm: { label: "Complete audit", color: "primary" } },
+        })
+        .afterClosed()
+        .pipe(take(1))
+        .subscribe((result) => {
+          if (result === "confirmed") this._complete();
+        });
+      return;
     }
+    this._complete();
+  }
 
+  private _complete(): void {
+    if (!this.audit?._id) return;
+    this.completing = true;
     this._auditService
       .completeAudit(this.audit._id, { forceComplete: true })
+      .pipe(
+        finalize(() => {
+          this.completing = false;
+        })
+      )
       .subscribe({
         next: () => {
           this.router.navigate(["/audit"]);
@@ -166,44 +167,47 @@ export class AuditDetailsComponent implements OnInit {
   }
 
   getBranchName(audit: IAudit): string {
-    if (!audit.branchId) return "Loading...";
+    if (!audit.branchId) return "—";
     return typeof audit.branchId === "object" && audit.branchId?.name
       ? audit.branchId.name
-      : "Loading...";
+      : "—";
+  }
+
+  getDepartmentsLabel(audit: IAudit): string {
+    const names = this.getDepartmentNames(audit);
+    return names.length ? names.join(", ") : "—";
   }
 
   getDepartmentNames(audit: IAudit): string[] {
     if (!audit.departmentIds) return [];
-    const depts = Array.isArray(audit.departmentIds)
-      ? audit.departmentIds
-      : [];
+    const depts = Array.isArray(audit.departmentIds) ? audit.departmentIds : [];
     return depts.map((dept: any) =>
       typeof dept === "object" && dept?.name ? dept.name : String(dept)
     );
   }
 
   getAssetName(asset: IAuditAsset): string {
-    if (!asset.assetId) return "N/A";
+    if (!asset.assetId) return "—";
     if (typeof asset.assetId === "object") {
-      return asset.assetId.name || asset.assetId._id || "N/A";
+      return asset.assetId.name || asset.assetId._id || "—";
     }
-    return asset.assetId || "N/A";
+    return asset.assetId || "—";
   }
 
   getMissingAssetName(row: { assetId?: string | Partial<IAsset> }): string {
-    if (!row?.assetId) return "N/A";
+    if (!row?.assetId) return "—";
     if (typeof row.assetId === "object") {
-      return row.assetId.name || row.assetId._id || "N/A";
+      return row.assetId.name || row.assetId._id || "—";
     }
     return row.assetId;
   }
 
   getScannedByName(asset: IAuditAsset): string {
-    if (!asset.scannedBy) return "-";
+    if (!asset.scannedBy) return "—";
     if (typeof asset.scannedBy === "object") {
-      return `${asset.scannedBy.firstName || ""} ${asset.scannedBy.lastName || ""}`.trim() || "-";
+      return `${asset.scannedBy.firstName || ""} ${asset.scannedBy.lastName || ""}`.trim() || "—";
     }
-    return "-";
+    return "—";
   }
 
   openAssetDetail(asset: IAuditAsset, event?: Event): void {
@@ -211,23 +215,33 @@ export class AuditDetailsComponent implements OnInit {
       event.stopPropagation();
     }
 
-    // If assetId is already an object (IAsset), use it directly
     if (asset.assetId && typeof asset.assetId === "object") {
-      this._matDialog.open(AssetShortDetailComponent, { data: asset.assetId as IAsset });
-      return;
-    }
-
-    // If assetId is a string, fetch the asset first
-    if (asset.assetId && typeof asset.assetId === "string") {
-      this._assetService.getAssetById(asset.assetId).subscribe({
-        next: (fullAsset) => {
-          this._matDialog.open(AssetShortDetailComponent, { data: fullAsset });
-        },
-        error: (err) => {
-          console.error("Error loading asset details:", err);
-        },
+      this._matDialog.open(AssetShortDetailComponent, {
+        data: asset.assetId as IAsset,
+        panelClass: "ow-dialog-panel",
+        maxWidth: "min(920px, 96vw)",
       });
       return;
     }
+
+    if (asset.assetId && typeof asset.assetId === "string") {
+      this._assetService.getAssetById(asset.assetId).subscribe({
+        next: (fullAsset) => {
+          this._matDialog.open(AssetShortDetailComponent, {
+            data: fullAsset,
+            panelClass: "ow-dialog-panel",
+            maxWidth: "min(920px, 96vw)",
+          });
+        },
+      });
+    }
+  }
+
+  trackByAsset(_index: number, item: IAuditAsset): string {
+    return item._id || String(_index);
+  }
+
+  trackByMissing(_index: number, item: { _id?: string }): string {
+    return item._id || String(_index);
   }
 }

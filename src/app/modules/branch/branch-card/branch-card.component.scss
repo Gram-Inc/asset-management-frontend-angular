@@ -1,0 +1,34 @@
+.branch-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.branch-card__header {
+  padding: 16px 20px 0;
+  margin-bottom: 0;
+  align-items: flex-start;
+}
+
+.branch-card__spec {
+  margin: 0;
+}
+
+.branch-card__row {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(0, 2fr);
+  gap: 8px 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.branch-card__row:nth-child(odd) {
+  background: var(--muted);
+}
+
+.branch-card__row:last-child {
+  border-bottom: 0;
+}
+
+.branch-card__country {
+  font-weight: 600;
+}

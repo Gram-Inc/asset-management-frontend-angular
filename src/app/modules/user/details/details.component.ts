@@ -16,14 +16,10 @@ import { IUser } from "src/app/core/user/user.types";
 @Component({
    selector: "app-details",
    templateUrl: "./details.component.html",
+   styleUrls: ["./details.component.scss"],
    styles: [
       /* language=SCSS */
       `
-      .fuse-confirmation-dialog-panel {
-        .mat-dialog-container {
-          padding: 0 !important;
-        }
-      }
       .mat-form-field-appearance-outline .mat-form-field-wrapper{
           margin : 0px !important;
       }

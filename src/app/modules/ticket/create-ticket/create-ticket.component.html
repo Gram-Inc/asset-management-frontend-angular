@@ -1,148 +1,97 @@
-<div class="ticket-create px-6 py-6" [formGroup]="ticketForm">
-   <div class="flex-1 min-w-0 mb-4">
-      <h1 class="ops-title">
-         {{ this.ticket ? "Update Ticket" : "Create Ticket" }}
-      </h1>
+<div class="ow-page ticket-create" [formGroup]="ticketForm">
+   <div class="ow-page-header">
+      <div class="min-w-0">
+         <h2 class="entity-title">{{ ticket ? 'Update ticket' : 'Create ticket' }}</h2>
+         <p class="caption">Log a service request or incident for your IT team.</p>
+      </div>
+      <div class="ow-toolbar">
+         <a class="ow-btn ow-btn--secondary" routerLink="../">
+            <mat-icon svgIcon="lucide:arrow-left"></mat-icon>
+            Back
+         </a>
+      </div>
    </div>
-   <ng-container *ngIf="false; else itEmp"></ng-container>
-   <ng-template #itEmp>
-      <div class="ops-surface ticket-create-panel">
-         <div class="grid grid-cols-6 gap-x-3 gap-y-1 text-xs font-sans">
 
-            <!-- Requester -->
-            <mat-form-field class="col-span-4 ticket-field" appearance="outline">
-               <mat-label>Requester</mat-label>
-               <input formControlName="requestFromUserId" matInput [matAutocomplete]="mRequester" />
-               <mat-autocomplete #mRequester="matAutocomplete" [displayWith]="displayFn.bind(this)">
-                  <mat-option *ngFor="let requester of filteredRequesterForAutoComplete" [value]="requester._id">
-                     {{ requester.firstName + " " + requester.lastName }}
-                  </mat-option>
-               </mat-autocomplete>
-            </mat-form-field>
+   <div class="ow-card ticket-create-panel">
+      <div class="ow-field-grid ticket-create-grid">
+         <div class="ow-field-cell ticket-create-span-2">
+            <label class="ow-label" for="ticket-requester">Requester</label>
+            <input
+               id="ticket-requester"
+               class="ow-input"
+               matInput
+               formControlName="requestFromUserId"
+               [matAutocomplete]="mRequester"
+               placeholder="Search requester"
+            />
+            <mat-autocomplete #mRequester="matAutocomplete" [displayWith]="displayFn.bind(this)">
+               <mat-option *ngFor="let requester of filteredRequesterForAutoComplete" [value]="requester._id">
+                  {{ requester.firstName }} {{ requester.lastName }}
+               </mat-option>
+            </mat-autocomplete>
+         </div>
 
-            <!-- Priority -->
-            <div class="col-span-2 sm:col-span-2 flex flex-row items-center justify-center">
-               <label class="block text-sm font-medium text-gray-700">Priority</label>
-               <div class="flex ml-4 h-fit">
-                  <div class="ops-pill cursor-pointer" [ngClass]="{
-                        'ops-pill-ok': ticketForm.controls['priority'].value === priorityTypes.Low,
-                        'ops-pill-neutral': ticketForm.controls['priority'].value === priorityTypes.Medium,
-                        'ops-pill-warn': ticketForm.controls['priority'].value === priorityTypes.High,
-                        'ops-pill-danger': ticketForm.controls['priority'].value === priorityTypes.Critical
-                     }" [matMenuTriggerFor]="priorityMenu">
-                     <ng-container *ngIf="ticketForm.controls['priority'].value === priorityTypes.Low">
-                        <mat-icon class="icon-size-4 text-current" [svgIcon]="'heroicons_solid:arrow-narrow-down'">
-                        </mat-icon>
-                        <span class="ml-1">Low</span>
-                     </ng-container>
-                     <ng-container *ngIf="ticketForm.controls['priority'].value === priorityTypes.Medium">
-                        <mat-icon class="icon-size-4 text-current" [svgIcon]="'heroicons_solid:minus'">
-                        </mat-icon>
-                        <span class="ml-1">Medium</span>
-                     </ng-container>
-                     <ng-container *ngIf="ticketForm.controls['priority'].value === priorityTypes.High">
-                        <mat-icon class="icon-size-4 text-current" [svgIcon]="'heroicons_solid:arrow-narrow-up'">
-                        </mat-icon>
-                        <span class="ml-1">High</span>
-                     </ng-container>
-                     <ng-container *ngIf="ticketForm.controls['priority'].value === priorityTypes.Critical">
-                        <mat-icon class="icon-size-4 text-current" [svgIcon]="'heroicons_solid:arrow-narrow-up'">
-                        </mat-icon>
-                        <span class="ml-1">Critical</span>
-                     </ng-container>
-                  </div>
-                  <mat-menu #priorityMenu="matMenu">
-                     <button [ngClass]="{ 'bg-hover': ticketForm.controls['priority'].value === priorityTypes.Low }"
-                        mat-menu-item (click)="setTaskPriority(priorityTypes.Low)">
-                        <span class="inline-flex items-center justify-between w-full min-w-30 leading-5">
-                           <span class="font-medium">Low</span>
-                           <mat-icon class="mr-0 icon-size-4 text-green-600"
-                              [svgIcon]="'heroicons_solid:arrow-narrow-down'"></mat-icon>
-                        </span>
-                     </button>
-                     <button
-                        [ngClass]="{ 'bg-hover': ticketForm.controls['priority'].value === priorityTypes.Medium }"
-                        mat-menu-item (click)="setTaskPriority(priorityTypes.Medium)">
-                        <span class="inline-flex items-center justify-between w-full min-w-30 leading-5">
-                           <span class="font-medium">Normal</span>
-                           <mat-icon class="mr-0 icon-size-4 text-gray-600"
-                              [svgIcon]="'heroicons_solid:minus'"></mat-icon>
-                        </span>
-                     </button>
-                     <button [ngClass]="{ 'bg-hover': ticketForm.controls['priority'].value === priorityTypes.High }"
-                        mat-menu-item (click)="setTaskPriority(priorityTypes.High)">
-                        <span class="inline-flex items-center justify-between w-full min-w-30 leading-5">
-                           <span class="font-medium">High</span>
-                           <mat-icon class="mr-0 icon-size-4 text-red-400"
-                              [svgIcon]="'heroicons_solid:arrow-narrow-up'"></mat-icon>
-                        </span>
-                     </button>
-                     <button
-                        [ngClass]="{ 'bg-hover': ticketForm.controls['priority'].value === priorityTypes.Critical }"
-                        mat-menu-item (click)="setTaskPriority(priorityTypes.Critical)">
-                        <span class="inline-flex items-center justify-between w-full min-w-30 leading-5">
-                           <span class="font-medium">Critical</span>
-                           <mat-icon class="mr-0 icon-size-4 text-red-600"
-                              [svgIcon]="'heroicons_solid:arrow-narrow-up'">
-                           </mat-icon>
-                        </span>
-                     </button>
-                  </mat-menu>
-               </div>
+         <div class="ow-field-cell">
+            <span class="ow-label">Priority</span>
+            <div class="ticket-priority-row">
+               <ow-priority-pill [priority]="ticketForm.controls['priority'].value"></ow-priority-pill>
+               <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" [matMenuTriggerFor]="priorityMenu" aria-label="Change priority">
+                  <mat-icon svgIcon="lucide:chevron-down"></mat-icon>
+               </button>
+               <mat-menu #priorityMenu="matMenu">
+                  <button mat-menu-item (click)="setTaskPriority(priorityTypes.Low)">Low</button>
+                  <button mat-menu-item (click)="setTaskPriority(priorityTypes.Medium)">Medium</button>
+                  <button mat-menu-item (click)="setTaskPriority(priorityTypes.High)">High</button>
+                  <button mat-menu-item (click)="setTaskPriority(priorityTypes.Critical)">Critical</button>
+               </mat-menu>
             </div>
+         </div>
 
-            <!-- Call Medium -->
-            <mat-form-field class="col-span-1 ticket-field" appearance="outline">
-               <mat-label>Call Medium</mat-label>
-               <mat-select formControlName="callMedium" value="chat">
-                  <mat-option value="phone">Phone</mat-option>
-                  <mat-option value="chat">Chat</mat-option>
-                  <mat-option value="email">Email</mat-option>
-                  <mat-option value="walkIn">Walk In</mat-option>
-               </mat-select>
-            </mat-form-field>
+         <div class="ow-field-cell">
+            <label class="ow-label" for="call-medium">Call medium</label>
+            <select id="call-medium" class="ow-select" formControlName="callMedium">
+               <option value="phone">Phone</option>
+               <option value="chat">Chat</option>
+               <option value="email">Email</option>
+               <option value="walkIn">Walk-in</option>
+            </select>
+         </div>
 
-            <!-- Nature Of Call -->
-            <mat-form-field class="col-span-1 ticket-field" appearance="outline">
-               <mat-label>Nature of Call</mat-label>
-               <mat-select formControlName="natureOfCall" value="request">
-                  <mat-option [value]="natureOfCallEnum.Incident">Incident</mat-option>
-                  <mat-option [value]="natureOfCallEnum.Request">Request</mat-option>
-               </mat-select>
-            </mat-form-field>
+         <div class="ow-field-cell">
+            <label class="ow-label" for="nature-of-call">Nature of call</label>
+            <select id="nature-of-call" class="ow-select" formControlName="natureOfCall">
+               <option [value]="natureOfCallEnum.Incident">Incident</option>
+               <option [value]="natureOfCallEnum.Request">Request</option>
+            </select>
+         </div>
 
-            <!-- Category -->
-            <mat-form-field class="col-start-1 col-span-3 ticket-field" appearance="outline">
-               <mat-label>Category</mat-label>
-               <input formControlName="category" matInput [matAutocomplete]="mName" />
-               <mat-autocomplete #mName="matAutocomplete">
-                  <mat-option *ngFor="let categories of filteredCategoryForAutoComplete | async"
-                     [value]="categories">
-                     {{ categories }}
-                  </mat-option>
-               </mat-autocomplete>
-            </mat-form-field>
+         <div class="ow-field-cell ticket-create-span-2">
+            <label class="ow-label" for="ticket-category">Category</label>
+            <input id="ticket-category" class="ow-input" matInput formControlName="category" [matAutocomplete]="mName" placeholder="e.g. Hardware laptop/desktop" />
+            <mat-autocomplete #mName="matAutocomplete">
+               <mat-option *ngFor="let categories of filteredCategoryForAutoComplete | async" [value]="categories">
+                  {{ categories }}
+               </mat-option>
+            </mat-autocomplete>
+         </div>
 
-            <!-- Sub Category -->
-            <mat-form-field class="col-span-3 ticket-field" appearance="outline">
-               <mat-label>Sub Category</mat-label>
-               <input formControlName="subCategory" matInput />
-            </mat-form-field>
+         <div class="ow-field-cell ticket-create-span-2">
+            <label class="ow-label" for="ticket-subcategory">Subcategory</label>
+            <input id="ticket-subcategory" class="ow-input" formControlName="subCategory" placeholder="Optional" />
+         </div>
 
-            <!-- Description (Public) -->
-            <mat-form-field class="col-span-6 ticket-field" appearance="outline">
-               <mat-label>Description (Public)</mat-label>
-               <textarea formControlName="description" class="h-24" matInput></textarea>
-            </mat-form-field>
-
+         <div class="ow-field-cell ticket-create-span-full">
+            <label class="ow-label" for="ticket-description">Description</label>
+            <textarea id="ticket-description" class="ow-textarea" rows="4" formControlName="description" placeholder="What happened and who is affected?"></textarea>
          </div>
       </div>
-      <div class="flex items-center justify-center sm:justify-end px-2 py-4 space-x-3">
-         <button type="button" class="ticket-btn ticket-btn-secondary" [routerLink]="['../']">Back</button>
-         <button type="button" class="ticket-btn ticket-btn-primary" (click)="create()">
-            <mat-icon class="-ml-1 mr-2 h-5 w-5" svgIcon="heroicons_outline:plus"></mat-icon>
-            {{ this.ticket ? "Update" : "Create" }}
-         </button>
-      </div>
-   </ng-template>
+   </div>
+
+   <div class="ticket-create-actions">
+      <button type="button" class="ow-btn ow-btn--primary" (click)="create()">
+         <mat-icon *ngIf="!ticket" svgIcon="lucide:plus"></mat-icon>
+         <mat-icon *ngIf="ticket" svgIcon="lucide:save"></mat-icon>
+         {{ ticket ? 'Update ticket' : 'Create ticket' }}
+      </button>
+   </div>
 </div>

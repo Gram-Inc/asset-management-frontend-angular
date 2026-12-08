@@ -1,5 +1,6 @@
 import
 {
+   HttpContextToken,
    HttpErrorResponse,
    HttpEvent,
    HttpHandler,
@@ -13,6 +14,9 @@ import { Observable, throwError } from "rxjs";
 import { catchError, finalize } from "rxjs/operators";
 import { AuthService } from "./auth.service";
 import { AuthUtils } from "./auth.utils";
+
+/** Background requests (notification polling) must not send the user to the not-found page when the API is unreachable. */
+export const BACKGROUND_REQUEST = new HttpContextToken<boolean>(() => false);
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor
@@ -40,7 +44,7 @@ export class AuthInterceptor implements HttpInterceptor
          catchError((error) =>
          {
             // Catch "0 - Server not found" error
-            if (error instanceof HttpErrorResponse && error.status === 0)
+            if (error instanceof HttpErrorResponse && error.status === 0 && !req.context.get(BACKGROUND_REQUEST))
             {
                this._router.navigate(["/not-found"]);
             }

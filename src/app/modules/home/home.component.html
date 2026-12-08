@@ -1,252 +1,105 @@
-<!-- Loading State -->
-<div *ngIf="isLoading" class="studio home-loading">
-  <div class="spinner"></div>
-  <p class="muted">Loading…</p>
-</div>
+<div class="ow-page">
+  <div class="ow-page-header">
+    <div class="min-w-0">
+      <h2 class="entity-title">Home</h2>
+      <p class="caption" *ngIf="user">
+        Welcome back, {{ user.firstName | titlecase }}. Modules you can open are below.
+      </p>
+    </div>
+  </div>
 
-<!-- Main Content -->
-<div *ngIf="!isLoading" class="studio">
-  <p class="intro">
-    Welcome back, {{ user?.firstName | titlecase }}. Modules you can open are below.
-  </p>
+  <ow-skeleton *ngIf="isLoading" variant="rows" [count]="8"></ow-skeleton>
 
-  <div *ngIf="coverageBanner"
-       class="panel banner"
-       (click)="openCoverageAsset()">
-    <span class="ops-pill" [ngClass]="coverageBanner.status === 'expired' ? 'ops-pill-danger' : 'ops-pill-warn'">
+  <ng-container *ngIf="!isLoading">
+  <button
+    *ngIf="coverageBanner"
+    type="button"
+    class="ow-callout coverage-callout"
+    [ngClass]="coverageBanner.status === 'expired' ? 'ow-callout--danger' : 'ow-callout--warning'"
+    (click)="openCoverageAsset()"
+  >
+    <span class="ow-pill" [ngClass]="coverageBanner.status === 'expired' ? 'ow-pill--danger' : 'ow-pill--warning'">
       {{ coverageBanner.status === 'expired' ? 'Expired' : 'Expires soon' }}
     </span>
-    <div class="banner-copy">
+    <span class="coverage-copy">
       <ng-container *ngIf="coverageBanner.status === 'expired'">
-        {{ coverageBanner.coverageType === 'AMC' ? 'AMC' : 'Warranty' }} on {{ coverageBanner.assetName }}<ng-container *ngIf="coverageBanner.assetCode"> ({{ coverageBanner.assetCode }})</ng-container> expired on {{ coverageBanner.endAt | date }}
+        {{ coverageBanner.coverageType === 'AMC' ? 'AMC' : 'Warranty' }} on {{ coverageBanner.assetName }}<ng-container *ngIf="coverageBanner.assetCode"> ({{ coverageBanner.assetCode }})</ng-container> expired {{ coverageBanner.endAt | owDate: 'date' }}
       </ng-container>
       <ng-container *ngIf="coverageBanner.status === 'soon'">
-        {{ coverageBanner.coverageType === 'AMC' ? 'AMC' : 'Warranty' }} on {{ coverageBanner.assetName }}<ng-container *ngIf="coverageBanner.assetCode"> ({{ coverageBanner.assetCode }})</ng-container> expires on {{ coverageBanner.endAt | date }}
+        {{ coverageBanner.coverageType === 'AMC' ? 'AMC' : 'Warranty' }} on {{ coverageBanner.assetName }}<ng-container *ngIf="coverageBanner.assetCode"> ({{ coverageBanner.assetCode }})</ng-container> expires {{ coverageBanner.endAt | owDate: 'date' }}
       </ng-container>
+    </span>
+    <mat-icon class="coverage-chevron" svgIcon="lucide:chevron-right" aria-hidden="true"></mat-icon>
+  </button>
+
+  <div class="home-layout" *ngIf="hasAnyAccess()">
+    <div class="module-grid">
+      <article
+        *ngFor="let access of moduleAccesses"
+        class="ow-card module-card"
+        tabindex="0"
+        role="link"
+        (click)="navigateToModule(access.module)"
+        (keydown.enter)="navigateToModule(access.module)"
+        (keydown.space)="$event.preventDefault(); navigateToModule(access.module)"
+        [class.is-hidden]="!access.hasAccess"
+        [attr.aria-label]="getModuleDisplayName(access.module)"
+      >
+        <ng-container *ngIf="access.hasAccess">
+          <div class="module-card-head">
+            <span class="ow-icon-tile" aria-hidden="true">
+              <mat-icon [svgIcon]="getModuleIcon(access.module)"></mat-icon>
+            </span>
+            <h3 class="section-title module-title">{{ getModuleDisplayName(access.module) }}</h3>
+          </div>
+          <p class="kpi tabular module-stat">{{ getModuleTotal(access.module) }}</p>
+          <p class="caption module-meta">{{ getModuleMeta(access.module) }}</p>
+          <div class="module-foot">
+            <span class="ow-pill" [ngClass]="getAccessPillClass(access.accessType)">
+              {{ access.accessType }}
+            </span>
+            <button
+              *ngIf="canCreate(access.module)"
+              type="button"
+              class="ow-btn ow-btn--primary ow-btn--sm"
+              (click)="navigateToCreate(access.module); $event.stopPropagation()"
+            >
+              Create
+            </button>
+          </div>
+        </ng-container>
+      </article>
     </div>
+
+    <my-todos-card class="home-todos"></my-todos-card>
   </div>
 
-  <!-- Module Cards Grid -->
-  <div class="module-grid" *ngIf="moduleAccesses.length > 0">
-    <!-- Asset Module Card -->
-    <div *ngIf="hasAccess(ModuleTypes.Asset)"
-         class="panel module"
-         (click)="navigateToModule(ModuleTypes.Asset)">
-      <div class="module-head">
-        <h2>{{ getModuleDisplayName(ModuleTypes.Asset) }}</h2>
-        <mat-icon class="module-icon" [svgIcon]="getModuleIcon(ModuleTypes.Asset)"></mat-icon>
-      </div>
-      <div class="module-stat">{{ moduleStats.asset?.total || 0 }}</div>
-      <div class="module-meta">Total assets</div>
-      <div class="module-foot">
-        <span class="ops-pill"
-              [ngClass]="{
-                'ops-pill-ok': getAccessType(ModuleTypes.Asset) === AccessType.FullAccess,
-                'ops-pill-info': getAccessType(ModuleTypes.Asset) === AccessType.ReadWrite,
-                'ops-pill-neutral': getAccessType(ModuleTypes.Asset) === AccessType.Read
-              }">
-          {{ getAccessType(ModuleTypes.Asset) }}
-        </span>
-        <button *ngIf="canCreate(ModuleTypes.Asset)"
-                type="button"
-                class="btn-create"
-                (click)="navigateToCreate(ModuleTypes.Asset); $event.stopPropagation()">
-          Create
-        </button>
-      </div>
-    </div>
-
-    <!-- Ticket Module Card -->
-    <div *ngIf="hasAccess(ModuleTypes.Ticket)"
-         class="panel module"
-         (click)="navigateToModule(ModuleTypes.Ticket)">
-      <div class="module-head">
-        <h2>{{ getModuleDisplayName(ModuleTypes.Ticket) }}</h2>
-        <mat-icon class="module-icon" [svgIcon]="getModuleIcon(ModuleTypes.Ticket)"></mat-icon>
-      </div>
-      <div class="module-stat">{{ moduleStats.ticket?.total || 0 }}</div>
-      <div class="module-meta">Total tickets</div>
-      <div class="module-foot">
-        <span class="ops-pill"
-              [ngClass]="{
-                'ops-pill-ok': getAccessType(ModuleTypes.Ticket) === AccessType.FullAccess,
-                'ops-pill-info': getAccessType(ModuleTypes.Ticket) === AccessType.ReadWrite,
-                'ops-pill-neutral': getAccessType(ModuleTypes.Ticket) === AccessType.Read
-              }">
-          {{ getAccessType(ModuleTypes.Ticket) }}
-        </span>
-        <button *ngIf="canCreate(ModuleTypes.Ticket)"
-                type="button"
-                class="btn-create"
-                (click)="navigateToCreate(ModuleTypes.Ticket); $event.stopPropagation()">
-          Create
-        </button>
-      </div>
-    </div>
-
-    <!-- UAM Module Card -->
-    <div *ngIf="hasAccess(ModuleTypes.UAM)"
-         class="panel module"
-         (click)="navigateToModule(ModuleTypes.UAM)">
-      <div class="module-head">
-        <h2>{{ getModuleDisplayName(ModuleTypes.UAM) }}</h2>
-        <mat-icon class="module-icon" [svgIcon]="getModuleIcon(ModuleTypes.UAM)"></mat-icon>
-      </div>
-      <div class="module-stat">{{ moduleStats.uam?.total || 0 }}</div>
-      <div class="module-meta">Total UAM requests</div>
-      <div class="module-foot">
-        <span class="ops-pill"
-              [ngClass]="{
-                'ops-pill-ok': getAccessType(ModuleTypes.UAM) === AccessType.FullAccess,
-                'ops-pill-info': getAccessType(ModuleTypes.UAM) === AccessType.ReadWrite,
-                'ops-pill-neutral': getAccessType(ModuleTypes.UAM) === AccessType.Read
-              }">
-          {{ getAccessType(ModuleTypes.UAM) }}
-        </span>
-        <button *ngIf="canCreate(ModuleTypes.UAM)"
-                type="button"
-                class="btn-create"
-                (click)="navigateToCreate(ModuleTypes.UAM); $event.stopPropagation()">
-          Create
-        </button>
-      </div>
-    </div>
-
-    <!-- Audit Module Card -->
-    <div *ngIf="hasAccess(ModuleTypes.Audit)"
-         class="panel module"
-         (click)="navigateToModule(ModuleTypes.Audit)">
-      <div class="module-head">
-        <h2>{{ getModuleDisplayName(ModuleTypes.Audit) }}</h2>
-        <mat-icon class="module-icon" [svgIcon]="getModuleIcon(ModuleTypes.Audit)"></mat-icon>
-      </div>
-      <div class="module-stat">{{ moduleStats.audit?.total || 0 }}</div>
-      <div class="module-meta">Total audits</div>
-      <div class="module-foot">
-        <span class="ops-pill"
-              [ngClass]="{
-                'ops-pill-ok': getAccessType(ModuleTypes.Audit) === AccessType.FullAccess,
-                'ops-pill-info': getAccessType(ModuleTypes.Audit) === AccessType.ReadWrite,
-                'ops-pill-neutral': getAccessType(ModuleTypes.Audit) === AccessType.Read
-              }">
-          {{ getAccessType(ModuleTypes.Audit) }}
-        </span>
-        <button *ngIf="canCreate(ModuleTypes.Audit)"
-                type="button"
-                class="btn-create"
-                (click)="navigateToCreate(ModuleTypes.Audit); $event.stopPropagation()">
-          Create
-        </button>
-      </div>
-    </div>
-
-    <!-- Vendor Module Card -->
-    <div *ngIf="hasAccess(ModuleTypes.Vendor)"
-         class="panel module"
-         (click)="navigateToModule(ModuleTypes.Vendor)">
-      <div class="module-head">
-        <h2>{{ getModuleDisplayName(ModuleTypes.Vendor) }}</h2>
-        <mat-icon class="module-icon" [svgIcon]="getModuleIcon(ModuleTypes.Vendor)"></mat-icon>
-      </div>
-      <div class="module-stat">{{ moduleStats.vendor?.total || 0 }}</div>
-      <div class="module-meta">Total vendors</div>
-      <div class="module-foot">
-        <span class="ops-pill"
-              [ngClass]="{
-                'ops-pill-ok': getAccessType(ModuleTypes.Vendor) === AccessType.FullAccess,
-                'ops-pill-info': getAccessType(ModuleTypes.Vendor) === AccessType.ReadWrite,
-                'ops-pill-neutral': getAccessType(ModuleTypes.Vendor) === AccessType.Read
-              }">
-          {{ getAccessType(ModuleTypes.Vendor) }}
-        </span>
-        <button *ngIf="canCreate(ModuleTypes.Vendor)"
-                type="button"
-                class="btn-create"
-                (click)="navigateToCreate(ModuleTypes.Vendor); $event.stopPropagation()">
-          Create
-        </button>
-      </div>
-    </div>
-
-    <!-- Branch Module Card -->
-    <div *ngIf="hasAccess(ModuleTypes.Branch)"
-         class="panel module"
-         (click)="navigateToModule(ModuleTypes.Branch)">
-      <div class="module-head">
-        <h2>{{ getModuleDisplayName(ModuleTypes.Branch) }}</h2>
-        <mat-icon class="module-icon" [svgIcon]="getModuleIcon(ModuleTypes.Branch)"></mat-icon>
-      </div>
-      <div class="module-stat">{{ moduleStats.branch?.total || 0 }}</div>
-      <div class="module-meta">Total branches</div>
-      <div class="module-foot">
-        <span class="ops-pill"
-              [ngClass]="{
-                'ops-pill-ok': getAccessType(ModuleTypes.Branch) === AccessType.FullAccess,
-                'ops-pill-info': getAccessType(ModuleTypes.Branch) === AccessType.ReadWrite,
-                'ops-pill-neutral': getAccessType(ModuleTypes.Branch) === AccessType.Read
-              }">
-          {{ getAccessType(ModuleTypes.Branch) }}
-        </span>
-        <button *ngIf="canCreate(ModuleTypes.Branch)"
-                type="button"
-                class="btn-create"
-                (click)="navigateToCreate(ModuleTypes.Branch); $event.stopPropagation()">
-          Create
-        </button>
-      </div>
-    </div>
-
-    <!-- Department Module Card -->
-    <div *ngIf="hasAccess(ModuleTypes.Department)"
-         class="panel module"
-         (click)="navigateToModule(ModuleTypes.Department)">
-      <div class="module-head">
-        <h2>{{ getModuleDisplayName(ModuleTypes.Department) }}</h2>
-        <mat-icon class="module-icon" [svgIcon]="getModuleIcon(ModuleTypes.Department)"></mat-icon>
-      </div>
-      <div class="module-stat">{{ moduleStats.department?.total || 0 }}</div>
-      <div class="module-meta">Total departments</div>
-      <div class="module-foot">
-        <span class="ops-pill"
-              [ngClass]="{
-                'ops-pill-ok': getAccessType(ModuleTypes.Department) === AccessType.FullAccess,
-                'ops-pill-info': getAccessType(ModuleTypes.Department) === AccessType.ReadWrite,
-                'ops-pill-neutral': getAccessType(ModuleTypes.Department) === AccessType.Read
-              }">
-          {{ getAccessType(ModuleTypes.Department) }}
-        </span>
-        <button *ngIf="canCreate(ModuleTypes.Department)"
-                type="button"
-                class="btn-create"
-                (click)="navigateToCreate(ModuleTypes.Department); $event.stopPropagation()">
-          Create
-        </button>
-      </div>
-    </div>
+  <div *ngIf="!hasAnyAccess()" class="ow-card empty-access">
+    <ow-empty-state
+      icon="lucide:lock"
+      title="No access granted"
+      caption="You don't have access to any modules yet. Contact your administrator."
+    ></ow-empty-state>
   </div>
 
-  <!-- No Access Message -->
-  <div *ngIf="!hasAnyAccess()" class="panel empty-panel">
-    <mat-icon class="empty-icon" [svgIcon]="'heroicons_outline:lock-closed'"></mat-icon>
-    <h2>No access granted</h2>
-    <p class="muted">You don't have access to any modules yet. Please contact your administrator.</p>
-  </div>
-
-  <!-- Allocated Assets Section -->
-  <section *ngIf="hasAccess(ModuleTypes.Asset) && user?._id" class="panel assets">
-    <h2>My allocated assets</h2>
-
-    <div *ngIf="isLoadingAssets" class="assets-state">
-      <div class="spinner spinner-sm"></div>
-      <p class="muted">Loading assets…</p>
+  <section *ngIf="hasAccess(ModuleTypes.Asset) && user?._id" class="ow-card allocated-section">
+    <div class="ow-card-header">
+      <div class="min-w-0">
+        <h2 class="ow-card-title">My allocated assets</h2>
+        <p class="caption" *ngIf="!isLoadingAssets">{{ allocatedAssets.length }} allocated</p>
+      </div>
     </div>
 
-    <div *ngIf="!isLoadingAssets && allocatedAssets.length === 0" class="assets-state">
-      <mat-icon class="empty-icon-sm" [svgIcon]="'heroicons_outline:archive'"></mat-icon>
-      <p class="muted">No assets allocated to you</p>
-    </div>
+    <ow-skeleton *ngIf="isLoadingAssets" variant="rows" [count]="3"></ow-skeleton>
 
-    <div *ngIf="!isLoadingAssets && allocatedAssets.length > 0" class="asset-grid">
+    <ow-empty-state
+      *ngIf="!isLoadingAssets && !allocatedAssets.length"
+      icon="lucide:package"
+      title="No assets allocated"
+      caption="Assets assigned to you show up here."
+    ></ow-empty-state>
+
+    <div *ngIf="!isLoadingAssets && allocatedAssets.length" class="asset-grid">
       <button
         type="button"
         *ngFor="let asset of allocatedAssets"
@@ -256,15 +109,16 @@
         <div class="asset-copy">
           <div class="asset-title-row">
             <span class="asset-name">{{ getAssetDisplayName(asset) }}</span>
-            <span class="ops-pill ops-pill-info">{{ getAssetType(asset) }}</span>
+            <span class="ow-pill ow-pill--info">{{ getAssetType(asset) }}</span>
           </div>
-          <div class="asset-meta">
+          <div class="caption asset-meta">
             <span>Serial {{ getAssetSerialNumber(asset) }}</span>
             <span *ngIf="asset.assetCode">Code {{ asset.assetCode }}</span>
           </div>
         </div>
-        <mat-icon class="row-chevron" [svgIcon]="'heroicons_outline:chevron-right'"></mat-icon>
+        <mat-icon class="row-chevron" svgIcon="lucide:chevron-right" aria-hidden="true"></mat-icon>
       </button>
     </div>
   </section>
+  </ng-container>
 </div>

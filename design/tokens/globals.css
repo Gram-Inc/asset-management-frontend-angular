@@ -1,0 +1,261 @@
+/* ==========================================================================
+   Ownure — global theme
+   Target: React + Tailwind CSS v4 + shadcn/ui.
+   Drop into src/app/globals.css (Next.js) or src/index.css (Vite).
+   Light is the default; dark applies with <html class="dark">.
+   Variable names follow shadcn/ui so its components pick up the theme as-is.
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* --- shadcn/ui core --- */
+  --background: #F6F7FB;          /* app canvas behind cards */
+  --foreground: #0B1324;
+  --card: #FFFFFF;
+  --card-foreground: #0B1324;
+  --popover: #FFFFFF;
+  --popover-foreground: #0B1324;
+  --primary: #0B1324;             /* primary BUTTON = ink (Create, Post, Complete audit) */
+  --primary-foreground: #FFFFFF;
+  --secondary: #F6F7FB;
+  --secondary-foreground: #0B1324;
+  --muted: #F6F7FB;
+  --muted-foreground: #5B6478;
+  --accent: #EEF0FD;              /* hover / selected rows, active tab bg */
+  --accent-foreground: #3B45B0;
+  --destructive: #C2410C;
+  --destructive-foreground: #FFFFFF;
+  --border: #E3E7F0;
+  --input: #DCE1EB;
+  --ring: #4F5BD5;
+  --radius: 0.625rem;             /* 10px base; sm=8 lg=12 xl=16 */
+
+  /* --- Ownure brand --- */
+  --brand: #4F5BD5;               /* moonlight indigo: links, charts, focus, accents */
+  --brand-hover: #3B45B0;
+  --brand-subtle: #EEF0FD;
+  --brand-on-dark: #959DE6;
+  --ink: #0B1324;
+  --lunar: #C9D1E4;               /* avatar bg, axis lines, silver accents */
+
+  --surface-sunken: #FAFBFD;
+  --divider: #EEF1F6;
+  --text-strong-body: #2E3750;
+  --text-secondary: #3D4659;
+
+  /* --- Asset lifecycle (the four phases) --- */
+  --status-pool: #0E9384;        --status-pool-tint: #E3F5F2;     --status-pool-text: #0B6B60;
+  --status-assigned: #4F5BD5;    --status-assigned-tint: #EEF0FD; --status-assigned-text: #3B45B0;
+  --status-repair: #D69E2E;      --status-repair-tint: #FBF1DE;   --status-repair-text: #8A5A12;
+  --status-retired: #9AA1AE;     --status-retired-tint: #F1F3F6;  --status-retired-text: #4B5260;
+
+  /* --- Feedback --- */
+  --success: #0E9384;  --success-tint: #E3F5F2;  --success-text: #0B6B60;
+  --warning: #D69E2E;  --warning-tint: #FBF1DE;  --warning-text: #8A5A12;
+  --warning-callout: #FFFBF3; --warning-border: #F0D9B5;
+  --danger: #C2410C;   --danger-tint: #FDEDE4;   --danger-text: #9A3412;
+  --critical-tint: #FDE8E8; --critical-text: #B42318;
+
+  /* --- Sidebar --- */
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #3D4659;
+  --sidebar-primary: #0B1324;            /* active item bg */
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F6F7FB;             /* hover */
+  --sidebar-accent-foreground: #0B1324;
+  --sidebar-border: #E3E7F0;
+  --sidebar-ring: #4F5BD5;
+
+  /* --- Charts (lifecycle charts use --status-* instead) --- */
+  --chart-1: #4F5BD5;
+  --chart-2: #0E9384;
+  --chart-3: #D69E2E;
+  --chart-4: #C2410C;
+  --chart-5: #9AA1AE;
+  --chart-grid: #EEF1F6;
+  --chart-area: #EEF0FD;
+
+  /* --- Elevation (cards are flat + bordered; only floating layers cast shadows) --- */
+  --shadow-popover: 0 8px 24px -6px rgb(11 19 36 / 0.16), 0 2px 6px rgb(11 19 36 / 0.06);
+  --shadow-modal: 0 24px 60px -12px rgb(11 19 36 / 0.28);
+  --shadow-toast: 0 12px 32px -8px rgb(11 19 36 / 0.30);
+}
+
+.dark {
+  --background: #0B1324;
+  --foreground: #E8ECF7;
+  --card: #121C31;
+  --card-foreground: #E8ECF7;
+  --popover: #121C31;
+  --popover-foreground: #E8ECF7;
+  --primary: #E8ECF7;
+  --primary-foreground: #0B1324;
+  --secondary: #1E2A44;
+  --secondary-foreground: #E8ECF7;
+  --muted: #1E2A44;
+  --muted-foreground: #A9B2C8;
+  --accent: #232E57;
+  --accent-foreground: #C9CEF5;
+  --destructive: #F07A4A;
+  --destructive-foreground: #0B1324;
+  --border: #1F2A45;
+  --input: #2A3654;
+  --ring: #959DE6;
+
+  --brand: #959DE6;
+  --brand-hover: #C9CEF5;
+  --brand-subtle: #232E57;
+  --ink: #E8ECF7;
+  --lunar: #2A3654;
+
+  --surface-sunken: #0E1729;
+  --divider: #1A2540;
+  --text-strong-body: #D5DBEA;
+  --text-secondary: #B8C0D6;
+
+  --status-pool: #2DBFAE;        --status-pool-tint: #0F3B38;     --status-pool-text: #7FE0D4;
+  --status-assigned: #959DE6;    --status-assigned-tint: #232E57; --status-assigned-text: #C9CEF5;
+  --status-repair: #E3B341;      --status-repair-tint: #3D2F12;   --status-repair-text: #F5D38A;
+  --status-retired: #8A93AB;     --status-retired-tint: #1E2A44;  --status-retired-text: #C9D0E2;
+
+  --success: #2DBFAE;  --success-tint: #0F3B38;  --success-text: #7FE0D4;
+  --warning: #E3B341;  --warning-tint: #3D2F12;  --warning-text: #F5D38A;
+  --warning-callout: #2A2210; --warning-border: #5C4719;
+  --danger: #F07A4A;   --danger-tint: #3F1D10;   --danger-text: #F9B08F;
+  --critical-tint: #45161A; --critical-text: #F59A94;
+
+  --sidebar: #0E1729;
+  --sidebar-foreground: #B8C0D6;
+  --sidebar-primary: #E8ECF7;
+  --sidebar-primary-foreground: #0B1324;
+  --sidebar-accent: #1E2A44;
+  --sidebar-accent-foreground: #E8ECF7;
+  --sidebar-border: #1F2A45;
+  --sidebar-ring: #959DE6;
+
+  --chart-1: #959DE6;
+  --chart-2: #2DBFAE;
+  --chart-3: #E3B341;
+  --chart-4: #F07A4A;
+  --chart-5: #8A93AB;
+  --chart-grid: #1A2540;
+  --chart-area: #232E57;
+
+  --shadow-popover: 0 8px 24px -6px rgb(0 0 0 / 0.5);
+  --shadow-modal: 0 24px 60px -12px rgb(0 0 0 / 0.6);
+  --shadow-toast: 0 12px 32px -8px rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-ink: var(--ink);
+  --color-lunar: var(--lunar);
+  --color-sunken: var(--surface-sunken);
+  --color-divider: var(--divider);
+  --color-body-strong: var(--text-strong-body);
+  --color-body: var(--text-secondary);
+
+  --color-pool: var(--status-pool);           --color-pool-tint: var(--status-pool-tint);           --color-pool-text: var(--status-pool-text);
+  --color-assigned: var(--status-assigned);   --color-assigned-tint: var(--status-assigned-tint);   --color-assigned-text: var(--status-assigned-text);
+  --color-repair: var(--status-repair);       --color-repair-tint: var(--status-repair-tint);       --color-repair-text: var(--status-repair-text);
+  --color-retired: var(--status-retired);     --color-retired-tint: var(--status-retired-tint);     --color-retired-text: var(--status-retired-text);
+
+  --color-success: var(--success);  --color-success-tint: var(--success-tint);  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);  --color-warning-tint: var(--warning-tint);  --color-warning-text: var(--warning-text);
+  --color-warning-callout: var(--warning-callout); --color-warning-border: var(--warning-border);
+  --color-danger: var(--danger);    --color-danger-tint: var(--danger-tint);    --color-danger-text: var(--danger-text);
+  --color-critical-tint: var(--critical-tint); --color-critical-text: var(--critical-text);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-area: var(--chart-area);
+
+  --radius-xs: 4px;
+  --radius-sm: calc(var(--radius) - 2px);   /* 8  inputs, buttons, nav items */
+  --radius-md: var(--radius);               /* 10 inner tiles */
+  --radius-lg: calc(var(--radius) + 2px);   /* 12 callouts, bubbles */
+  --radius-xl: calc(var(--radius) + 6px);   /* 16 cards */
+  --radius-2xl: calc(var(--radius) + 10px); /* 20 modals, hero panels */
+
+  --shadow-popover: var(--shadow-popover);
+  --shadow-modal: var(--shadow-modal);
+  --shadow-toast: var(--shadow-toast);
+
+  --text-overline: 11px;
+  --text-overline--line-height: 14px;
+  --text-overline--letter-spacing: 0;
+  --text-overline--font-weight: 600;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 19px;
+  --text-body: 14px;
+  --text-body--line-height: 21px;
+  --text-section: 15px;
+  --text-section--line-height: 22px;
+  --text-section--font-weight: 600;
+  --text-entity: 20px;
+  --text-entity--line-height: 26px;
+  --text-page: 22px;
+  --text-page--line-height: 28px;
+  --text-kpi: 28px;
+  --text-kpi--line-height: 32px;
+
+  --ease-ownure: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { @apply bg-background text-foreground font-sans text-body; font-feature-settings: "cv11", "ss01"; }
+  h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  a { color: var(--brand); } a:hover { color: var(--brand-hover); }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+/* Small helpers used across screens */
+@utility kpi { font-family: var(--font-display); font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }

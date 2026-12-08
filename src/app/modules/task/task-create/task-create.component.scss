@@ -1,0 +1,53 @@
+.task-create-form {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 720px;
+}
+
+.task-linked-preview {
+  margin-bottom: 4px;
+}
+
+.task-create-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.task-deadline-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .ow-input {
+    flex: 1;
+    min-width: 140px;
+  }
+}
+
+.task-checklist-lines {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-checklist-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.task-create-actions {
+  padding-top: 8px;
+}
+
+@media (max-width: 560px) {
+  .task-create-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

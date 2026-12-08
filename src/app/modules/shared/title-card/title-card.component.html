@@ -1,9 +1,7 @@
-<div class="metric">
-  <div class="metric-top">
-    <span class="metric-label">{{ title }}</span>
-    <span class="metric-badge" *ngIf="icon" [ngClass]="color">
-      <mat-icon [svgIcon]="icon"></mat-icon>
-    </span>
+<div class="ow-stat" [class.ow-stat--warning]="tone === 'warning'">
+  <div class="flex items-center justify-between gap-2">
+    <span class="uppercase caption font-semibold">{{ title }}</span>
+    <mat-icon *ngIf="icon" class="ow-title-card-icon" [svgIcon]="icon" aria-hidden="true"></mat-icon>
   </div>
-  <div class="metric-value" [ngClass]="color">{{ value ?? 0 }}</div>
+  <span class="ow-stat-value tabular">{{ value ?? 0 }}</span>
 </div>

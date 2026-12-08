@@ -7,7 +7,7 @@ import { isValid, isFuture, formatDistanceToNow } from "date-fns";
 import { Router } from "@angular/router";
 import { BasicService } from "src/app/core/basic/basic.service";
 import { MatSnackBar } from "@angular/material/snack-bar";
-import { RikielConfirmationService } from "src/app/custom/confirmation/confirmation.service";
+import { OwnureConfirmationService } from "src/app/custom/confirmation/confirmation.service";
 import { Observable, of, Subject } from "rxjs";
 import { switchMap, takeUntil } from "rxjs/operators";
 import { AccessType, ModuleTypes } from "src/app/core/auth/permission.types";
@@ -31,7 +31,7 @@ export class AssetShortDetailComponent implements OnInit, OnDestroy
       private router: Router,
       private _basicService: BasicService,
       private _snackBar: MatSnackBar,
-      private _confirmationService: RikielConfirmationService,
+      private _confirmationService: OwnureConfirmationService,
       private _permissionService: PermissionService
    ) { }
 

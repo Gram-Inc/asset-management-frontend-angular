@@ -16,7 +16,7 @@ export interface ITicket
    createdAt?: string;
    updatedAt?: string;
    closingDescription?: string;
-   assetId?: string;
+   assetId?: string | Partial<{ _id?: string; assetCode?: string; name?: string; category?: string }>;
    subject?: string;
 }
 export interface ICallesAttenedByUser

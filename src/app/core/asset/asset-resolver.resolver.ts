@@ -18,10 +18,11 @@ export class AssetResolver implements Resolve<any> {
       this._assetService.clrAst();
       const expiring = route.queryParamMap.get("expiring") === "true";
       const expired = route.queryParamMap.get("expired") === "true";
+      const q = route.queryParamMap.get("q") || "";
       if (!expiring && !expired) {
-         return this._assetService.getAssets();
+         return this._assetService.getAssets(1, 10, q);
       }
-      return this._assetService.getAssets(1, 10, "", "", "", "desc", "name", {
+      return this._assetService.getAssets(1, 10, q, "", "", "desc", "name", {
          expiring,
          expired,
          expiringIn: Number(route.queryParamMap.get("expiringIn")) || 30,

@@ -1,8 +1,9 @@
-<div class="p-8 text-xs">
-   <div class="ops-surface px-4 py-5 sm:p-6 flex-1 min-w-0 mb-4">
-      <h2 class="text-xl font-semibold leading-7 text-[#111827] sm:truncate">
-         {{ asset == null ? "Create" : "Update" }} Asset
-      </h2>
+<div class="ow-page">
+   <div class="ow-page-header">
+      <div class="min-w-0">
+         <h2 class="entity-title">{{ asset == null ? "Create asset" : "Update asset" }}</h2>
+         <p class="caption">Step through type, specifications, warranty, and cost</p>
+      </div>
    </div>
 </div>
 
@@ -12,7 +13,7 @@
       <ng-template matStepLabel>Asset Type</ng-template>
       <ng-template matStepContent>
          <!-- Asset Type -->
-         <div class="ops-surface px-4 py-5 sm:p-6 text-xs mb-3">
+         <div class="ow-card px-4 py-5 sm:p-6 text-xs mb-3">
             <div class="grid grid-cols-4 gap-x-6">
                <!-- Asset Name -->
                <mat-form-field class="col-span-3">
@@ -73,9 +74,30 @@
                         }}</mat-option>
                   </mat-select>
                </mat-form-field>
+
+               <!-- Asset purchase date (for depreciation) -->
+               <mat-form-field class="col-span-2">
+                  <mat-label>Purchase date</mat-label>
+                  <input matInput [matDatepicker]="assetPurchaseDate" formControlName="purchaseDate" />
+                  <mat-datepicker-toggle matSuffix [for]="assetPurchaseDate"></mat-datepicker-toggle>
+                  <mat-datepicker #assetPurchaseDate></mat-datepicker>
+               </mat-form-field>
+
+               <!-- Purchase cost (INR) -->
+               <mat-form-field class="col-span-2">
+                  <mat-label>Purchase cost (INR)</mat-label>
+                  <input matInput type="number" min="0" formControlName="purchaseCost" />
+               </mat-form-field>
+
+               <!-- Useful life -->
+               <mat-form-field class="col-span-2">
+                  <mat-label>Useful life (months)</mat-label>
+                  <input matInput type="number" min="1" max="600" formControlName="usefulLifeMonths" />
+                  <mat-hint>Straight-line book value uses this period</mat-hint>
+               </mat-form-field>
             </div>
          </div>
-         <button mat-stroked-button color="primary" class="mx-2" (click)="goForward('asset', stepper)">
+         <button type="button" class="ow-btn ow-btn--primary ow-btn--sm mx-6 mb-4" (click)="goForward('asset', stepper)">
             Next
          </button>
       </ng-template>
@@ -89,7 +111,7 @@
       <mat-step [stepControl]="assetForm.get(assetForm.get('type').value)['os']">
          <ng-template matStepLabel>System Information</ng-template>
          <ng-template matStepContent>
-            <div class="ops-surface px-4 py-5 sm:p-6 text-xs mb-3">
+            <div class="ow-card px-4 py-5 sm:p-6 text-xs mb-3">
                <div class="grid grid-cols-4 gap-x-6">
                   <!-- system -->
                   <ng-container formGroupName="system">
@@ -169,7 +191,7 @@
       <mat-step [stepControl]="assetForm.get(assetForm.get('type').value)['diskLayout']">
          <ng-template matStepLabel>Memory / Disk Information</ng-template>
          <ng-template matStepContent>
-            <div class="ops-surface px-4 py-5 sm:p-6 text-xs mb-3">
+            <div class="ow-card px-4 py-5 sm:p-6 text-xs mb-3">
                <div class="grid grid-cols-4 gap-x-6">
                   <!-- processor -->
                   <ng-container formGroupName="cpu">
@@ -256,7 +278,7 @@
       <mat-step [stepControl]="assetForm.get('other')">
          <ng-template matStepLabel>Asset Details</ng-template>
          <ng-template matStepContent>
-            <div class="ops-surface px-4 py-5 sm:p-6 text-xs mb-3">
+            <div class="ow-card px-4 py-5 sm:p-6 text-xs mb-3">
                <div class="grid grid-cols-4 gap-x-6">
                   <!-- Brand -->
                   <mat-form-field class="col-span-2">
@@ -290,7 +312,7 @@
    <mat-step [stepControl]="assetForm.get('warranty')['controls']">
       <ng-template matStepLabel>Warranty Information</ng-template>
       <ng-template matStepContent>
-         <div class="ops-surface px-4 py-5 sm:p-6 text-xs mb-3">
+         <div class="ow-card px-4 py-5 sm:p-6 text-xs mb-3">
             <div class="grid grid-cols-4 gap-x-6">
                <!-- Warranty -->
                <ng-container formArrayName="warranty"

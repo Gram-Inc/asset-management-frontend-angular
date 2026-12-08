@@ -1,125 +1,151 @@
-.sign-in-page {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.ow-signin {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   min-height: 100vh;
   width: 100%;
-  padding: 32px 16px;
-  background: #f6f7f9;
-  color: #111827;
-  box-sizing: border-box;
+  background: var(--background);
+  color: var(--foreground);
 }
 
-.sign-in-card {
+.ow-signin-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 40px 48px;
+  background: var(--night);
+  color: var(--night-foreground);
+
+  .display-lg {
+    max-width: 440px;
+    margin: 0 0 24px;
+    color: var(--night-foreground);
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--night-body);
+
+    mat-icon {
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      color: var(--brand-on-dark);
+    }
+
+    mat-icon ::ng-deep svg {
+      stroke-width: 2.4;
+    }
+  }
+}
+
+.ow-signin-phases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 12px;
+  color: var(--night-body);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.ow-signin-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 40px 24px;
+}
+
+.ow-signin-card {
   width: 100%;
   max-width: 400px;
   padding: 32px 28px;
-  background: #fff;
-  border: 1px solid #f0f1f4;
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 20px;
-  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.04);
+
+  .page-title {
+    margin: 20px 0 4px;
+  }
 }
 
-.sign-in-title {
-  margin-top: 20px;
-  font-size: 1.5rem;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-  color: #111827;
+.ow-signin-mark {
+  display: none;
 }
 
-.sign-in-sub {
+.ow-signin-sub {
+  margin: 0 0 24px;
+}
+
+.ow-signin-form {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px;
-  margin-top: 6px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #6b7280;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.sign-in-sub a {
-  color: #111827;
-  text-decoration: none;
-  font-weight: 600;
-}
+.ow-signin-password {
+  position: relative;
 
-.sign-in-sub a:hover {
-  text-decoration: underline;
-}
-
-.sign-in-form {
-  margin-top: 28px;
-}
-
-.sign-in-remember {
-  margin-top: 4px;
-  margin-bottom: 4px;
-}
-
-.sign-in-submit {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  margin-top: 20px;
-  min-height: 44px;
-  padding: 10px 16px;
-  border: 0;
-  border-radius: 12px;
-  background: #111827;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.sign-in-submit:hover:not(:disabled) {
-  background: #1f2937;
-}
-
-.sign-in-submit:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.18);
-}
-
-.sign-in-submit:disabled {
-  opacity: 0.7;
-  cursor: default;
-}
-
-.sign-in-spinner {
-  display: inline-block;
-}
-
-.sign-in-spinner circle {
-  stroke: #fff !important;
-}
-
-.sign-in-card .mat-form-field {
-  margin-bottom: 4px;
-}
-
-.sign-in-card .mat-checkbox-checked.mat-primary .mat-checkbox-background,
-.sign-in-card .mat-checkbox-indeterminate.mat-primary .mat-checkbox-background {
-  background-color: #111827 !important;
-}
-
-.sign-in-card .mat-checkbox-checked.mat-primary .mat-checkbox-frame,
-.sign-in-card .mat-checkbox:not(.mat-checkbox-disabled).mat-primary .mat-checkbox-ripple .mat-ripple-element {
-  border-color: #111827;
-}
-
-@media (max-width: 480px) {
-  .sign-in-page {
-    padding: 20px 12px;
-    align-items: flex-start;
+  .ow-input {
+    padding-right: 44px;
   }
 
-  .sign-in-card {
-    padding: 24px 20px;
+  .ow-icon-btn {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.ow-signin-submit {
+  width: 100%;
+  margin-top: 4px;
+
+  ::ng-deep .mat-progress-spinner circle {
+    stroke: var(--primary-foreground) !important;
+  }
+}
+
+.ow-signin-alt {
+  margin: 20px 0 0;
+  text-align: center;
+}
+
+.ow-signin-foot {
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .ow-signin {
+    grid-template-columns: 1fr;
+  }
+
+  .ow-signin-hero {
+    display: none;
+  }
+
+  .ow-signin-mark {
+    display: block;
   }
 }

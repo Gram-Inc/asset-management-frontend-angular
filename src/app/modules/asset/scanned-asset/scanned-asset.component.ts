@@ -5,7 +5,7 @@ import { takeUntil } from "rxjs/operators";
 import { IAsset, IPagination } from "src/app/core/asset/asset.types";
 import { ScannedAssetService } from "src/app/core/asset/scannedAsset/scanned-asset.service";
 import { MatSnackBar } from "@angular/material/snack-bar";
-import { RikielConfirmationService } from "src/app/custom/confirmation/confirmation.service";
+import { OwnureConfirmationService } from "src/app/custom/confirmation/confirmation.service";
 import { IScannedAsset } from "src/app/core/asset/scannedAsset/scanned-asset.types";
 import { MatDialog } from "@angular/material/dialog";
 import { MoveConfirmationComponent } from "./move-confirmation/move-confirmation.component";
@@ -34,7 +34,7 @@ export class ScannedAssetComponent implements OnInit, OnDestroy {
   constructor(
     private _scannedAssetService: ScannedAssetService,
     private _snackBar: MatSnackBar,
-    private _rikConfirmationService: RikielConfirmationService,
+    private _ownureConfirmationService: OwnureConfirmationService,
     private _dialog: MatDialog
   ) {}
 
@@ -54,7 +54,7 @@ export class ScannedAssetComponent implements OnInit, OnDestroy {
   addToPool(assetId: string) {
     //Show Dialog for type
     this._dialog
-      .open(MoveConfirmationComponent)
+      .open(MoveConfirmationComponent, { panelClass: "ow-dialog-panel" })
       .afterClosed()
       .subscribe((result) => {
         //Move Asset to Pool
@@ -66,7 +66,7 @@ export class ScannedAssetComponent implements OnInit, OnDestroy {
       });
   }
   remove(assetId: string) {
-    this._rikConfirmationService
+    this._ownureConfirmationService
       .open({
         dismissible: true,
         title: "Alert !",

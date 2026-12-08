@@ -2,6 +2,7 @@ import { NgModule } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { NotFoundComponent } from "./not-found.component";
 import { RouterModule, Routes } from "@angular/router";
+import { SharedModule } from "../../shared/shared.module";
 
 const notFoundRoutes: Routes = [
   {
@@ -12,6 +13,6 @@ const notFoundRoutes: Routes = [
 
 @NgModule({
   declarations: [NotFoundComponent],
-  imports: [CommonModule, RouterModule.forChild(notFoundRoutes)],
+  imports: [CommonModule, RouterModule.forChild(notFoundRoutes), SharedModule],
 })
 export class NotFoundModule {}

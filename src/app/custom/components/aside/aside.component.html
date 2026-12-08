@@ -1,6 +1,8 @@
 <a class="side-link" [routerLink]="isDisabled ? null : [routerString]" [class.active]="active"
-    [class.is-disabled]="isDisabled" [matTooltip]="name" [matTooltipDisabled]="!showTip" matTooltipPosition="right"
-    (click)="isDisabled && $event.preventDefault()">
+    [class.is-disabled]="isDisabled" [matTooltip]="badge ? name + ' · ' + badge : name" [matTooltipDisabled]="!showTip"
+    matTooltipPosition="right" [attr.aria-current]="active ? 'page' : null"
+    [attr.aria-label]="badge ? name + ', ' + badge + ' open' : name" (click)="isDisabled && $event.preventDefault()">
     <mat-icon *ngIf="svgIcon" [svgIcon]="svgIcon"></mat-icon>
     <span>{{ name }}</span>
+    <b *ngIf="badge" class="side-badge" aria-hidden="true">{{ badge > 99 ? '99+' : badge }}</b>
 </a>

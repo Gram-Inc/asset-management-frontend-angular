@@ -1,0 +1,89 @@
+<div class="ow-page task-create">
+   <div class="ow-page-header">
+      <div class="min-w-0">
+         <h2 class="entity-title">New task</h2>
+         <p class="caption">Assign work, set a deadline, and optionally link an asset, ticket, or access request.</p>
+      </div>
+      <div class="ow-toolbar">
+         <button type="button" class="ow-btn ow-btn--secondary" (click)="cancel()">Cancel</button>
+      </div>
+   </div>
+
+   <form class="ow-card task-create-form" [formGroup]="form" (ngSubmit)="submit()">
+      <ow-linked-strip
+         *ngIf="linkedPreview"
+         class="task-linked-preview"
+         [icon]="linkedPreview.icon"
+         [title]="linkedPreview.title"
+         [caption]="linkedPreview.caption"
+         [link]="linkedPreview.link"
+         [actionLabel]="linkedPreview.actionLabel"
+      ></ow-linked-strip>
+
+      <div class="ow-field">
+         <label class="ow-label" for="task-title">Title</label>
+         <input id="task-title" class="ow-input" formControlName="title" autocomplete="off" [attr.maxlength]="titleMax" />
+         <span class="ow-field-error" *ngIf="form.get('title').touched && form.get('title').hasError('required')">Enter a title.</span>
+         <span class="ow-field-error" *ngIf="form.get('title').hasError('maxlength')">Title must be {{ titleMax }} characters or fewer.</span>
+      </div>
+
+      <div class="ow-field">
+         <label class="ow-label" for="task-description">Description</label>
+         <textarea id="task-description" class="ow-textarea" rows="4" formControlName="description" [attr.maxlength]="descriptionMax"></textarea>
+         <span class="ow-field-error" *ngIf="form.get('description').hasError('maxlength')">Description must be {{ descriptionMax }} characters or fewer.</span>
+      </div>
+
+      <div class="task-create-grid">
+         <div class="ow-field">
+            <label class="ow-label" for="task-priority">Priority</label>
+            <select id="task-priority" class="ow-select" formControlName="priority">
+               <option *ngFor="let p of priorities" [value]="p.value">{{ p.label }}</option>
+            </select>
+         </div>
+         <div class="ow-field">
+            <label class="ow-label" for="task-deadline-date">Deadline</label>
+            <div class="task-deadline-row">
+               <input id="task-deadline-date" class="ow-input" type="date" formControlName="deadlineDate" />
+               <input id="task-deadline-time" class="ow-input" type="time" formControlName="deadlineTime" aria-label="Deadline time (optional)" />
+            </div>
+            <p class="caption">Leave time empty to keep the due date open all day.</p>
+         </div>
+      </div>
+
+      <div class="ow-field">
+         <label class="ow-label" for="task-assignees">Assignees</label>
+         <task-assignee-picker inputId="task-assignees" [(selected)]="assignees"></task-assignee-picker>
+      </div>
+
+      <div class="ow-field">
+         <span class="ow-label">Checklist</span>
+         <ul class="task-checklist-lines">
+            <li *ngFor="let line of checklistLines; let i = index" class="task-checklist-line">
+               <label class="sr-only" [attr.for]="'check-line-' + i">Checklist item {{ i + 1 }}</label>
+               <input
+                  [id]="'check-line-' + i"
+                  class="ow-input"
+                  type="text"
+                  [(ngModel)]="checklistLines[i]"
+                  [ngModelOptions]="{ standalone: true }"
+                  [attr.maxlength]="checklistMax"
+                  placeholder="Describe this step"
+               />
+               <button type="button" class="ow-icon-btn" aria-label="Remove checklist item" (click)="removeChecklistLine(i)">
+                  <mat-icon svgIcon="lucide:x"></mat-icon>
+               </button>
+            </li>
+         </ul>
+         <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="addChecklistLine()">
+            <mat-icon svgIcon="lucide:plus"></mat-icon>
+            Add line
+         </button>
+      </div>
+
+      <div class="task-create-actions">
+         <button type="submit" class="ow-btn ow-btn--primary" [disabled]="submitting">
+            {{ submitting ? "Creating…" : "Create task" }}
+         </button>
+      </div>
+   </form>
+</div>

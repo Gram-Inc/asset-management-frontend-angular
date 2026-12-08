@@ -1,17 +1,10 @@
-<div class="relative m-3">
-  <div
-    class="
-      absolute
-      h-full
-      w-full
-      hover:bg-orange-200
-      border-2 border-gray-200
-      hover:bg-opacity-30 hover:border-orange-500
-      rounded-lg
-      cursor-pointer
-    "
-    matTooltip="Print QR"
+<div class="ow-qr-tile">
+  <button
+    type="button"
+    class="ow-qr-hit"
+    matTooltip="Print QR label"
+    aria-label="Print QR label"
     (click)="printQR()"
-  ></div>
-  <img [src]="src" height="116px !important" width="116px !important" />
+  ></button>
+  <img [src]="src" width="116" height="116" alt="" />
 </div>

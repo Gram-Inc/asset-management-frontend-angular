@@ -53,9 +53,6 @@ export class EditUAMResolver implements Resolve<any> {
                     // Asset with ID not found
                     (error) =>
                     {
-                        // Log the error
-                        console.error(error);
-
                         // Get the parent url
                         const parentUrl = state.url.split("/").slice(0, -1).join("/");
 

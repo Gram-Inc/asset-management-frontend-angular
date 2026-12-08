@@ -301,6 +301,19 @@ export class AuthService
       );
    }
 
+   // Tasks: everyone signed in sees their own to-dos; the permission widens what they can do
+   checkTask(): Observable<boolean>
+   {
+      return this._userService.user$.pipe(switchMap((value) => of(!!value)));
+   }
+
+   hasPermission(permission: string): Observable<boolean>
+   {
+      return this._userService.user$.pipe(
+         switchMap((value) => of(!!value && (value.role === "level1" || (value.permissions || []).some((p) => String(p) === permission))))
+      );
+   }
+
    // Check for accessing Setting Section
    checkSetting(): Observable<boolean>
    {

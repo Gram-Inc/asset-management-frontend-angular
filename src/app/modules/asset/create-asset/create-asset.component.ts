@@ -21,16 +21,6 @@ import { IVendor } from "src/app/core/vendor/vendor.types";
 @Component({
    selector: "app-create-asset",
    templateUrl: "./create-asset.component.html",
-   styles: [
-      /* language=SCSS */
-      `
-      .fuse-confirmation-dialog-panel {
-        .mat-dialog-container {
-          padding: 0 !important;
-        }
-      }
-    `,
-   ],
    providers: [
       {
          provide: STEPPER_GLOBAL_OPTIONS,
@@ -107,6 +97,9 @@ export class CreateAssetComponent implements OnInit, OnDestroy
          type: ["laptop", [Validators.required]], // Set the Value as its KEYVALUE PAIR
          vendorId: [null],
          category: [null, [Validators.required]],
+         purchaseDate: [null],
+         purchaseCost: [null, [Validators.min(0)]],
+         usefulLifeMonths: [36, [Validators.min(1), Validators.max(600)]],
          warranty: this._formBuilder.array([]),
          branch: [null, [Validators.required]],
       });

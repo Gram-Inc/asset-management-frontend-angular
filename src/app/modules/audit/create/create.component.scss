@@ -1,0 +1,29 @@
+.create-audit-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.create-audit-wide {
+  grid-column: 1 / -1;
+}
+
+.create-audit-multiselect {
+  min-height: 140px;
+}
+
+.create-audit-hint {
+  margin-top: 6px;
+}
+
+.create-audit-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+@media (max-width: 640px) {
+  .create-audit-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

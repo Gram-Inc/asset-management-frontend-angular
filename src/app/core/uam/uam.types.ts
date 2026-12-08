@@ -9,6 +9,10 @@ export interface IUAM
    requestTypeAction?: RequestTypeActionUAM;
    uamNo?: string;
    uamNumber?: string;
+   transaction?: IUAMTransaction[];
+   assignedTo?: string | IUser | null;
+   isAssignedToIT?: boolean;
+   updatedAt?: string;
    priority?: "low" | "medium" | "high";
    uamType?: "windows" | "application";
    userInformation?: IUserInformationUAM;
@@ -130,4 +134,13 @@ export enum UserSystemDataUAM
    "NotRequired" = "NotRequired",
    "Archive" = "Archive",
    "Handover" = "Handover",
+}
+
+export interface IUAMTransaction
+{
+   _id?: string;
+   user?: string | IUser;
+   createdAt?: string;
+   action?: string;
+   note?: string;
 }

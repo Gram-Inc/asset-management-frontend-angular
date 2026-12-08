@@ -12,7 +12,8 @@ import
    ViewChild,
 } from "@angular/core";
 import { MatDrawer, MatDrawerContainer, MatDrawerMode } from "@angular/material/sidenav";
-import { ActivatedRoute, NavigationEnd, Router } from "@angular/router";
+import { Title } from "@angular/platform-browser";
+import { NavigationEnd, Router } from "@angular/router";
 import { Observable, of, Subject } from "rxjs";
 import { filter, switchMap, takeUntil } from "rxjs/operators";
 import { AuthService } from "../core/auth/auth.service";
@@ -21,6 +22,8 @@ import { AccessType, ModuleTypes } from "../core/auth/permission.types";
 import { SideNavService } from "../core/side-nav/side-nav.service";
 import { UserService } from "../core/user/user.service";
 import { IUser } from "../core/user/user.types";
+import { IAppNotification, NotificationService } from "../core/notification/notification.service";
+import { ThemeService } from "../core/theme/theme.service";
 
 @Component({
    selector: "layout",
@@ -32,11 +35,17 @@ export class LayoutComponent implements OnInit, OnDestroy, AfterViewInit, OnChan
    user$: Observable<IUser> = undefined;
    mode: MatDrawerMode = "side";
    pageTitle = "Overview";
+   searchText = "";
    navExpanded = false;
    assetMenuOpen = false;
    uamMenuOpen = false;
    @ViewChild("drawer") public drawer: MatDrawer;
    @ViewChild(MatDrawerContainer) private drawerContainer: MatDrawerContainer;
+
+   readonly isDark$: Observable<boolean>;
+   readonly unreadCount$: Observable<number>;
+   readonly notifications$: Observable<IAppNotification[]>;
+   readonly openTodoCount$: Observable<number>;
 
    private _unsubscribeAll: Subject<any> = new Subject<any>();
    constructor(
@@ -45,8 +54,17 @@ export class LayoutComponent implements OnInit, OnDestroy, AfterViewInit, OnChan
       private _modeService: SideNavService,
       private _router: Router,
       private _authService: AuthService,
-      private _permissionService: PermissionService
-   ) { }
+      private _permissionService: PermissionService,
+      private _notifications: NotificationService,
+      private _title: Title,
+      themeService: ThemeService
+   )
+   {
+      this.isDark$ = themeService.isDark$;
+      this.unreadCount$ = _notifications.unreadCount$;
+      this.notifications$ = _notifications.items$;
+      this.openTodoCount$ = _notifications.openTodoCount$;
+   }
    //c
    ngOnChanges(changes: SimpleChanges): void
    {
@@ -76,12 +94,18 @@ export class LayoutComponent implements OnInit, OnDestroy, AfterViewInit, OnChan
       //   this.user = user;
       // });
       this.user$ = this._userService.user$;
+      this._userService.user$.pipe(takeUntil(this._unsubscribeAll)).subscribe((user) =>
+      {
+         if (user?._id) this._notifications.start(user._id);
+         else this._notifications.stop();
+      });
       this.navExpanded = localStorage.getItem("ah-nav-expanded") === "1";
       this.setPageTitle(this._router.url);
       this.applyDrawerMode();
    }
    ngOnDestroy()
    {
+      this._notifications.stop();
       this._unsubscribeAll.next();
       this._unsubscribeAll.complete();
    }
@@ -106,7 +130,7 @@ export class LayoutComponent implements OnInit, OnDestroy, AfterViewInit, OnChan
 
    private applyDrawerMode(): void
    {
-      const narrow = window.innerWidth < 960;
+      const narrow = window.innerWidth < 1024;
       this.mode = narrow ? "over" : "side";
       if (!this.drawer) return;
       this.drawer.mode = this.mode;
@@ -145,6 +169,24 @@ export class LayoutComponent implements OnInit, OnDestroy, AfterViewInit, OnChan
       requestAnimationFrame(() => this.drawerContainer?.updateContentMargins());
    }
 
+   search(event: Event): void
+   {
+      event.preventDefault();
+      const q = (this.searchText || "").trim();
+      this._router.navigate(["/asset"], { queryParams: q ? { q } : {} });
+   }
+
+   openNotification(n: IAppNotification): void
+   {
+      this._notifications.markRead(n);
+      if (n.link) this._router.navigateByUrl(n.link);
+   }
+
+   markAllRead(): void
+   {
+      this._notifications.markAllRead();
+   }
+
    sectionActive(prefix: string): boolean
    {
       const path = this.currentPath();
@@ -178,20 +220,29 @@ export class LayoutComponent implements OnInit, OnDestroy, AfterViewInit, OnChan
       const path = (url || "").split("?")[0].split("#")[0];
       if (path.startsWith("/asset")) this.assetMenuOpen = true;
       if (path.startsWith("/uam")) this.uamMenuOpen = true;
-      if (path.startsWith("/dashboard")) this.pageTitle = "Overview";
-      else if (path.startsWith("/home")) this.pageTitle = "Home";
+      if (path.startsWith("/dashboard") || path.startsWith("/home")) this.pageTitle = "Overview";
       else if (path.startsWith("/asset/scanned")) this.pageTitle = "Scanned";
+      else if (path.startsWith("/asset/create")) this.pageTitle = "New asset";
       else if (path.startsWith("/asset")) this.pageTitle = "Assets";
+      else if (path.startsWith("/ticket/create")) this.pageTitle = "New ticket";
       else if (path.startsWith("/ticket")) this.pageTitle = "Tickets";
+      else if (path.startsWith("/task/create")) this.pageTitle = "New task";
+      else if (path.startsWith("/task")) this.pageTitle = "Tasks";
       else if (path.startsWith("/uam/create")) this.pageTitle = "New request";
       else if (path.startsWith("/uam")) this.pageTitle = "Access";
-      else if (path.startsWith("/audit")) this.pageTitle = "Audit";
+      else if (path.includes("/scan") && path.startsWith("/audit")) this.pageTitle = "Scan assets";
+      else if (path.startsWith("/audit")) this.pageTitle = "Audits";
       else if (path.startsWith("/user")) this.pageTitle = "People";
       else if (path.startsWith("/vendor")) this.pageTitle = "Vendors";
-      else if (path.startsWith("/branch")) this.pageTitle = "Branches";
+      else if (path.startsWith("/branch")) this.pageTitle = "Offices";
       else if (path.startsWith("/department")) this.pageTitle = "Departments";
       else if (path.startsWith("/report")) this.pageTitle = "Reports";
-      else this.pageTitle = "Asset Hub";
+      else if (path.startsWith("/sign-in")) this.pageTitle = "Sign in";
+      else if (path.startsWith("/not-found")) this.pageTitle = "Page not found";
+      else if (path.startsWith("/unauthorized")) this.pageTitle = "No access";
+      else this.pageTitle = "";
+      this._title.setTitle(this.pageTitle ? `${this.pageTitle} · Ownure` : "Ownure");
+      if (!this.pageTitle) this.pageTitle = "Overview";
       this._changeDetectorRef.markForCheck();
    }
 

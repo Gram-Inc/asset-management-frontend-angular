@@ -1,93 +1,104 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  Input,
-  OnDestroy,
-  OnInit,
-  ViewEncapsulation,
-} from "@angular/core";
+import { ChangeDetectorRef, Component, HostListener, Input, OnDestroy, OnInit, ViewEncapsulation } from "@angular/core";
 import { Router } from "@angular/router";
 import { BooleanInput } from "@angular/cdk/coercion";
-import { Subject } from "rxjs";
+import { Observable, Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
 import { IUser } from "src/app/core/user/user.types";
 import { UserService } from "src/app/core/user/user.service";
+import { ThemeMode, ThemeService } from "src/app/core/theme/theme.service";
+import { NotificationSoundService } from "src/app/core/notification/notification-sound.service";
 
 @Component({
-  selector: "user",
-  templateUrl: "./user.component.html",
-  encapsulation: ViewEncapsulation.None,
-  exportAs: "user",
+   selector: "user",
+   templateUrl: "./user.component.html",
+   encapsulation: ViewEncapsulation.None,
+   exportAs: "user",
 })
-export class UserComponent implements OnInit, OnDestroy {
-  /* eslint-disable @typescript-eslint/naming-convention */
-  static ngAcceptInputType_showAvatar: BooleanInput;
-  /* eslint-enable @typescript-eslint/naming-convention */
+export class UserComponent implements OnInit, OnDestroy
+{
+   /* eslint-disable @typescript-eslint/naming-convention */
+   static ngAcceptInputType_showAvatar: BooleanInput;
+   /* eslint-enable @typescript-eslint/naming-convention */
 
-  @Input() showAvatar: boolean = true;
-  user: IUser;
+   @Input() showAvatar: boolean = true;
+   user: IUser;
+   isFullscreen = false;
+   readonly themeMode$: Observable<ThemeMode>;
+   readonly muted$: Observable<boolean>;
+   readonly themeOptions: { value: ThemeMode; label: string; icon: string }[] = [
+      { value: "light", label: "Light", icon: "lucide:sun" },
+      { value: "dark", label: "Dark", icon: "lucide:moon" },
+      { value: "system", label: "System", icon: "lucide:monitor" },
+   ];
 
-  private _unsubscribeAll: Subject<any> = new Subject<any>();
+   private _unsubscribeAll: Subject<any> = new Subject<any>();
 
-  /**
-   * Constructor
-   */
-  constructor(
-    private _changeDetectorRef: ChangeDetectorRef,
-    private _router: Router,
-    private _userService: UserService
-  ) {}
+   constructor(
+      private _changeDetectorRef: ChangeDetectorRef,
+      private _router: Router,
+      private _userService: UserService,
+      private _theme: ThemeService,
+      private _sound: NotificationSoundService
+   )
+   {
+      this.themeMode$ = _theme.mode$;
+      this.muted$ = _sound.muted$;
+   }
 
-  // -----------------------------------------------------------------------------------------------------
-  // @ Lifecycle hooks
-  // -----------------------------------------------------------------------------------------------------
+   ngOnInit(): void
+   {
+      this._userService.user$.pipe(takeUntil(this._unsubscribeAll)).subscribe((user: IUser) =>
+      {
+         if (user != null) this.user = user;
+      });
+   }
 
-  /**
-   * On init
-   */
-  ngOnInit(): void {
-    // Subscribe to user changes
-    this._userService.user$.pipe(takeUntil(this._unsubscribeAll)).subscribe((user: IUser) => {
-      if (user != null) this.user = user;
-    });
-  }
+   ngOnDestroy(): void
+   {
+      this._unsubscribeAll.next();
+      this._unsubscribeAll.complete();
+   }
 
-  /**
-   * On destroy
-   */
-  ngOnDestroy(): void {
-    // Unsubscribe from all subscriptions
-    this._unsubscribeAll.next();
-    this._unsubscribeAll.complete();
-  }
+   get fullName(): string
+   {
+      return [this.user?.firstName, this.user?.lastName].filter(Boolean).join(" ") || this.user?.email || "";
+   }
 
-  // -----------------------------------------------------------------------------------------------------
-  // @ Public methods
-  // -----------------------------------------------------------------------------------------------------
+   get roleLabel(): string
+   {
+      switch (this.user?.role)
+      {
+         case "level1": return "Admin";
+         case "level2": return "IT";
+         default: return "Member";
+      }
+   }
 
-  /**
-   * Update the user status
-   *
-   * @param status
-   */
-  updateUserStatus(status: string): void {
-    // Return if user is not available
-    if (!this.user) {
-      return;
-    }
+   setTheme(mode: ThemeMode): void
+   {
+      this._theme.setMode(mode);
+   }
 
-    // Update the user
-    // this._userService.update({
-    //     ...this.user,
-    //     status
-    // }).subscribe();
-  }
+   toggleMute(): void
+   {
+      this._sound.setMuted(!this._sound.muted);
+   }
 
-  /**
-   * Sign out
-   */
-  signOut(): void {
-    this._router.navigate(["/sign-out"]);
-  }
+   @HostListener("document:fullscreenchange")
+   onFullscreenChange(): void
+   {
+      this.isFullscreen = !!document.fullscreenElement;
+      this._changeDetectorRef.markForCheck();
+   }
+
+   toggleFullscreen(): void
+   {
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => undefined);
+      else document.documentElement.requestFullscreen?.().catch(() => undefined);
+   }
+
+   signOut(): void
+   {
+      this._router.navigate(["/sign-out"]);
+   }
 }

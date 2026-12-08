@@ -1,141 +1,124 @@
-<div class="studio" *ngIf="dashboard?.assets as assets">
-    <section class="hero">
-        <div class="hero-copy">
-            <div class="eyebrow">Fleet</div>
-            <div class="hero-num">{{ fleetTotal() }}</div>
-            <p class="hero-note">{{ warrantyBellText() }}</p>
-            <div class="stack" aria-hidden="true">
-                <span class="seg pool" [style.flex]="statusCount('IN_POOL') || 0"></span>
-                <span class="seg assigned" [style.flex]="statusCount('ASSIGNED') || 0"></span>
-                <span class="seg down" [style.flex]="statusCount('DOWN') || 0"></span>
-                <span class="seg scrap" [style.flex]="statusCount('SCRAP') || 0"></span>
-            </div>
-            <div class="legend">
-                <span><i class="dot pool"></i>In pool {{ share('IN_POOL') }}%</span>
-                <span><i class="dot assigned"></i>Assigned {{ share('ASSIGNED') }}%</span>
-                <span><i class="dot down"></i>Down {{ share('DOWN') }}%</span>
-                <span><i class="dot scrap"></i>Scrap {{ share('SCRAP') }}%</span>
-            </div>
-        </div>
-        <div class="donut-wrap">
-            <div class="donut" [style.background]="donutBackground()">
-                <div class="donut-hole">
-                    <div class="donut-pct">{{ share('ASSIGNED') }}%</div>
-                    <div class="donut-pill">Assigned</div>
-                </div>
-            </div>
-        </div>
-    </section>
+<div class="ow-page">
+  <div class="ow-page-header">
+    <div class="min-w-0">
+      <h2 class="entity-title">Dashboard</h2>
+      <p class="caption">Live fleet status across every office</p>
+    </div>
+    <button
+      type="button"
+      class="ow-btn ow-btn--ghost ow-btn--sm"
+      (click)="reload()"
+      [disabled]="loading"
+      aria-label="Refresh dashboard"
+    >
+      <mat-icon svgIcon="lucide:refresh-cw"></mat-icon>
+      Refresh
+    </button>
+  </div>
 
-    <div class="split">
-        <section class="panel">
-            <h2>Asset mix</h2>
-            <div class="mix">
-                <span class="tick pool"></span>
-                <div>
-                    <div class="mix-name">In pool</div>
-                    <div class="mix-meta">Ready to assign</div>
-                </div>
-                <div class="mix-val">{{ statusCount('IN_POOL') }}</div>
-            </div>
-            <div class="mix">
-                <span class="tick assigned"></span>
-                <div>
-                    <div class="mix-name">Assigned</div>
-                    <div class="mix-meta">With a person or desk</div>
-                </div>
-                <div class="mix-val">{{ statusCount('ASSIGNED') }}</div>
-            </div>
-            <div class="mix">
-                <span class="tick down"></span>
-                <div>
-                    <div class="mix-name">Down</div>
-                    <div class="mix-meta">In repair</div>
-                </div>
-                <div class="mix-val">{{ statusCount('DOWN') }}</div>
-            </div>
-            <div class="mix">
-                <span class="tick scrap"></span>
-                <div>
-                    <div class="mix-name">Scrap</div>
-                    <div class="mix-meta">Retired</div>
-                </div>
-                <div class="mix-val">{{ statusCount('SCRAP') }}</div>
-            </div>
-            <button type="button" class="mix mix-btn" (click)="openCoverageList('WARRANTY')">
-                <span class="tick warn"></span>
-                <div>
-                    <div class="mix-name">Warranty</div>
-                    <div class="mix-meta">Expired or due in 30 days</div>
-                </div>
-                <div class="mix-val">{{ coverageCount('WARRANTY') }}</div>
-            </button>
-            <button type="button" class="mix mix-btn" (click)="openCoverageList('AMC')">
-                <span class="tick info"></span>
-                <div>
-                    <div class="mix-name">AMC</div>
-                    <div class="mix-meta">Expired or due in 30 days</div>
-                </div>
-                <div class="mix-val">{{ coverageCount('AMC') }}</div>
-            </button>
-        </section>
+  <ow-error-state
+    *ngIf="error && !dashboard && !loading"
+    title="Couldn't load dashboard"
+    (retry)="reload()"
+  ></ow-error-state>
 
-        <section class="panel">
-            <h2>Tickets</h2>
-            <div class="ticket-grid">
-                <a class="ticket" routerLink="/ticket" *ngFor="let status of ticketStatuses">
-                    <div class="ticket-label">{{ status.label }}</div>
-                    <div class="ticket-val">{{ ticketCount(status.key) }}</div>
-                </a>
-            </div>
-        </section>
+  <div *ngIf="loading && !dashboard" class="dashboard-loading">
+    <ow-skeleton variant="rows" [count]="10"></ow-skeleton>
+  </div>
+
+  <ng-container *ngIf="dashboard && !error">
+    <div class="ow-stat-grid" [class.is-refreshing]="loading">
+      <ow-stat-tile
+        label="In pool"
+        [value]="statusCount('IN_POOL')"
+        [caption]="shareCaption('IN_POOL')"
+        icon="lucide:layers"
+        link="/asset"
+      ></ow-stat-tile>
+      <ow-stat-tile
+        label="Assigned"
+        [value]="statusCount('ASSIGNED')"
+        [caption]="shareCaption('ASSIGNED')"
+        icon="lucide:user-check"
+        link="/asset"
+      ></ow-stat-tile>
+      <ow-stat-tile
+        label="Down"
+        [value]="statusCount('DOWN')"
+        [caption]="shareCaption('DOWN')"
+        icon="lucide:triangle-alert"
+        link="/asset"
+        [warning]="statusCount('DOWN') > 0"
+      ></ow-stat-tile>
+      <ow-stat-tile
+        label="Scrap"
+        [value]="statusCount('SCRAP')"
+        [caption]="shareCaption('SCRAP')"
+        icon="lucide:archive"
+        link="/asset"
+      ></ow-stat-tile>
+      <ow-stat-tile
+        label="Open tickets"
+        [value]="openTicketTotal()"
+        [caption]="openTicketCaption()"
+        icon="lucide:ticket"
+        link="/ticket"
+        [warning]="openTicketTotal() > 0"
+      ></ow-stat-tile>
+      <ow-stat-tile
+        label="People"
+        [value]="dashboard.users?.totalUsers ?? '—'"
+        [caption]="peopleCaption()"
+        icon="lucide:users"
+        link="/user"
+      ></ow-stat-tile>
+      <ow-stat-tile
+        label="Fleet book value"
+        [value]="hasFleetValue() ? (dashboard.assets?.totalBookValue | inrCompact) : '—'"
+        [caption]="fleetValueCaption()"
+        icon="lucide:indian-rupee"
+        link="/asset"
+      ></ow-stat-tile>
     </div>
 
-    <section class="panel">
-        <h2>Coverage</h2>
-        <div *ngIf="!assets.warrantyCoverageItems?.length" class="empty">
-            No warranties or AMC contracts expired or expiring in the next 30 days
+    <section class="ow-card fleet-mix" aria-labelledby="fleet-mix-title">
+      <div class="ow-card-header">
+        <div class="min-w-0">
+          <h2 id="fleet-mix-title" class="ow-card-title">Fleet mix</h2>
+          <p class="caption">
+            <span class="tabular kpi">{{ fleetTotal() }}</span> assets · {{ totalCaption() }}
+          </p>
         </div>
-        <div class="overflow-x-auto" *ngIf="assets.warrantyCoverageItems?.length">
-            <table class="coverage-table">
-                <thead>
-                    <tr>
-                        <th>Asset</th>
-                        <th>Type</th>
-                        <th>Branch</th>
-                        <th>Coverage</th>
-                        <th>State</th>
-                        <th>Date</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr *ngFor="let item of assets.warrantyCoverageItems" [routerLink]="['/asset', item.assetId]">
-                        <td>
-                            <div class="font-medium">{{ item.assetCode || item.name }}</div>
-                            <div class="row-meta">{{ item.name }}</div>
-                        </td>
-                        <td class="capitalize">{{ item.type }}</td>
-                        <td>{{ item.branchName || '—' }}</td>
-                        <td>{{ item.coverageType === 'AMC' ? 'AMC' : 'Warranty' }}</td>
-                        <td>
-                            <span class="ops-pill"
-                                [ngClass]="item.status === 'expired' ? 'ops-pill-danger' : 'ops-pill-warn'">
-                                {{ item.status === 'expired' ? 'Expired' : 'Expires soon' }}
-                            </span>
-                        </td>
-                        <td>{{ item.endAt | date }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+      </div>
+      <ow-lifecycle-bar [counts]="dashboard.assets?.assetStatusCount || {}"></ow-lifecycle-bar>
     </section>
 
-    <div class="widgets">
-        <overall-branch-asset-detail-table [data]="dashboard.assets"></overall-branch-asset-detail-table>
-        <div class="widgets-pair">
-            <last-created-asset-table [data]="dashboard.assets"></last-created-asset-table>
-            <total-user-card [data]="dashboard.users"></total-user-card>
+    <div class="dashboard-grid">
+      <overall-branch-asset-detail-table [data]="dashboard.assets"></overall-branch-asset-detail-table>
+
+      <section class="ow-card" aria-labelledby="open-tickets-title">
+        <div class="ow-card-header">
+          <div class="min-w-0">
+            <h2 id="open-tickets-title" class="ow-card-title">Open tickets</h2>
+            <p class="caption tabular">{{ openTicketTotal() }} need attention</p>
+          </div>
+          <a class="ow-card-action" routerLink="/ticket">View all &rarr;</a>
         </div>
-        <new-joinee-status-table [data]="dashboard.users"></new-joinee-status-table>
+        <div class="ticket-status-grid">
+          <a
+            *ngFor="let status of openTicketStatuses"
+            class="ticket-status-cell"
+            routerLink="/ticket"
+            [attr.aria-label]="status + ', ' + ticketCount(status)"
+          >
+            <span class="uppercase caption font-semibold">{{ status }}</span>
+            <span class="kpi tabular">{{ ticketCount(status) }}</span>
+          </a>
+        </div>
+      </section>
+
+      <new-joinee-status-table [data]="dashboard.users"></new-joinee-status-table>
+      <my-todos-card></my-todos-card>
     </div>
+  </ng-container>
 </div>

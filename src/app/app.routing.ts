@@ -82,6 +82,11 @@ export const routes: Route[] = [
             loadChildren: () => import("./modules/ticket/ticket.module").then((x) => x.TicketModule),
          },
          {
+            path: "task",
+            canActivate: [AuthGuard],
+            loadChildren: () => import("./modules/task/task.module").then((x) => x.TaskModule),
+         },
+         {
             path: "user",
             // canLoad: [UserGuard],
             canActivate: [UserGuard],

@@ -1,19 +1,35 @@
-<div class="px-8 pt-6 pb-2">
-   <div class="flex flex-wrap items-center justify-between gap-4">
-      <div class="flex flex-wrap items-center gap-3 min-w-0 flex-1">
-         <mat-form-field class="w-56" style="font-size: small">
-            <mat-label>Search</mat-label>
-            <input matInput [formControl]="searchCtrl" />
-         </mat-form-field>
+<div class="ow-page">
+  <div class="ow-page-header">
+    <div class="min-w-0">
+      <h2 class="entity-title">Vendors</h2>
+      <p class="caption">Suppliers and service partners</p>
+    </div>
+    <div class="ow-toolbar">
+      <a class="ow-btn ow-btn--primary" [routerLink]="['create']" *ngIf="canCreate() | async">
+        <mat-icon svgIcon="lucide:plus"></mat-icon>
+        Create vendor
+      </a>
+    </div>
+  </div>
+
+  <div class="ow-card ow-card--flush">
+    <div class="vendor-list-toolbar">
+      <span class="hidden md:block">
+        <app-vendor-filter></app-vendor-filter>
+      </span>
+      <div class="ow-search vendor-list-search">
+        <mat-icon svgIcon="lucide:search" aria-hidden="true"></mat-icon>
+        <input
+          id="vendor-search"
+          class="ow-input"
+          type="search"
+          [formControl]="searchCtrl"
+          placeholder="Search vendors"
+          aria-label="Search vendors"
+        />
       </div>
-      <div class="flex items-center gap-2">
-         <button type="button"
-            class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-gray-900 hover:bg-gray-800 rounded-xl focus:outline-none"
-            [routerLink]="['create']" *ngIf="canCreate() | async">
-            <mat-icon class="-ml-1 mr-2 h-5 w-5" svgIcon="heroicons_outline:plus"></mat-icon>
-            Create
-         </button>
-      </div>
-   </div>
+    </div>
+    <hr class="ow-divider" />
+    <vendor-list></vendor-list>
+  </div>
 </div>
-<vendor-list></vendor-list>

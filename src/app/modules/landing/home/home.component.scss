@@ -1,0 +1,14 @@
+.ow-landing-home {
+  min-height: calc(100vh - 120px);
+  align-items: center;
+  justify-content: center;
+}
+
+.ow-landing-home__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 420px;
+  width: 100%;
+}

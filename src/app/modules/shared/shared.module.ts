@@ -22,6 +22,7 @@ import { TicketFilterComponent } from "./ticket-filter/ticket-filter.component";
 import { BytesToGBPipe } from "src/app/core/pipes/bytes-to-gb.pipe";
 import { AccessPillComponent } from "src/app/custom/components/access-pill/access-pill.component";
 import { MomentModule } from "ngx-moment";
+import { OwnureUiModule } from "./ui/ownure-ui.module";
 
 var sharedComp = [
    TitleCardComponent,
@@ -48,8 +49,10 @@ var sharedComp = [
       SimpleTimelineModule,
       NgApexchartsModule,
       RouterModule,
+      OwnureUiModule,
    ],
    exports: [
+      TicketFilterComponent,
       CommonModule,
       ReactiveFormsModule,
       FormsModule,
@@ -58,6 +61,7 @@ var sharedComp = [
       IconsModule,
       NgApexchartsModule,
       MomentModule,
+      OwnureUiModule,
       ...sharedComp,
    ],
 })

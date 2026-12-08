@@ -1,121 +1,115 @@
-<div class="px-6 pb-6">
-   <div class="ops-table">
-      <ng-container *ngIf="assets$ | async as assets; else noProducts">
-         <ng-container *ngIf="assets.length > 0; else noProducts">
-            <table class="min-w-full divide-y divide-gray-100">
-               <thead>
-                  <tr>
-                     <th scope="col"
-                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Asset
-                     </th>
-                     <th scope="col"
-                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        User
-                     </th>
-                     <th scope="col"
-                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Allocation Status
-                     </th>
-                     <th scope="col"
-                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Branch
-                     </th>
-                     <th scope="col" class="relative px-6 py-3">
-                        <span class="sr-only">Edit</span>
-                     </th>
-                  </tr>
-               </thead>
-               <tbody class="bg-white divide-y divide-gray-100">
-                  <ng-container *ngFor="let asset of assets; trackBy: trackByFn">
-                     <tr class="cursor-pointer" (click)="openDetail(asset)">
-                        <td class="px-6 py-4 whitespace-nowrap">
-                           <div class="flex items-center"
-                              *ngIf="asset.type =='laptop' || asset.type =='server' ||asset.type =='pc' ;else OtherAssetDes">
-                              <div>
-                                 <div class="text-sm font-medium text-[#111827]">
-                                    {{ asset[asset.type]?.system?.model }}
-                                 </div>
-                                 <div class="text-sm text-gray-500">{{ asset[asset.type]?.system?.serial }}
-                                 </div>
-                              </div>
-                           </div>
-
-                           <ng-template #OtherAssetDes>
-                              <div class="flex items-center">
-                                 <div>
-                                    <div class="text-sm font-medium text-[#111827]">
-                                       {{ asset.name}}
-                                    </div>
-                                    <div class="text-sm text-gray-500">{{ asset.sr_no }}
-                                    </div>
-                                 </div>
-                              </div>
-                           </ng-template>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                           <div class="text-sm text-blue-600 cursor-pointer hover:text-[#111827]"
-                              (click)="$event.stopPropagation(); openCurrentUser(asset)">
-                              {{ getCurrentUser(asset) }}
-                           </div>
-                           <div class="text-sm text-gray-500 cursor-pointer hover:text-[#111827]"
-                              (click)="$event.stopPropagation(); openPrevUser(asset)">
-                              {{ getPrevUser(asset) }}
-                           </div>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                           <span class="ops-pill"
-                              [ngClass]="{
-                                 'ops-pill-ok': asset.allocationStatus == 'IN_POOL',
-                                 'ops-pill-info': asset.allocationStatus == 'ASSIGNED',
-                                 'ops-pill-danger': asset.allocationStatus == 'SCRAP',
-                                 'ops-pill-warn': asset.allocationStatus == 'DOWN'
-                              }">
-                              {{ asset.allocationStatus.replace("_", " ") | titlecase }}
-                           </span>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                           {{ getBranchShortCode(asset.branch) }}
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                           <div class="inline-flex items-center gap-1">
-                              <button type="button"
-                                 class="inline-flex items-center px-2 py-1 border border-[#e8eaee] rounded-xl text-sm font-medium text-gray-500 bg-white hover:bg-[#f8f9fb] hover:text-[#111827] focus:outline-none"
-                                 (click)="$event.stopPropagation(); assignToUser(asset)"
-                                 *ngIf="canChangeStatus() | async" matTooltip="Edit Status">
-                                 <mat-icon class="h-4 w-4" svgIcon="feather:user-check"></mat-icon>
-                              </button>
-                              <button type="button"
-                                 class="inline-flex items-center px-2 py-1 border border-[#e8eaee] rounded-xl text-sm font-medium text-gray-500 bg-white hover:bg-[#f8f9fb] hover:text-[#111827] focus:outline-none"
-                                 *ngIf="canChangeStatus() | async" matTooltip="Edit"
-                                 [routerLink]="['edit', asset._id]" (click)="$event.stopPropagation()">
-                                 <mat-icon class="h-4 w-4" svgIcon="feather:edit"></mat-icon>
-                              </button>
-                              <button type="button"
-                                 class="inline-flex items-center px-2 py-1 border border-[#e8eaee] rounded-xl text-sm font-medium text-gray-500 bg-white hover:bg-[#f8f9fb] hover:text-[#111827] focus:outline-none"
-                                 matTooltip="Print QR" (click)="$event.stopPropagation(); printQR(asset)">
-                                 <mat-icon class="h-4 w-4" svgIcon="heroicons_outline:qrcode"></mat-icon>
-                              </button>
-                           </div>
-                        </td>
-                     </tr>
-                  </ng-container>
-                  <tr>
-                     <td colspan="5">
-                        <mat-paginator class="z-10 dark:bg-transparent"
-                           [ngClass]="{ 'pointer-events-none': isLoading }" [length]="pagination.totalData"
-                           [pageIndex]="pagination.page" [pageSize]="pagination.limit"
-                           [pageSizeOptions]="[5, 10, 25, 100]" [showFirstLastButtons]="true"></mat-paginator>
-                     </td>
-                  </tr>
-               </tbody>
-            </table>
-         </ng-container>
-      </ng-container>
-      <ng-template #noProducts>
-         <div class="p-10 text-sm text-center ops-muted">
-            There are no assets!
-         </div>
-      </ng-template>
-   </div>
+<div *ngIf="isLoading && !assets.length" class="p-5">
+  <ow-skeleton variant="rows" [count]="8"></ow-skeleton>
 </div>
+
+<ow-error-state
+  *ngIf="!isLoading && loadError"
+  title="Couldn't load assets"
+  (retry)="reload()"
+></ow-error-state>
+
+<ng-container *ngIf="!loadError && !(isLoading && !assets.length)">
+  <ng-container *ngIf="assets.length; else emptyState">
+    <div class="ow-table-wrap" [class.is-refreshing]="isLoading">
+      <table class="ow-table">
+        <thead>
+          <tr>
+            <th scope="col">Asset</th>
+            <th scope="col">User</th>
+            <th scope="col">Status</th>
+            <th scope="col">Office</th>
+            <th scope="col" class="num"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let asset of assets; trackBy: trackByFn" class="is-clickable" (click)="openDetail(asset)">
+            <td>
+              <span class="primary-cell">{{ getAssetTitle(asset) }}</span>
+              <span class="ow-row-meta mono">{{ getAssetSubtitle(asset) }}</span>
+            </td>
+            <td>
+              <button
+                type="button"
+                class="ow-btn ow-btn--ghost ow-btn--sm asset-user-link"
+                *ngIf="getCurrentUser(asset) !== '—'; else dashUser"
+                (click)="$event.stopPropagation(); openCurrentUser(asset)"
+              >
+                {{ getCurrentUser(asset) }}
+              </button>
+              <ng-template #dashUser><span class="caption">—</span></ng-template>
+              <span class="ow-row-meta" *ngIf="getPrevUser(asset) !== '—'">Prev: {{ getPrevUser(asset) }}</span>
+            </td>
+            <td>
+              <ow-asset-status-pill [status]="asset.allocationStatus"></ow-asset-status-pill>
+            </td>
+            <td class="whitespace-nowrap tabular">{{ getBranchShortCode(asset.branch) }}</td>
+            <td class="num whitespace-nowrap" (click)="$event.stopPropagation()">
+              <div class="asset-row-actions">
+                <button
+                  type="button"
+                  class="ow-icon-btn"
+                  *ngIf="canChangeStatus() | async"
+                  matTooltip="Change allocation"
+                  aria-label="Change allocation"
+                  (click)="assignToUser(asset)"
+                >
+                  <mat-icon svgIcon="lucide:user-check"></mat-icon>
+                </button>
+                <a
+                  class="ow-icon-btn"
+                  *ngIf="canEditAsset() | async"
+                  matTooltip="Edit asset"
+                  aria-label="Edit asset"
+                  [routerLink]="['edit', asset._id]"
+                  (click)="$event.stopPropagation()"
+                >
+                  <mat-icon svgIcon="lucide:pencil"></mat-icon>
+                </a>
+                <button
+                  type="button"
+                  class="ow-icon-btn"
+                  matTooltip="Print QR code"
+                  aria-label="Print QR code"
+                  (click)="printQR(asset)"
+                >
+                  <mat-icon svgIcon="lucide:qr-code"></mat-icon>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
+
+  <ng-template #emptyState>
+    <ow-empty-state
+      *ngIf="searchQuery; else noAssets"
+      icon="lucide:search"
+      title="No assets match this search"
+      caption="Try another term from the top bar, or clear the search."
+    ></ow-empty-state>
+    <ng-template #noAssets>
+      <ow-empty-state
+        icon="lucide:monitor"
+        title="No assets yet"
+        caption="Create an asset record or import from scanned devices."
+        actionLabel="Create asset"
+        (action)="createAsset()"
+      ></ow-empty-state>
+    </ng-template>
+  </ng-template>
+</ng-container>
+
+<ng-container *ngIf="pagination && pagination.totalData > 0 && !loadError">
+  <hr class="ow-divider" />
+  <mat-paginator
+    [ngClass]="{ 'pointer-events-none': isLoading }"
+    [length]="pagination.totalData"
+    [pageIndex]="pagination.page"
+    [pageSize]="pagination.limit"
+    [pageSizeOptions]="[5, 10, 25, 100]"
+    [showFirstLastButtons]="true"
+    aria-label="Asset pages"
+  ></mat-paginator>
+</ng-container>

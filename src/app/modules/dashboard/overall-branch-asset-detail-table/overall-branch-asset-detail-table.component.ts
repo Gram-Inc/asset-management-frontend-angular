@@ -14,9 +14,14 @@ export class OverallBranchAssetDetailTableComponent implements OnInit {
 
   ngOnInit(): void {}
 
-  getPercentage(branch) {
-    let total = branch.ASSIGNED + branch.IN_POOL + branch.SCRAP + branch.DOWN;
+  totalCaption(): string {
+    const count = this.data?.branchWiseAssetAllocationAssets?.length || 0;
+    return `${count} ${count === 1 ? "office" : "offices"} in the fleet`;
+  }
 
-    return Math.round(((branch.IN_POOL + branch.ASSIGNED) / total) * 100);
+  getPercentage(branch): number {
+    const total = (branch.ASSIGNED || 0) + (branch.IN_POOL || 0) + (branch.SCRAP || 0) + (branch.DOWN || 0);
+    if (!total) return 0;
+    return Math.round((((branch.IN_POOL || 0) + (branch.ASSIGNED || 0)) / total) * 100);
   }
 }

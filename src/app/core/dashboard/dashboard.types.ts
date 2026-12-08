@@ -21,6 +21,12 @@ export interface IAssetDashboard {
   };
   warrantyCoverageItems?: IWarrantyCoverageItem[];
   registeredAssets?: number;
+  /** Sum of purchase cost over every asset with a cost recorded */
+  totalPurchaseCost?: number;
+  /** Straight-line book value today of costed assets that are not retired */
+  totalBookValue?: number;
+  /** Number of assets with a purchase cost recorded */
+  costedAssets?: number;
   lastTenCreatedAssetsDetails?: {
     _id?: string;
     serialNo?: string;

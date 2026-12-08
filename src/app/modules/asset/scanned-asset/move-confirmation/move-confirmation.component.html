@@ -1,19 +1,14 @@
-<div class="text-sm font-sans p-2">
-  <h1 mat-dialog-title class="font-sans text-[#111827]">Confirmation</h1>
-  <div mat-dialog-content class="font-sans">
-    <p class="mb-2 ops-muted">Select the type of asset it is..</p>
-    <mat-form-field class="text-sm w-full">
-      <mat-label>Type</mat-label>
-      <input matInput [(ngModel)]="type" cdkFocusInitial />
-    </mat-form-field>
+<div class="ow-dialog">
+  <h2 mat-dialog-title class="ow-dialog-title">Confirm asset type</h2>
+  <div mat-dialog-content>
+    <p class="caption">Select the type of asset this scanned device will become.</p>
+    <div class="ow-field">
+      <label class="ow-label" for="scanned-asset-type">Type</label>
+      <input id="scanned-asset-type" class="ow-input w-full" [(ngModel)]="type" cdkFocusInitial />
+    </div>
   </div>
-  <div mat-dialog-actions>
-    <button
-      type="button"
-      class="inline-flex items-center px-4 py-2.5 text-sm font-medium text-white bg-[#111827] rounded-xl hover:bg-black focus:outline-none"
-      [mat-dialog-close]="type"
-    >
-      Ok
-    </button>
+  <div mat-dialog-actions class="ow-dialog-actions">
+    <button type="button" class="ow-btn ow-btn--secondary" mat-dialog-close>Cancel</button>
+    <button type="button" class="ow-btn ow-btn--primary" [mat-dialog-close]="type">Add to pool</button>
   </div>
 </div>

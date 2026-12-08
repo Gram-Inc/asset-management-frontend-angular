@@ -1,84 +1,91 @@
-<div class="p-6">
-  <!-- Statistics -->
-  <div *ngIf="statistics" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-    <div class="ops-surface p-5">
-      <p class="ops-muted">Total Audits</p>
-      <p class="text-3xl font-semibold mt-2 text-gray-900 tabular-nums">{{ statistics.totalAudits }}</p>
+<div class="ow-page">
+  <div class="ow-page-header">
+    <div class="min-w-0">
+      <h2 class="entity-title">Audit dashboard</h2>
+      <p class="caption">Overview of physical audit activity by office and department</p>
     </div>
-    <div class="ops-surface p-5">
-      <p class="ops-muted">Completed</p>
-      <p class="text-3xl font-semibold mt-2 text-gray-900 tabular-nums">
-        {{ statistics.completedAudits }}
-      </p>
-    </div>
-    <div class="ops-surface p-5">
-      <p class="ops-muted">In Progress</p>
-      <p class="text-3xl font-semibold mt-2 text-gray-900 tabular-nums">
-        {{ statistics.inProgressAudits }}
-      </p>
-    </div>
-    <div class="ops-surface p-5">
-      <p class="ops-muted">Missing Assets</p>
-      <p class="text-3xl font-semibold mt-2 text-gray-900 tabular-nums">
-        {{ statistics.missingAssetsCount }}
-      </p>
+    <div class="ow-toolbar">
+      <a class="ow-btn ow-btn--secondary" routerLink="/audit">
+        <mat-icon svgIcon="lucide:arrow-left"></mat-icon>
+        Audits
+      </a>
     </div>
   </div>
 
-  <!-- Department History -->
-  <div class="ops-table">
-    <div class="px-5 py-4 border-b border-[#f0f1f4]">
-      <h3 class="text-base font-semibold text-gray-900">Department Audit History</h3>
+  <div *ngIf="isLoading && !statistics" class="ow-stat-grid audit-stat-grid">
+    <ow-skeleton variant="tiles" [count]="4"></ow-skeleton>
+  </div>
+
+  <ow-error-state
+    *ngIf="!isLoading && loadError"
+    title="Couldn't load dashboard"
+    (retry)="reload()"
+  ></ow-error-state>
+
+  <div *ngIf="statistics && !loadError" class="ow-stat-grid audit-stat-grid">
+    <ow-stat-tile label="Total audits" [value]="statistics.totalAudits" icon="lucide:clipboard-list"></ow-stat-tile>
+    <ow-stat-tile label="Completed" [value]="statistics.completedAudits" icon="lucide:circle-check"></ow-stat-tile>
+    <ow-stat-tile label="In progress" [value]="statistics.inProgressAudits" icon="lucide:loader"></ow-stat-tile>
+    <ow-stat-tile
+      label="Missing assets"
+      [value]="statistics.missingAssetsCount"
+      icon="lucide:triangle-alert"
+      [warning]="statistics.missingAssetsCount > 0"
+    ></ow-stat-tile>
+  </div>
+
+  <div class="ow-card ow-card--flush" *ngIf="!loadError">
+    <div class="ow-card-header">
+      <h3 class="ow-card-title">Department audit history</h3>
     </div>
-    <div *ngIf="isLoading" class="text-center py-8 ops-muted">Loading...</div>
-    <div *ngIf="!isLoading && departmentHistory.length === 0" class="text-center py-8 ops-muted">
-      No department audit history available.
+    <hr class="ow-divider" />
+
+    <div *ngIf="isLoading && !departmentHistory.length" class="p-5">
+      <ow-skeleton variant="rows" [count]="6"></ow-skeleton>
     </div>
-    <table *ngIf="!isLoading && departmentHistory.length > 0" class="min-w-full divide-y divide-gray-200">
-      <thead class="bg-gray-50">
-        <tr>
-          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-            Department
-          </th>
-          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-            Last Audit Date
-          </th>
-          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-            Total Audits
-          </th>
-          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-            Status
-          </th>
-        </tr>
-      </thead>
-      <tbody class="bg-white divide-y divide-gray-200">
-        <tr *ngFor="let dept of departmentHistory">
-          <td class="px-6 py-4 whitespace-nowrap">
-            <div class="text-sm font-medium text-gray-900">
-              {{ dept.departmentName }}
-            </div>
-          </td>
-          <td class="px-6 py-4 whitespace-nowrap">
-            <div class="text-sm text-gray-500">
-              {{ formatDate(dept.lastAuditDate) }}
-            </div>
-          </td>
-          <td class="px-6 py-4 whitespace-nowrap">
-            <div class="text-sm text-gray-500 tabular-nums">{{ dept.totalAudits }}</div>
-          </td>
-          <td class="px-6 py-4 whitespace-nowrap">
-            <span *ngIf="dept.neverAudited" class="ops-pill ops-pill-danger">
-              Never Audited
-            </span>
-            <span
-              *ngIf="!dept.neverAudited && dept.lastAuditStatus"
-              class="ops-pill ops-pill-ok"
-            >
-              {{ dept.lastAuditStatus }}
-            </span>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+
+    <ng-container *ngIf="!isLoading || departmentHistory.length">
+      <ng-container *ngIf="departmentHistory.length; else emptyHistory">
+        <div class="ow-table-wrap">
+          <table class="ow-table">
+            <thead>
+              <tr>
+                <th scope="col">Department</th>
+                <th scope="col">Last audit date</th>
+                <th scope="col" class="num">Total audits</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let dept of departmentHistory; trackBy: trackByDept">
+                <td class="primary-cell">{{ dept.departmentName }}</td>
+                <td class="whitespace-nowrap caption">
+                  <ng-container *ngIf="dept.lastAuditDate; else neverDate">
+                    {{ dept.lastAuditDate | owDate }}
+                  </ng-container>
+                  <ng-template #neverDate>Never</ng-template>
+                </td>
+                <td class="num tabular">{{ dept.totalAudits }}</td>
+                <td>
+                  <ow-pill *ngIf="dept.neverAudited" tone="danger">Never audited</ow-pill>
+                  <ow-status-pill
+                    *ngIf="!dept.neverAudited && dept.lastAuditStatus"
+                    kind="audit"
+                    [status]="dept.lastAuditStatus"
+                  ></ow-status-pill>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </ng-container>
+      <ng-template #emptyHistory>
+        <ow-empty-state
+          icon="lucide:building-2"
+          title="No department history"
+          caption="Department audit history will appear after the first audits are run."
+        ></ow-empty-state>
+      </ng-template>
+    </ng-container>
   </div>
 </div>

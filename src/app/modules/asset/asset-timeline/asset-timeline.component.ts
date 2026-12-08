@@ -1,164 +1,115 @@
-import { Component, Input, OnInit } from "@angular/core";
-import { Router } from "@angular/router";
-import * as moment from "moment";
+import { Component, Input, OnChanges } from "@angular/core";
 import { AllocationStatus, ITimeline, TimelineEventType } from "src/app/core/asset/asset.types";
+import { OwTimelineItem, TimelineKind } from "src/app/modules/shared/ui/recipes.components";
 
 @Component({
   selector: "app-asset-timeline",
   templateUrl: "./asset-timeline.component.html",
-  styleUrls: ["./asset-timeline.component.scss"],
 })
-export class AssetTimelineComponent implements OnInit {
+export class AssetTimelineComponent implements OnChanges {
   @Input() data: ITimeline[] = [];
 
-  TimelineEventType = TimelineEventType;
+  items: OwTimelineItem[] = [];
 
-  constructor(private router: Router) {}
-
-  ngOnInit(): void {}
-
-  isSameDay(current: number, compare: number): boolean {
-    return moment(current).isSame(moment(compare), "day");
+  ngOnChanges(): void {
+    this.items = (this.data || []).map((activity) => this.toItem(activity));
   }
-  getRelativeFormat(date: string): string {
-    const today = moment().startOf("day");
-    const yesterday = moment().subtract(1, "day").startOf("day");
 
-    // Is today?
-    if (moment(date, moment.ISO_8601).isSame(today, "day")) {
-      return "Today";
+  private toItem(activity: ITimeline): OwTimelineItem {
+    const ts = activity.timestamp || activity.startDate || (activity.y?.[0] ? new Date(activity.y[0]) : null);
+    const captionParts: string[] = [];
+    if (ts) captionParts.push(this.formatWhen(ts));
+    const user = this.getUserName(activity);
+    if (user) captionParts.push(`User: ${user}`);
+    const duration = this.formatDuration(
+      activity.durationInDays || 0,
+      activity.durationInHours || 0,
+      activity.durationInMinutes || 0
+    );
+    if (activity.duration && activity.duration > 0) {
+      captionParts.push(`Duration: ${duration}`);
+    }
+    if (activity.x === AllocationStatus.IN_POOL && (activity.durationInDays || 0) > 0) {
+      captionParts.push(`In pool for ${duration}`);
     }
 
-    // Is yesterday?
-    if (moment(date, moment.ISO_8601).isSame(yesterday, "day")) {
-      return "Yesterday";
-    }
+    const link =
+      activity.eventType === TimelineEventType.TICKET_CREATED && activity.ticketId
+        ? `/ticket/${activity.ticketId}`
+        : undefined;
 
-    return moment(date, moment.ISO_8601).fromNow();
+    return {
+      kind: this.timelineKind(activity),
+      title: this.getEventTitle(activity),
+      caption: captionParts.join(" · "),
+      meta: activity.ticketSubject && link ? `Ticket: ${activity.ticketSubject}` : undefined,
+      link,
+    };
   }
-  trackByFn(index: number, item: any): any {
-    return item.id || index;
-  }
-  getActivityIconData(activity: ITimeline) {
-    // Check event type first
-    if (activity.eventType === TimelineEventType.ASSET_CREATED) {
-      return "heroicons_outline:plus-circle";
+
+  private timelineKind(activity: ITimeline): TimelineKind {
+    if (activity.eventType === TimelineEventType.TICKET_CREATED) return "ticket";
+    const status = activity.x || activity.eventType;
+    switch (status) {
+      case AllocationStatus.IN_POOL:
+      case TimelineEventType.RETURNED_TO_POOL:
+        return "pool";
+      case AllocationStatus.ASSIGNED:
+      case TimelineEventType.ASSIGNED_TO_USER:
+        return "assigned";
+      case AllocationStatus.DOWN:
+      case TimelineEventType.MOVED_TO_REPAIR:
+        return "repair";
+      case AllocationStatus.SCRAP:
+        return "retired";
+      default:
+        if (activity.eventType === TimelineEventType.ASSET_CREATED) return "pool";
+        return "neutral";
     }
+  }
+
+  private getEventTitle(activity: ITimeline): string {
+    if (activity.description) return activity.description;
+    if (activity.eventType === TimelineEventType.ASSET_CREATED) return "Asset created";
     if (activity.eventType === TimelineEventType.TICKET_CREATED) {
-      return "heroicons_outline:document-text";
+      return activity.ticketSubject || "Ticket created";
     }
     if (activity.eventType === TimelineEventType.ASSIGNED_TO_USER) {
-      return "heroicons_outline:user-add";
+      const user = this.getUserName(activity);
+      return user ? `Assigned to ${user}` : "Assigned to user";
     }
-    if (activity.eventType === TimelineEventType.MOVED_TO_REPAIR) {
-      return "heroicons_outline:wrench-screwdriver";
-    }
-    if (activity.eventType === TimelineEventType.RETURNED_TO_POOL) {
-      return "heroicons_outline:arrow-left";
-    }
-
-    // Fallback to status-based icons
-    let v = "heroicons_outline:code";
-    switch (activity.x) {
-      case AllocationStatus.ASSIGNED:
-        v = "heroicons_outline:badge-check";
-        break;
-      case AllocationStatus.IN_POOL:
-        v = "heroicons_outline:office-building";
-        break;
-      case AllocationStatus.DOWN:
-        v = "heroicons_outline:exclamation-circle";
-        break;
-      case AllocationStatus.SCRAP:
-        v = "heroicons_outline:x-circle";
-        break;
-      default:
-        break;
-    }
-    return v;
+    if (activity.eventType === TimelineEventType.RETURNED_TO_POOL) return "Returned to pool";
+    if (activity.eventType === TimelineEventType.MOVED_TO_REPAIR) return "Moved to repair";
+    if (activity.eventType) return String(activity.eventType).replace(/_/g, " ").toLowerCase();
+    if (activity.x) return String(activity.x).replace(/_/g, " ").toLowerCase();
+    return "Event";
   }
 
-  getEventTypeColor(eventType: string): string {
-    switch (eventType) {
-      case TimelineEventType.ASSET_CREATED:
-        return 'ops-pill-ok';
-      case TimelineEventType.TICKET_CREATED:
-        return 'ops-pill-info';
-      case TimelineEventType.ASSIGNED_TO_USER:
-        return 'ops-pill-info';
-      case TimelineEventType.MOVED_TO_REPAIR:
-        return 'ops-pill-warn';
-      case TimelineEventType.RETURNED_TO_POOL:
-        return 'ops-pill-ok';
-      case TimelineEventType.STATUS_CHANGE:
-        return 'ops-pill-neutral';
-      default:
-        return 'ops-pill-neutral';
-    }
+  private formatWhen(value: string | Date | number): string {
+    const d = value instanceof Date ? value : new Date(value);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
   }
 
-  getStatusColor(status: string): string {
-    switch (status) {
-      case AllocationStatus.ASSIGNED:
-        return 'ops-pill-info';
-      case AllocationStatus.IN_POOL:
-        return 'ops-pill-ok';
-      case AllocationStatus.DOWN:
-        return 'ops-pill-warn';
-      case AllocationStatus.SCRAP:
-        return 'ops-pill-danger';
-      default:
-        return 'ops-pill-neutral';
-    }
-  }
-
-  formatDuration(days: number, hours: number, minutes: number): string {
-    const parts: string[] = [];
-    if (days > 0) parts.push(`${days} day${days > 1 ? 's' : ''}`);
-    if (hours > 0) parts.push(`${hours} hour${hours > 1 ? 's' : ''}`);
-    if (minutes > 0 && days === 0) parts.push(`${minutes} minute${minutes > 1 ? 's' : ''}`);
-    return parts.length > 0 ? parts.join(', ') : 'Less than a minute';
-  }
-
-  getUserName(activity: ITimeline): string {
+  private getUserName(activity: ITimeline): string {
     if (activity.firstName && activity.lastName) {
-      if (activity.firstName.toUpperCase() === activity.lastName.toUpperCase()) {
-        return activity.firstName;
-      }
+      if (activity.firstName.toUpperCase() === activity.lastName.toUpperCase()) return activity.firstName;
       return `${activity.firstName} ${activity.lastName}`;
     }
-    return '';
+    return "";
   }
 
-  openTicket(ticketId: string): void {
-    if (ticketId) {
-      this.router.navigate([`/ticket/${ticketId}`]);
-    }
-  }
-
-  getEventDescription(activity: ITimeline): string {
-    if (activity.description) {
-      return activity.description;
-    }
-    if (activity.eventType === TimelineEventType.ASSET_CREATED) {
-      return 'Asset Created';
-    }
-    if (activity.eventType === TimelineEventType.TICKET_CREATED) {
-      return activity.ticketSubject || 'Ticket Created';
-    }
-    if (activity.x) {
-      return activity.x.toString().replace('_', ' ');
-    }
-    return 'Event';
-  }
-
-  formatEventType(eventType: string): string {
-    if (!eventType) return '';
-    return eventType.replace(/_/g, ' ');
-  }
-
-  formatStatus(status: string): string {
-    if (!status) return '';
-    return status.replace(/_/g, ' ');
+  private formatDuration(days: number, hours: number, minutes: number): string {
+    const parts: string[] = [];
+    if (days > 0) parts.push(`${days} day${days > 1 ? "s" : ""}`);
+    if (hours > 0) parts.push(`${hours} hour${hours > 1 ? "s" : ""}`);
+    if (minutes > 0 && days === 0) parts.push(`${minutes} minute${minutes > 1 ? "s" : ""}`);
+    return parts.length > 0 ? parts.join(", ") : "Less than a minute";
   }
 }
