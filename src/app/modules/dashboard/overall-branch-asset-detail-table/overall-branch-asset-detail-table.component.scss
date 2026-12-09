@@ -16,6 +16,15 @@
   font-weight: 600;
 }
 
+.count-link {
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.count-link:hover {
+  text-decoration: underline;
+}
+
 .working-cell {
   min-width: 120px;
   max-width: 180px;

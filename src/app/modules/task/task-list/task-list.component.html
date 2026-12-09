@@ -38,6 +38,10 @@
                <label class="sr-only" for="task-search">Search tasks</label>
                <input id="task-search" class="ow-input" type="search" [formControl]="searchCtrl" placeholder="Search by title or code" />
             </div>
+            <label class="sr-only" for="task-sort">Sort</label>
+            <select id="task-sort" class="ow-select" [ngModel]="sortValue" (ngModelChange)="setSort($event)">
+               <option *ngFor="let opt of sortOptions" [value]="opt.value">{{ opt.label }}</option>
+            </select>
             <label class="sr-only" for="task-status">Status</label>
             <select id="task-status" class="ow-select" [formControl]="statusFilter">
                <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>

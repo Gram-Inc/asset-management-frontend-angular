@@ -84,10 +84,10 @@
 
   <ng-template #emptyState>
     <ow-empty-state
-      *ngIf="searchQuery; else noAssets"
+      *ngIf="hasListFilter; else noAssets"
       icon="lucide:search"
-      title="No assets match this search"
-      caption="Try another term from the top bar, or clear the search."
+      title="No assets match this filter"
+      caption="Clear the status, office, or search to see the full fleet."
     ></ow-empty-state>
     <ng-template #noAssets>
       <ow-empty-state
@@ -110,6 +110,7 @@
     [pageSize]="pagination.limit"
     [pageSizeOptions]="[5, 10, 25, 100]"
     [showFirstLastButtons]="true"
+    (page)="onPage($event)"
     aria-label="Asset pages"
   ></mat-paginator>
 </ng-container>

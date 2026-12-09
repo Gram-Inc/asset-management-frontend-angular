@@ -1,8 +1,10 @@
 import { Component, OnDestroy, OnInit } from "@angular/core";
 import { UntypedFormControl } from "@angular/forms";
 import { MatSnackBar } from "@angular/material/snack-bar";
-import { Observable, Subject } from "rxjs";
-import { map, switchMap, takeUntil } from "rxjs/operators";
+import { ActivatedRoute, Router } from "@angular/router";
+import { merge, Observable, Subject } from "rxjs";
+import { debounceTime, map, switchMap, takeUntil } from "rxjs/operators";
+import { applySortChoice, readListQuery, sortChoice, writeListQuery } from "src/app/core/list-query";
 import { IPagination } from "src/app/core/asset/asset.types";
 import { PermissionService } from "src/app/core/auth/permission.service";
 import { AccessType, ModuleTypes } from "src/app/core/auth/permission.types";
@@ -21,13 +23,23 @@ export class TicketComponent implements OnInit, OnDestroy
    pagination: IPagination;
    searchCtrl: UntypedFormControl = new UntypedFormControl("");
    statusFilter: UntypedFormControl = new UntypedFormControl("");
+   sort = "";
+   order: "" | "asc" | "desc" = "";
+   readonly sortOptions = [
+      { value: "", label: "Newest" },
+      { value: "subject:asc", label: "Subject A–Z" },
+      { value: "callStatus:asc", label: "Status" },
+      { value: "priority:asc", label: "Priority" },
+   ];
 
    constructor(
       private _ticketService: TicketService,
       private _permissionService: PermissionService,
       private _userService: UserService,
       private _reportService: ReportService,
-      private _snackBar: MatSnackBar
+      private _snackBar: MatSnackBar,
+      private _route: ActivatedRoute,
+      private _router: Router
    ) { }
 
    ngOnInit(): void
@@ -35,6 +47,40 @@ export class TicketComponent implements OnInit, OnDestroy
       this._ticketService.pagination$
          .pipe(takeUntil(this._unsubscribeAll))
          .subscribe((paginationResponse: IPagination) => (this.pagination = paginationResponse));
+
+      this._route.queryParamMap.pipe(takeUntil(this._unsubscribeAll)).subscribe((params) =>
+      {
+         const list = readListQuery(params, ["callStatus", "priority"]);
+         if ((this.searchCtrl.value || "") !== list.q) this.searchCtrl.setValue(list.q, { emitEvent: false });
+         if ((this.statusFilter.value || "") !== (list.filters.callStatus || ""))
+         {
+            this.statusFilter.setValue(list.filters.callStatus, { emitEvent: false });
+         }
+         this.sort = list.sort;
+         this.order = list.order;
+      });
+
+      merge(this.searchCtrl.valueChanges, this.statusFilter.valueChanges)
+         .pipe(debounceTime(300), takeUntil(this._unsubscribeAll))
+         .subscribe(() =>
+         {
+            writeListQuery(this._router, this._route, {
+               q: this.searchCtrl.value,
+               callStatus: this.statusFilter.value,
+               page: null,
+            });
+         });
+   }
+
+   get sortValue(): string
+   {
+      return sortChoice(this.sort, this.order);
+   }
+
+   setSort(value: string): void
+   {
+      if ((value || "") === this.sortValue) return;
+      applySortChoice(this._router, this._route, value);
    }
 
    ngOnDestroy(): void

@@ -1,8 +1,9 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewEncapsulation } from "@angular/core";
-import { UntypedFormBuilder, UntypedFormControl, FormGroup, Validators } from "@angular/forms";
-import { MatDialog } from "@angular/material/dialog";
-import { EMPTY, Observable, of, Subject } from "rxjs";
-import { catchError, debounceTime, finalize, switchMap, takeUntil } from "rxjs/operators";
+import { UntypedFormControl } from "@angular/forms";
+import { ActivatedRoute, Router } from "@angular/router";
+import { Observable, of, Subject } from "rxjs";
+import { debounceTime, switchMap, takeUntil } from "rxjs/operators";
+import { applySortChoice, readListQuery, sortChoice, writeListQuery } from "src/app/core/list-query";
 import { IPagination } from "src/app/core/asset/asset.types";
 import { PermissionService } from "src/app/core/auth/permission.service";
 import { AccessType, ModuleTypes } from "src/app/core/auth/permission.types";
@@ -21,25 +22,38 @@ export class VendorComponent implements OnInit, OnDestroy
    vendors$: Observable<IVendor[]>;
    isLoading: boolean = false;
    searchCtrl: UntypedFormControl = new UntypedFormControl("");
+   sort = "";
+   order: "" | "asc" | "desc" = "";
+   readonly sortOptions = [
+      { value: "", label: "Newest" },
+      { value: "name:asc", label: "Name A–Z" },
+      { value: "city:asc", label: "City A–Z" },
+      { value: "email:asc", label: "Email A–Z" },
+   ];
 
-   constructor(private _vendorService: VendorService, private _formBuilder: UntypedFormBuilder, private _permissionService: PermissionService) { }
+   constructor(
+      private _vendorService: VendorService,
+      private _permissionService: PermissionService,
+      private _route: ActivatedRoute,
+      private _router: Router
+   ) { }
 
    ngOnInit(): void
    {
+      this._route.queryParamMap.pipe(takeUntil(this._unsubscribeAll)).subscribe((params) =>
+      {
+         const list = readListQuery(params);
+         if ((this.searchCtrl.value || "") !== list.q) this.searchCtrl.setValue(list.q, { emitEvent: false });
+         this.sort = list.sort;
+         this.order = list.order;
+      });
+
       this.searchCtrl.valueChanges
-         .pipe(
-            takeUntil(this._unsubscribeAll),
-            debounceTime(300),
-            switchMap((query) =>
-            {
-               this.isLoading = true;
-               return this._vendorService.getVendors(1, 10, query).pipe(
-                  catchError(() => EMPTY),
-                  finalize(() => (this.isLoading = false))
-               );
-            })
-         )
-         .subscribe();
+         .pipe(takeUntil(this._unsubscribeAll), debounceTime(300))
+         .subscribe((query) =>
+         {
+            writeListQuery(this._router, this._route, { q: query, page: null });
+         });
 
       // Get the Vendrors
       this.vendors$ = this._vendorService.vendors$;
@@ -69,6 +83,17 @@ export class VendorComponent implements OnInit, OnDestroy
             return of(false);
          })
       );
+   }
+
+   get sortValue(): string
+   {
+      return sortChoice(this.sort, this.order);
+   }
+
+   setSort(value: string): void
+   {
+      if ((value || "") === this.sortValue) return;
+      applySortChoice(this._router, this._route, value);
    }
 
    canCreate(): Observable<boolean>

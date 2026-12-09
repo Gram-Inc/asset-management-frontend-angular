@@ -187,7 +187,12 @@ export class LayoutComponent implements OnInit, OnDestroy, AfterViewInit, OnChan
    {
       event.preventDefault();
       const q = (this.searchText || "").trim();
-      this._router.navigate(["/asset"], { queryParams: q ? { q } : {} });
+      const path = this._router.url.split("?")[0];
+      const onAssets = path === "/asset";
+      this._router.navigate(["/asset"], {
+         queryParams: { q: q || null, page: null },
+         queryParamsHandling: onAssets ? "merge" : "",
+      });
    }
 
    openNotification(n: IAppNotification): void

@@ -1,18 +1,16 @@
 import {
-  AfterViewInit,
   ChangeDetectorRef,
   Component,
   OnDestroy,
   OnInit,
-  ViewChild,
 } from "@angular/core";
 import { UntypedFormBuilder } from "@angular/forms";
 import { MatDialog } from "@angular/material/dialog";
-import { MatPaginator } from "@angular/material/paginator";
-import { MatSort } from "@angular/material/sort";
-import { Router } from "@angular/router";
-import { EMPTY, merge, Observable, of, Subject } from "rxjs";
-import { catchError, finalize, switchMap, takeUntil } from "rxjs/operators";
+import { PageEvent } from "@angular/material/paginator";
+import { ActivatedRoute, Router } from "@angular/router";
+import { Observable, of, Subject } from "rxjs";
+import { catchError, finalize, switchMap, takeUntil, tap } from "rxjs/operators";
+import { ListQuery, readListQuery, writeListQuery } from "src/app/core/list-query";
 import { IPagination } from "src/app/core/asset/asset.types";
 import { PermissionService } from "src/app/core/auth/permission.service";
 import { AccessType, ModuleTypes } from "src/app/core/auth/permission.types";
@@ -24,9 +22,7 @@ import { IVendor } from "src/app/core/vendor/vendor.types";
   templateUrl: "./list.component.html",
   styleUrls: ["./list.component.scss"],
 })
-export class ListComponent implements OnInit, AfterViewInit, OnDestroy {
-  @ViewChild(MatPaginator) private _paginator: MatPaginator;
-  @ViewChild(MatSort) private _sort: MatSort;
+export class ListComponent implements OnInit, OnDestroy {
 
   private _unsubscribeAll: Subject<void> = new Subject<void>();
   vendors$: Observable<IVendor[]>;
@@ -34,6 +30,7 @@ export class ListComponent implements OnInit, AfterViewInit, OnDestroy {
   pagination: IPagination;
   isLoading = false;
   loadError = false;
+  private listQuery: ListQuery = { q: "", page: 1, limit: 10, sort: "", order: "", filters: {} };
 
   constructor(
     private _formBuilder: UntypedFormBuilder,
@@ -41,7 +38,8 @@ export class ListComponent implements OnInit, AfterViewInit, OnDestroy {
     private _matDialog: MatDialog,
     private router: Router,
     private _vendorService: VendorService,
-    private _permissionService: PermissionService
+    private _permissionService: PermissionService,
+    private _route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
@@ -56,21 +54,23 @@ export class ListComponent implements OnInit, AfterViewInit, OnDestroy {
     this._vendorService.pagination$
       .pipe(takeUntil(this._unsubscribeAll))
       .subscribe((paginationResponse: IPagination) => (this.pagination = paginationResponse));
+
+    this._route.queryParamMap
+      .pipe(
+        tap((params) => {
+          this.listQuery = readListQuery(params);
+        }),
+        switchMap(() => this._fetchVendors()),
+        takeUntil(this._unsubscribeAll)
+      )
+      .subscribe();
   }
 
-  ngAfterViewInit(): void {
-    if (this._paginator) {
-      this._changeDetectorRef.markForCheck();
-
-      merge(this._sort?.sortChange ?? EMPTY, this._paginator.page)
-        .pipe(
-          takeUntil(this._unsubscribeAll),
-          switchMap(() =>
-            this._fetchVendors(this._paginator.pageIndex + 1, this._paginator.pageSize)
-          )
-        )
-        .subscribe();
-    }
+  onPage(event: PageEvent): void {
+    writeListQuery(this.router, this._route, {
+      page: event.pageIndex + 1,
+      limit: event.pageSize,
+    });
   }
 
   ngOnDestroy(): void {
@@ -79,7 +79,7 @@ export class ListComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   retryLoad(): void {
-    this._fetchVendors((this._paginator?.pageIndex ?? 0) + 1, this._paginator?.pageSize ?? 10).subscribe();
+    this._fetchVendors().subscribe();
   }
 
   openDetail(vendor: IVendor) {}
@@ -97,10 +97,11 @@ export class ListComponent implements OnInit, AfterViewInit, OnDestroy {
     );
   }
 
-  private _fetchVendors(page: number, limit: number) {
+  private _fetchVendors() {
     this.isLoading = true;
     this.loadError = false;
-    return this._vendorService.getVendors(page, limit).pipe(
+    const list = this.listQuery;
+    return this._vendorService.getVendors(list.page, list.limit, list.q, "", "", list.order, list.sort).pipe(
       catchError(() => {
         this.loadError = true;
         return of(null);

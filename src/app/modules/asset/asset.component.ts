@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewEncapsulation } from "@angular/core";
-import { ActivatedRoute } from "@angular/router";
+import { ActivatedRoute, Router } from "@angular/router";
+import { applySortChoice, readListQuery, sortChoice, writeListQuery } from "src/app/core/list-query";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { combineLatest, Observable, of, Subject } from "rxjs";
 import { map, switchMap, takeUntil } from "rxjs/operators";
@@ -22,6 +23,26 @@ export class AssetComponent implements OnInit, OnDestroy
    assets$: Observable<IAsset[]>;
    pagination: IPagination;
    searchQuery = "";
+   allocationStatus = "";
+   branchId = "";
+   sort = "";
+   order: "" | "asc" | "desc" = "";
+   expiring = false;
+   expired = false;
+   readonly statusOptions = [
+      { value: "", label: "All statuses" },
+      { value: "IN_POOL", label: "In pool" },
+      { value: "ASSIGNED", label: "Assigned" },
+      { value: "DOWN", label: "Down" },
+      { value: "SCRAP", label: "Scrap" },
+   ];
+   readonly sortOptions = [
+      { value: "", label: "Newest" },
+      { value: "name:asc", label: "Name A–Z" },
+      { value: "name:desc", label: "Name Z–A" },
+      { value: "assetCode:asc", label: "Code A–Z" },
+      { value: "allocationStatus:asc", label: "Status" },
+   ];
 
    constructor(
       private _assetService: AssetService,
@@ -30,6 +51,7 @@ export class AssetComponent implements OnInit, OnDestroy
       private _reportService: ReportService,
       private _snackBar: MatSnackBar,
       private _activatedRoute: ActivatedRoute,
+      private _router: Router,
       private _changeDetectorRef: ChangeDetectorRef
    ) { }
 
@@ -49,7 +71,14 @@ export class AssetComponent implements OnInit, OnDestroy
          .pipe(takeUntil(this._unsubscribeAll))
          .subscribe((params) =>
          {
-            this.searchQuery = params.get("q") || "";
+            const list = readListQuery(params, ["allocationStatus", "branch", "expiring", "expired"]);
+            this.searchQuery = list.q;
+            this.allocationStatus = list.filters.allocationStatus;
+            this.branchId = list.filters.branch;
+            this.sort = list.sort;
+            this.order = list.order;
+            this.expiring = list.filters.expiring === "true";
+            this.expired = list.filters.expired === "true";
             this._changeDetectorRef.markForCheck();
          });
    }
@@ -63,6 +92,39 @@ export class AssetComponent implements OnInit, OnDestroy
    get hasSearchQuery(): boolean
    {
       return !!this.searchQuery?.trim();
+   }
+
+   get sortValue(): string
+   {
+      return sortChoice(this.sort, this.order);
+   }
+
+   setAllocationStatus(value: string): void
+   {
+      if ((value || "") === (this.allocationStatus || "")) return;
+      writeListQuery(this._router, this._activatedRoute, { allocationStatus: value, page: null });
+   }
+
+   setSort(value: string): void
+   {
+      if ((value || "") === this.sortValue) return;
+      applySortChoice(this._router, this._activatedRoute, value);
+   }
+
+   clearQuery(key: string): void
+   {
+      writeListQuery(this._router, this._activatedRoute, { [key]: null, page: null });
+   }
+
+   clearCoverage(): void
+   {
+      writeListQuery(this._router, this._activatedRoute, {
+         expiring: null,
+         expired: null,
+         expiringIn: null,
+         warrantyType: null,
+         page: null,
+      });
    }
 
    canExport(): Observable<boolean>

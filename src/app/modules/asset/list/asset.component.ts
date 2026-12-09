@@ -1,20 +1,19 @@
 import
 {
-   AfterViewInit,
    ChangeDetectorRef,
    Component,
    OnDestroy,
    OnInit,
-   ViewChild,
    ViewEncapsulation,
 } from "@angular/core";
 import { MatBottomSheet } from "@angular/material/bottom-sheet";
 import { MatDialog } from "@angular/material/dialog";
-import { MatPaginator } from "@angular/material/paginator";
 import { MatSnackBar } from "@angular/material/snack-bar";
+import { PageEvent } from "@angular/material/paginator";
 import { ActivatedRoute, Router } from "@angular/router";
-import { EMPTY, merge, Observable, of, Subject } from "rxjs";
-import { catchError, debounceTime, finalize, switchMap, takeUntil, tap } from "rxjs/operators";
+import { EMPTY, Observable, of, Subject } from "rxjs";
+import { catchError, finalize, switchMap, takeUntil, tap } from "rxjs/operators";
+import { readListQuery, writeListQuery } from "src/app/core/list-query";
 import { AssetService } from "src/app/core/asset/asset.service";
 import { IAsset, IPagination } from "src/app/core/asset/asset.types";
 import { PermissionService } from "src/app/core/auth/permission.service";
@@ -30,19 +29,28 @@ import { AssetBottomSheetComponent } from "../asset-bottom-sheet/asset-bottom-sh
    styleUrls: ["./asset.component.scss"],
    encapsulation: ViewEncapsulation.None,
 })
-export class AssetListComponent implements OnInit, AfterViewInit, OnDestroy
+export class AssetListComponent implements OnInit, OnDestroy
 {
-   @ViewChild(MatPaginator) private _paginator: MatPaginator;
-
    moduleType = ModuleTypes.Asset;
    private _unsubscribeAll: Subject<void> = new Subject<void>();
-   private _reload$ = new Subject<void>();
 
    assets: IAsset[] = [];
    pagination: IPagination;
    isLoading = false;
    loadError = false;
    searchQuery = "";
+   allocationStatus = "";
+   branchId = "";
+   assetType = "";
+   category = "";
+   sort = "";
+   order: "" | "asc" | "desc" = "";
+   expiring = false;
+   expired = false;
+   expiringIn = 30;
+   warrantyType = "";
+   pageIndex = 0;
+   pageSize = 10;
 
    constructor(
       private _assetService: AssetService,
@@ -76,34 +84,39 @@ export class AssetListComponent implements OnInit, AfterViewInit, OnDestroy
 
       this._activatedRoute.queryParamMap
          .pipe(
-            debounceTime(100),
-            tap((params) =>
-            {
-               this.searchQuery = params.get("q") || "";
-               if (this._paginator) this._paginator.pageIndex = 0;
-            }),
-            takeUntil(this._unsubscribeAll)
-         )
-         .subscribe(() => this._reload$.next());
-
-      this._reload$
-         .pipe(
+            tap((params) => this.applyQuery(params)),
             switchMap(() => this.fetchAssets()),
             takeUntil(this._unsubscribeAll)
          )
          .subscribe();
    }
 
-   ngAfterViewInit(): void
+   onPage(event: PageEvent): void
    {
-      if (!this._paginator) return;
+      writeListQuery(this.router, this._activatedRoute, {
+         page: event.pageIndex + 1,
+         limit: event.pageSize,
+      });
+   }
 
-      merge(this._paginator.page)
-         .pipe(takeUntil(this._unsubscribeAll))
-         .subscribe(() => this._reload$.next());
-
-      this._reload$.next();
-      this._changeDetectorRef.markForCheck();
+   private applyQuery(params: import("@angular/router").ParamMap): void
+   {
+      const list = readListQuery(params, [
+         "allocationStatus", "branch", "type", "category", "expiring", "expired", "expiringIn", "warrantyType",
+      ]);
+      this.searchQuery = list.q;
+      this.allocationStatus = list.filters.allocationStatus;
+      this.branchId = list.filters.branch;
+      this.assetType = list.filters.type;
+      this.category = list.filters.category;
+      this.sort = list.sort;
+      this.order = list.order;
+      this.expiring = list.filters.expiring === "true";
+      this.expired = list.filters.expired === "true";
+      this.expiringIn = Number(list.filters.expiringIn) || 30;
+      this.warrantyType = list.filters.warrantyType;
+      this.pageIndex = list.page - 1;
+      this.pageSize = list.limit;
    }
 
    ngOnDestroy(): void
@@ -114,18 +127,37 @@ export class AssetListComponent implements OnInit, AfterViewInit, OnDestroy
 
    reload(): void
    {
-      this._reload$.next();
+      this.fetchAssets().pipe(takeUntil(this._unsubscribeAll)).subscribe();
+   }
+
+   get hasListFilter(): boolean
+   {
+      return !!(this.searchQuery || this.allocationStatus || this.branchId || this.assetType || this.category || this.expiring || this.expired);
    }
 
    private fetchAssets()
    {
-      const page = (this._paginator?.pageIndex ?? 0) + 1;
-      const limit = this._paginator?.pageSize ?? 10;
       this.isLoading = true;
       this.loadError = false;
       this._changeDetectorRef.markForCheck();
 
-      return this._assetService.getAssets(page, limit, this.searchQuery).pipe(
+      return this._assetService.getAssets(
+         this.pageIndex + 1,
+         this.pageSize,
+         this.searchQuery,
+         this.assetType,
+         this.allocationStatus,
+         this.order,
+         this.sort,
+         {
+            expiring: this.expiring,
+            expired: this.expired,
+            expiringIn: this.expiringIn,
+            warrantyType: this.warrantyType,
+            branch: this.branchId,
+            category: this.category,
+         }
+      ).pipe(
          catchError(() =>
          {
             this.loadError = true;

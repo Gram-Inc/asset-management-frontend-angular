@@ -23,6 +23,18 @@
 
   <div class="ow-card ow-card--flush">
     <div class="uam-list-filters">
+      <label class="sr-only" for="uam-status">Status</label>
+      <select id="uam-status" class="ow-select" [ngModel]="status" (ngModelChange)="setStatus($event)">
+        <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
+      </select>
+      <label class="sr-only" for="uam-sort">Sort</label>
+      <select id="uam-sort" class="ow-select" [ngModel]="sortValue" (ngModelChange)="setSort($event)">
+        <option *ngFor="let opt of sortOptions" [value]="opt.value">{{ opt.label }}</option>
+      </select>
+      <p *ngIf="branch" class="caption">
+        One office
+        <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearBranch()">Clear</button>
+      </p>
       <div class="ow-search">
         <mat-icon svgIcon="lucide:search"></mat-icon>
         <label class="sr-only" for="uam-search">Search access requests</label>
@@ -110,6 +122,7 @@
           [pageSizeOptions]="[5, 10, 25, 100]"
           [showFirstLastButtons]="true"
           [disabled]="isLoading"
+          (page)="onPage($event)"
         ></mat-paginator>
       </ng-container>
 

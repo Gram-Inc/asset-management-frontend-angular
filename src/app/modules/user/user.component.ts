@@ -1,9 +1,10 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from "@angular/core";
-import { FormBuilder, UntypedFormControl, FormGroup, Validators } from "@angular/forms";
-import { MatDialog } from "@angular/material/dialog";
+import { UntypedFormControl } from "@angular/forms";
 import { MatSnackBar } from "@angular/material/snack-bar";
-import { EMPTY, Observable, combineLatest, of, Subject } from "rxjs";
-import { catchError, debounceTime, finalize, map, switchMap, takeUntil } from "rxjs/operators";
+import { ActivatedRoute, Router } from "@angular/router";
+import { combineLatest, Observable, of, Subject } from "rxjs";
+import { debounceTime, map, switchMap, takeUntil } from "rxjs/operators";
+import { applySortChoice, readListQuery, sortChoice, writeListQuery } from "src/app/core/list-query";
 import { IPagination } from "src/app/core/asset/asset.types";
 import { PermissionService } from "src/app/core/auth/permission.service";
 import { AccessType, ModuleTypes } from "src/app/core/auth/permission.types";
@@ -26,28 +27,42 @@ export class UserComponent implements OnInit, OnDestroy
 
    isLoading: boolean = false;
    searchCtrl: UntypedFormControl = new UntypedFormControl("");
+   joinedWithin = "";
+   branchId = "";
+   sort = "";
+   order: "" | "asc" | "desc" = "";
+   readonly sortOptions = [
+      { value: "", label: "Newest" },
+      { value: "firstName:asc", label: "Name A–Z" },
+      { value: "email:asc", label: "Email A–Z" },
+      { value: "role:asc", label: "Role" },
+   ];
 
    constructor(private _userService: UserService,
       private _permissionService: PermissionService,
       private _reportService: ReportService,
-      private _snackBar: MatSnackBar) { }
+      private _snackBar: MatSnackBar,
+      private _route: ActivatedRoute,
+      private _router: Router) { }
 
    ngOnInit(): void
    {
+      this._route.queryParamMap.pipe(takeUntil(this._unsubscribeAll)).subscribe((params) =>
+      {
+         const list = readListQuery(params, ["branch", "role", "joinedWithin"]);
+         if ((this.searchCtrl.value || "") !== list.q) this.searchCtrl.setValue(list.q, { emitEvent: false });
+         this.joinedWithin = list.filters.joinedWithin;
+         this.branchId = list.filters.branch;
+         this.sort = list.sort;
+         this.order = list.order;
+      });
+
       this.searchCtrl.valueChanges
-         .pipe(
-            takeUntil(this._unsubscribeAll),
-            debounceTime(300),
-            switchMap((query) =>
-            {
-               this.isLoading = true;
-               return this._userService.getUsers(1, 10, query).pipe(
-                  catchError(() => EMPTY),
-                  finalize(() => (this.isLoading = false))
-               );
-            })
-         )
-         .subscribe();
+         .pipe(takeUntil(this._unsubscribeAll), debounceTime(300))
+         .subscribe((query) =>
+         {
+            writeListQuery(this._router, this._route, { q: query, page: null });
+         });
 
       // Get the Assets
       this.users$ = this._userService.users$;
@@ -67,6 +82,22 @@ export class UserComponent implements OnInit, OnDestroy
   *
   * Font View Manipulators ------Permissions
   */
+   get sortValue(): string
+   {
+      return sortChoice(this.sort, this.order);
+   }
+
+   setSort(value: string): void
+   {
+      if ((value || "") === this.sortValue) return;
+      applySortChoice(this._router, this._route, value);
+   }
+
+   clearJoined(): void
+   {
+      writeListQuery(this._router, this._route, { joinedWithin: null, page: null });
+   }
+
    canExport(): Observable<boolean>
    {
       return combineLatest([

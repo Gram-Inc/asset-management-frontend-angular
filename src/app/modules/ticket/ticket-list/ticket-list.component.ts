@@ -7,9 +7,10 @@ import {
 } from "@angular/core";
 import { UntypedFormControl } from "@angular/forms";
 import { PageEvent } from "@angular/material/paginator";
-import { Router } from "@angular/router";
-import { EMPTY, merge, Observable, Subject } from "rxjs";
-import { catchError, debounceTime, finalize, switchMap, takeUntil, tap } from "rxjs/operators";
+import { ActivatedRoute, Router } from "@angular/router";
+import { EMPTY, Observable, Subject } from "rxjs";
+import { catchError, finalize, switchMap, takeUntil, tap } from "rxjs/operators";
+import { ListQuery, readListQuery, writeListQuery } from "src/app/core/list-query";
 import { IPagination } from "src/app/core/asset/asset.types";
 import { IDTO } from "src/app/core/dto/dto.types";
 import { TicketService } from "src/app/core/ticket/ticket.service";
@@ -25,7 +26,7 @@ export class TicketListComponent implements OnInit, OnDestroy
    @Input() statusControl: UntypedFormControl = new UntypedFormControl("");
 
    private _unsubscribeAll: Subject<void> = new Subject<void>();
-   private _reload$ = new Subject<void>();
+   private listQuery: ListQuery = { q: "", page: 1, limit: 10, sort: "", order: "", filters: {} };
 
    tickets: ITicket[] = [];
    pagination: IPagination;
@@ -37,27 +38,25 @@ export class TicketListComponent implements OnInit, OnDestroy
    constructor(
       private _ticketService: TicketService,
       private _changeDetectorRef: ChangeDetectorRef,
-      private _router: Router
+      private _router: Router,
+      private _route: ActivatedRoute
    ) { }
 
    ngOnInit(): void
    {
-      merge(this.searchControl.valueChanges, this.statusControl.valueChanges)
-         .pipe(debounceTime(300), takeUntil(this._unsubscribeAll))
-         .subscribe(() =>
-         {
-            this.pageIndex = 0;
-            this._reload$.next();
-         });
-
-      this._reload$
+      this._route.queryParamMap
          .pipe(
+            tap((params) =>
+            {
+               const list = readListQuery(params, ["callStatus", "priority"]);
+               this.pageIndex = list.page - 1;
+               this.pageSize = list.limit;
+               this.listQuery = list;
+            }),
             switchMap(() => this.loadTickets()),
             takeUntil(this._unsubscribeAll)
          )
          .subscribe();
-
-      this._reload$.next();
    }
 
    ngOnDestroy(): void
@@ -74,8 +73,13 @@ export class TicketListComponent implements OnInit, OnDestroy
          .getTickets(
             this.pageIndex + 1,
             this.pageSize,
-            this.searchControl.value || "",
-            this.statusControl.value || ""
+            this.listQuery.q,
+            this.listQuery.filters.callStatus,
+            {
+               priority: this.listQuery.filters.priority,
+               sort: this.listQuery.sort,
+               order: this.listQuery.order,
+            }
          )
          .pipe(
             tap((response: IDTO) =>
@@ -103,14 +107,15 @@ export class TicketListComponent implements OnInit, OnDestroy
 
    reload(): void
    {
-      this._reload$.next();
+      this.loadTickets().pipe(takeUntil(this._unsubscribeAll)).subscribe();
    }
 
    onPage(event: PageEvent): void
    {
-      this.pageIndex = event.pageIndex;
-      this.pageSize = event.pageSize;
-      this._reload$.next();
+      writeListQuery(this._router, this._route, {
+         page: event.pageIndex + 1,
+         limit: event.pageSize,
+      });
    }
 
    get hasFilters(): boolean
@@ -120,10 +125,8 @@ export class TicketListComponent implements OnInit, OnDestroy
 
    clearFilters(): void
    {
-      this.searchControl.setValue("", { emitEvent: false });
-      this.statusControl.setValue("", { emitEvent: false });
-      this.pageIndex = 0;
-      this._reload$.next();
+      this.searchControl.setValue("");
+      this.statusControl.setValue("");
    }
 
    goCreate(): void

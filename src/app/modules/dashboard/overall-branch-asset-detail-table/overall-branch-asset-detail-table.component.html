@@ -26,28 +26,28 @@
       <ng-container matColumnDef="ASSIGNED">
         <th mat-header-cell *matHeaderCellDef scope="col">Assigned</th>
         <td mat-cell *matCellDef="let branch">
-          <span class="tabular num">{{ branch.ASSIGNED }}</span>
+          <a class="count-link tabular num" [routerLink]="['/asset']" [queryParams]="{ branch: branch._id, allocationStatus: 'ASSIGNED' }">{{ branch.ASSIGNED }}</a>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="IN_POOL">
         <th mat-header-cell *matHeaderCellDef scope="col">In pool</th>
         <td mat-cell *matCellDef="let branch">
-          <span class="tabular num">{{ branch.IN_POOL }}</span>
+          <a class="count-link tabular num" [routerLink]="['/asset']" [queryParams]="{ branch: branch._id, allocationStatus: 'IN_POOL' }">{{ branch.IN_POOL }}</a>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="DOWN">
         <th mat-header-cell *matHeaderCellDef scope="col">Down</th>
         <td mat-cell *matCellDef="let branch">
-          <span class="tabular num">{{ branch.DOWN }}</span>
+          <a class="count-link tabular num" [routerLink]="['/asset']" [queryParams]="{ branch: branch._id, allocationStatus: 'DOWN' }">{{ branch.DOWN }}</a>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="SCRAP">
         <th mat-header-cell *matHeaderCellDef scope="col">Scrap</th>
         <td mat-cell *matCellDef="let branch">
-          <span class="tabular num">{{ branch.SCRAP }}</span>
+          <a class="count-link tabular num" [routerLink]="['/asset']" [queryParams]="{ branch: branch._id, allocationStatus: 'SCRAP' }">{{ branch.SCRAP }}</a>
         </td>
       </ng-container>
 

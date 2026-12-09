@@ -71,6 +71,7 @@
       [pageSize]="pagination?.limit"
       [pageSizeOptions]="[5, 10, 25, 100]"
       [showFirstLastButtons]="true"
+      (page)="onPage($event)"
     ></mat-paginator>
   </ng-container>
 

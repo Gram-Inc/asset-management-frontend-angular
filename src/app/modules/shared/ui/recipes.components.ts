@@ -423,7 +423,7 @@ export class OverviewSkeletonComponent
          <div class="ow-empty-title">{{ title }}</div>
          <div *ngIf="caption" class="ow-empty-caption">{{ caption }}</div>
          <div *ngIf="actionLabel" class="ow-empty-action">
-            <a *ngIf="actionLink; else btn" class="ow-btn ow-btn--primary" [routerLink]="actionLink">{{ actionLabel }}</a>
+            <a *ngIf="actionLink; else btn" class="ow-btn ow-btn--primary" [routerLink]="actionLink" [queryParams]="actionQueryParams">{{ actionLabel }}</a>
             <ng-template #btn>
                <button type="button" class="ow-btn ow-btn--primary" (click)="action.emit()">{{ actionLabel }}</button>
             </ng-template>
@@ -440,6 +440,7 @@ export class EmptyStateComponent
    @Input() caption?: string;
    @Input() actionLabel?: string;
    @Input() actionLink?: string | any[];
+   @Input() actionQueryParams?: Record<string, any>;
    @Output() action = new EventEmitter<void>();
 }
 

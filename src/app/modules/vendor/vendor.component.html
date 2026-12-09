@@ -17,6 +17,10 @@
       <span class="hidden md:block">
         <app-vendor-filter></app-vendor-filter>
       </span>
+      <label class="sr-only" for="vendor-sort">Sort</label>
+      <select id="vendor-sort" class="ow-select" [ngModel]="sortValue" (ngModelChange)="setSort($event)">
+        <option *ngFor="let opt of sortOptions" [value]="opt.value">{{ opt.label }}</option>
+      </select>
       <div class="ow-search vendor-list-search">
         <mat-icon svgIcon="lucide:search" aria-hidden="true"></mat-icon>
         <input

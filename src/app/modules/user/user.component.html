@@ -26,6 +26,14 @@
       <span class="hidden sm:block">
         <app-user-filter></app-user-filter>
       </span>
+      <label class="sr-only" for="user-sort">Sort</label>
+      <select id="user-sort" class="ow-select" [ngModel]="sortValue" (ngModelChange)="setSort($event)">
+        <option *ngFor="let opt of sortOptions" [value]="opt.value">{{ opt.label }}</option>
+      </select>
+      <p *ngIf="joinedWithin" class="caption">
+        Joined in the last {{ joinedWithin }} days
+        <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearJoined()">Clear</button>
+      </p>
       <div class="ow-search user-list-search">
         <mat-icon svgIcon="lucide:search" aria-hidden="true"></mat-icon>
         <input

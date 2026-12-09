@@ -40,7 +40,9 @@
   --brand-subtle: #EEF0FD;
   --brand-on-dark: #959DE6;
   --ink: #0B1324;
-  --silver: #C9D1E4;               /* avatar bg, axis lines, silver accents */
+  --silver: #C9D1E4;
+  --skeleton: #C5D0E2;
+  --skeleton-shine: #EEF2F8;               /* avatar bg, axis lines, silver accents */
 
   --surface-sunken: #FAFBFD;
   --divider: #EEF1F6;
@@ -111,6 +113,8 @@
   --brand-subtle: #232E57;
   --ink: #E8ECF7;
   --silver: #2A3654;
+  --skeleton: #2A3C5C;
+  --skeleton-shine: #3D5278;
 
   --surface-sunken: #0E1729;
   --divider: #1A2540;

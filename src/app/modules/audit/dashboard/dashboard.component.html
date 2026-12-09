@@ -23,9 +23,21 @@
   ></ow-error-state>
 
   <div *ngIf="statistics && !loadError" class="ow-stat-grid audit-stat-grid">
-    <ow-stat-tile label="Total audits" [value]="statistics.totalAudits" icon="lucide:clipboard-list"></ow-stat-tile>
-    <ow-stat-tile label="Completed" [value]="statistics.completedAudits" icon="lucide:circle-check"></ow-stat-tile>
-    <ow-stat-tile label="In progress" [value]="statistics.inProgressAudits" icon="lucide:loader"></ow-stat-tile>
+    <ow-stat-tile label="Total audits" [value]="statistics.totalAudits" icon="lucide:clipboard-list" link="/audit"></ow-stat-tile>
+    <ow-stat-tile
+      label="Completed"
+      [value]="statistics.completedAudits"
+      icon="lucide:circle-check"
+      link="/audit"
+      [queryParams]="{ status: 'COMPLETED' }"
+    ></ow-stat-tile>
+    <ow-stat-tile
+      label="In progress"
+      [value]="statistics.inProgressAudits"
+      icon="lucide:loader"
+      link="/audit"
+      [queryParams]="{ status: 'IN_PROGRESS' }"
+    ></ow-stat-tile>
     <ow-stat-tile
       label="Missing assets"
       [value]="statistics.missingAssetsCount"

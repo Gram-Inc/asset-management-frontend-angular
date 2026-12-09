@@ -1,20 +1,17 @@
 import
 {
-   AfterViewInit,
    ChangeDetectorRef,
    Component,
    Input,
    OnDestroy,
    OnInit,
-   ViewChild,
    ViewEncapsulation,
 } from "@angular/core";
 import { UntypedFormControl } from "@angular/forms";
-import { MatPaginator } from "@angular/material/paginator";
-import { MatSort } from "@angular/material/sort";
-import { Router } from "@angular/router";
-import { EMPTY, merge, Observable, of, Subject } from "rxjs";
+import { ActivatedRoute, Router } from "@angular/router";
+import { EMPTY, Observable, of, Subject } from "rxjs";
 import { catchError, debounceTime, finalize, map, switchMap, takeUntil, tap } from "rxjs/operators";
+import { applySortChoice, ListQuery, readListQuery, sortChoice, writeListQuery } from "src/app/core/list-query";
 import { IPagination } from "src/app/core/asset/asset.types";
 import { PermissionService } from "src/app/core/auth/permission.service";
 import { AccessType, ModuleTypes } from "src/app/core/auth/permission.types";
@@ -29,28 +26,46 @@ import { personName } from "src/app/modules/shared/ui/status";
    styleUrls: ["./uam-list.component.scss"],
    encapsulation: ViewEncapsulation.None,
 })
-export class UamListComponent implements OnInit, AfterViewInit, OnDestroy
+export class UamListComponent implements OnInit, OnDestroy
 {
    @Input() searchCtrl: UntypedFormControl = new UntypedFormControl("");
    @Input() canCreate$: Observable<boolean> = of(false);
 
-   @ViewChild(MatPaginator) private _paginator: MatPaginator;
-   @ViewChild(MatSort) private _sort: MatSort;
-
    private _unsubscribeAll: Subject<void> = new Subject<void>();
-   private _reload$ = new Subject<void>();
 
    uams: IUAM[] = [];
    pagination: IPagination;
    isLoading = false;
    loadError = false;
    canEdit$: Observable<boolean>;
+   status = "";
+   branch = "";
+   sort = "";
+   order: "" | "asc" | "desc" = "";
+   private listQuery: ListQuery = { q: "", page: 1, limit: 10, sort: "", order: "", filters: {} };
+   readonly statusOptions = [
+      { value: "", label: "All statuses" },
+      { value: "Created", label: "Created" },
+      { value: "UAMNumberCreated", label: "Number assigned" },
+      { value: "AssignedToLineManager", label: "With line manager" },
+      { value: "ApprovedByLineManager", label: "Approved" },
+      { value: "AssignedToITAfterApprovalOfLineManager", label: "With IT" },
+      { value: "Closed", label: "Closed" },
+      { value: "Rejected", label: "Rejected" },
+   ];
+   readonly sortOptions = [
+      { value: "", label: "Newest" },
+      { value: "uamNumber:asc", label: "UAM number" },
+      { value: "status:asc", label: "Status" },
+      { value: "priority:asc", label: "Priority" },
+   ];
 
    constructor(
       private _uamService: UamService,
       private _changeDetectorRef: ChangeDetectorRef,
       private _permissionService: PermissionService,
-      private _router: Router
+      private _router: Router,
+      private _route: ActivatedRoute
    ) { }
 
    ngOnInit(): void
@@ -61,34 +76,49 @@ export class UamListComponent implements OnInit, AfterViewInit, OnDestroy
 
       this.searchCtrl.valueChanges
          .pipe(debounceTime(300), takeUntil(this._unsubscribeAll))
-         .subscribe(() =>
+         .subscribe((value) =>
          {
-            if (this._paginator)
-            {
-               this._paginator.pageIndex = 0;
-            }
-            this._reload$.next();
+            writeListQuery(this._router, this._route, { q: value, page: null });
          });
 
-      this._reload$
+      this._route.queryParamMap
          .pipe(
+            tap((params) =>
+            {
+               const list = readListQuery(params, ["status", "branch"]);
+               this.listQuery = list;
+               this.status = list.filters.status;
+               this.branch = list.filters.branch;
+               this.sort = list.sort;
+               this.order = list.order;
+               if ((this.searchCtrl.value || "") !== list.q) this.searchCtrl.setValue(list.q, { emitEvent: false });
+            }),
             switchMap(() => this.loadUams()),
             takeUntil(this._unsubscribeAll)
          )
          .subscribe();
-
-      this._reload$.next();
    }
 
-   ngAfterViewInit(): void
+   get sortValue(): string
    {
-      if (this._paginator)
-      {
-         this._changeDetectorRef.markForCheck();
-         merge(this._paginator.page)
-            .pipe(takeUntil(this._unsubscribeAll))
-            .subscribe(() => this._reload$.next());
-      }
+      return sortChoice(this.sort, this.order);
+   }
+
+   setStatus(value: string): void
+   {
+      if ((value || "") === (this.status || "")) return;
+      writeListQuery(this._router, this._route, { status: value, page: null });
+   }
+
+   setSort(value: string): void
+   {
+      if ((value || "") === this.sortValue) return;
+      applySortChoice(this._router, this._route, value);
+   }
+
+   clearBranch(): void
+   {
+      writeListQuery(this._router, this._route, { branch: null, page: null });
    }
 
    ngOnDestroy(): void
@@ -101,11 +131,17 @@ export class UamListComponent implements OnInit, AfterViewInit, OnDestroy
    {
       this.isLoading = true;
       this.loadError = false;
-      const page = (this._paginator?.pageIndex ?? 0) + 1;
-      const limit = this._paginator?.pageSize ?? 10;
-      const q = this.searchCtrl.value || "";
-
-      return this._uamService.getUAMS(page, limit, q).pipe(
+      const list = this.listQuery;
+      return this._uamService.getUAMS(
+         list.page,
+         list.limit,
+         list.q,
+         "",
+         "",
+         list.order,
+         list.sort,
+         { status: list.filters.status, branch: list.filters.branch }
+      ).pipe(
          tap((response) =>
          {
             this.uams = response.data || [];
@@ -132,7 +168,15 @@ export class UamListComponent implements OnInit, AfterViewInit, OnDestroy
 
    reload(): void
    {
-      this._reload$.next();
+      this.loadUams().pipe(takeUntil(this._unsubscribeAll)).subscribe();
+   }
+
+   onPage(event: { pageIndex: number; pageSize: number }): void
+   {
+      writeListQuery(this._router, this._route, {
+         page: event.pageIndex + 1,
+         limit: event.pageSize,
+      });
    }
 
    trackByFn(index: number, item: IUAM): string

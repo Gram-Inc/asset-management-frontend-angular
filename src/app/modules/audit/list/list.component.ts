@@ -6,7 +6,8 @@ import {
 } from "@angular/core";
 import { UntypedFormControl } from "@angular/forms";
 import { PageEvent } from "@angular/material/paginator";
-import { Router } from "@angular/router";
+import { ActivatedRoute, Router } from "@angular/router";
+import { applySortChoice, readListQuery, sortChoice, writeListQuery } from "src/app/core/list-query";
 import { EMPTY, merge, Observable, Subject } from "rxjs";
 import { catchError, debounceTime, finalize, switchMap, takeUntil, tap } from "rxjs/operators";
 import { AuditService } from "src/app/core/audit/audit.service";
@@ -41,6 +42,13 @@ export class AuditListComponent implements OnInit, OnDestroy {
 
   branches: IBranch[] = [];
   departments: IDepartment[] = [];
+  sort = "";
+  order: "" | "asc" | "desc" = "";
+  readonly sortOptions = [
+    { value: "", label: "Newest" },
+    { value: "name:asc", label: "Name A–Z" },
+    { value: "status:asc", label: "Status" },
+  ];
   statusOptions = [
     { value: "", label: "All statuses" },
     { value: AuditStatus.OPEN, label: "Open" },
@@ -54,6 +62,7 @@ export class AuditListComponent implements OnInit, OnDestroy {
     private _authService: AuthService,
     private _changeDetectorRef: ChangeDetectorRef,
     private _router: Router,
+    private _route: ActivatedRoute,
     private _branchService: BranchService,
     private _departmentService: DepartmentService,
     private _confirmation: OwnureConfirmationService
@@ -79,8 +88,13 @@ export class AuditListComponent implements OnInit, OnDestroy {
     )
       .pipe(debounceTime(300), takeUntil(this._unsubscribeAll))
       .subscribe(() => {
-        this.pageIndex = 0;
-        this._reload$.next();
+        writeListQuery(this._router, this._route, {
+          q: this.searchCtrl.value,
+          status: this.statusFilter.value,
+          branchId: this.branchFilter.value,
+          departmentId: this.departmentFilter.value,
+          page: null,
+        });
       });
 
     this._reload$
@@ -90,7 +104,29 @@ export class AuditListComponent implements OnInit, OnDestroy {
       )
       .subscribe();
 
-    this._reload$.next();
+    this._route.queryParamMap.pipe(takeUntil(this._unsubscribeAll)).subscribe((params) => {
+      const list = readListQuery(params, ["status", "branchId", "departmentId"]);
+      this.pageIndex = list.page - 1;
+      this.pageSize = list.limit;
+      this.sort = list.sort;
+      this.order = list.order;
+      if ((this.searchCtrl.value || "") !== list.q) this.searchCtrl.setValue(list.q, { emitEvent: false });
+      if ((this.statusFilter.value || "") !== list.filters.status) this.statusFilter.setValue(list.filters.status, { emitEvent: false });
+      if ((this.branchFilter.value || "") !== list.filters.branchId) this.branchFilter.setValue(list.filters.branchId, { emitEvent: false });
+      if ((this.departmentFilter.value || "") !== list.filters.departmentId) {
+        this.departmentFilter.setValue(list.filters.departmentId, { emitEvent: false });
+      }
+      this._reload$.next();
+    });
+  }
+
+  get sortValue(): string {
+    return sortChoice(this.sort, this.order);
+  }
+
+  setSort(value: string): void {
+    if ((value || "") === this.sortValue) return;
+    applySortChoice(this._router, this._route, value);
   }
 
   ngOnDestroy(): void {
@@ -108,7 +144,9 @@ export class AuditListComponent implements OnInit, OnDestroy {
         this.searchCtrl.value || "",
         this.statusFilter.value || undefined,
         this.branchFilter.value || undefined,
-        this.departmentFilter.value || undefined
+        this.departmentFilter.value || undefined,
+        this.sort,
+        this.order
       )
       .pipe(
         tap((response: any) => {
@@ -136,9 +174,10 @@ export class AuditListComponent implements OnInit, OnDestroy {
   }
 
   onPage(event: PageEvent): void {
-    this.pageIndex = event.pageIndex;
-    this.pageSize = event.pageSize;
-    this._reload$.next();
+    writeListQuery(this._router, this._route, {
+      page: event.pageIndex + 1,
+      limit: event.pageSize,
+    });
   }
 
   get hasFilters(): boolean {
@@ -155,8 +194,15 @@ export class AuditListComponent implements OnInit, OnDestroy {
     this.statusFilter.setValue("", { emitEvent: false });
     this.branchFilter.setValue("", { emitEvent: false });
     this.departmentFilter.setValue("", { emitEvent: false });
-    this.pageIndex = 0;
-    this._reload$.next();
+    writeListQuery(this._router, this._route, {
+      q: null,
+      status: null,
+      branchId: null,
+      departmentId: null,
+      sort: null,
+      order: null,
+      page: null,
+    });
   }
 
   getProgressPercentage(audit: IAudit): number {

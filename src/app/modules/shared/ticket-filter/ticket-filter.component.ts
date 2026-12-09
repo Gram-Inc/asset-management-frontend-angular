@@ -19,4 +19,11 @@ export class TicketFilterComponent
       { value: TicketStatus.VendorDependency, label: "Vendor" },
       { value: TicketStatus.Closed, label: "Closed" },
    ];
+
+   get extraOption(): { value: string; label: string } | null
+   {
+      const value = this.statusControl?.value || "";
+      if (!value || this.statusOptions.some((opt) => opt.value === value)) return null;
+      return { value, label: value.includes(",") ? "Open tickets" : value };
+   }
 }

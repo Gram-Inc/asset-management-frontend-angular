@@ -30,6 +30,9 @@
   --ink: #0B1324;
   --ink-800: #1E2A44;
   --silver: #C9D1E4;
+  /* Darker than the page and the white cards, so placeholders read in light mode. */
+  --skeleton: #C5D0E2;
+  --skeleton-shine: #EEF2F8;
 
   --surface-sunken: #FAFBFD;
   --divider: #EEF1F6;
@@ -110,6 +113,8 @@
   --ink: #E8ECF7;
   --ink-800: #1E2A44;
   --silver: #2A3654;
+  --skeleton: #2A3C5C;
+  --skeleton-shine: #3D5278;
 
   --surface-sunken: #0E1729;
   --divider: #1A2540;

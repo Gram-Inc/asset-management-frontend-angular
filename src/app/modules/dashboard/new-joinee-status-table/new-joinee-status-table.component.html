@@ -4,7 +4,7 @@
       <h2 class="ow-card-title">New joiners</h2>
       <p class="caption">This week</p>
     </div>
-    <a class="ow-card-action" routerLink="/user">View people &rarr;</a>
+    <a class="ow-card-action" routerLink="/user" [queryParams]="{ joinedWithin: 7 }">View people &rarr;</a>
   </div>
   <hr class="ow-divider" />
 
@@ -15,6 +15,7 @@
     caption="People who joined in the last seven days show up here."
     actionLabel="View people"
     actionLink="/user"
+    [actionQueryParams]="{ joinedWithin: 7 }"
   ></ow-empty-state>
 
   <div *ngIf="data.thisWeekNewJoinees?.length" class="ow-table-wrap">

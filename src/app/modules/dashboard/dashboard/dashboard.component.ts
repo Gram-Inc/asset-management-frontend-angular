@@ -25,6 +25,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   /** Ticket statuses that still need work, in the order they move through the desk */
   readonly openTicketStatuses: string[] = ["Open", "Assigned", "In Progress", "Hold", "Vendor Dependency"];
+  readonly openTicketQuery = this.openTicketStatuses.join(",");
 
   private _unsubscribeAll: Subject<any> = new Subject<any>();
   constructor(

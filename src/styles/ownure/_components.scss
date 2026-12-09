@@ -1070,16 +1070,23 @@ button.ow-stat:hover {
 .ow-attachment .is-file { color: var(--muted-foreground); }
 
 /* ---------- Skeleton ---------- */
-@keyframes ow-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.55; }
+@keyframes ow-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
 }
 
 .ow-skeleton {
   display: block;
   border-radius: 6px;
-  background: var(--muted);
-  animation: ow-pulse 1.4s var(--ease-ownure) infinite;
+  background-color: var(--skeleton);
+  background-image: linear-gradient(
+    90deg,
+    var(--skeleton) 0%,
+    var(--skeleton-shine) 50%,
+    var(--skeleton) 100%
+  );
+  background-size: 200% 100%;
+  animation: ow-shimmer 1.4s var(--ease-ownure) infinite;
 }
 
 .ow-skeleton--line { height: 12px; }

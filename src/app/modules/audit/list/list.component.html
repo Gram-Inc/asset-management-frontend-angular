@@ -42,6 +42,10 @@
         <option value="">All offices</option>
         <option *ngFor="let branch of branches" [value]="branch._id">{{ branch.name }}</option>
       </select>
+      <label class="sr-only" for="audit-sort">Sort</label>
+      <select id="audit-sort" class="ow-select" [ngModel]="sortValue" (ngModelChange)="setSort($event)">
+        <option *ngFor="let opt of sortOptions" [value]="opt.value">{{ opt.label }}</option>
+      </select>
       <label class="sr-only" for="audit-department">Department</label>
       <select id="audit-department" class="ow-select" [formControl]="departmentFilter">
         <option value="">All departments</option>

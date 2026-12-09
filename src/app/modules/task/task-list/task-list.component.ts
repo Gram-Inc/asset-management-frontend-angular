@@ -1,7 +1,8 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from "@angular/core";
 import { UntypedFormControl } from "@angular/forms";
 import { PageEvent } from "@angular/material/paginator";
-import { Router } from "@angular/router";
+import { ActivatedRoute, Router } from "@angular/router";
+import { applySortChoice, readListQuery, sortChoice, writeListQuery } from "src/app/core/list-query";
 import { EMPTY, merge, Observable, Subject } from "rxjs";
 import { catchError, debounceTime, finalize, switchMap, takeUntil, tap } from "rxjs/operators";
 import { AuthService } from "src/app/core/auth/auth.service";
@@ -32,6 +33,15 @@ export class TaskListComponent implements OnInit, OnDestroy
    searchCtrl = new UntypedFormControl("");
    statusFilter = new UntypedFormControl("OPEN,IN_PROGRESS");
 
+   sort = "";
+   order: "" | "asc" | "desc" = "";
+   readonly sortOptions = [
+      { value: "", label: "Recently updated" },
+      { value: "deadline:asc", label: "Deadline" },
+      { value: "priority:desc", label: "Priority" },
+      { value: "title:asc", label: "Title A–Z" },
+      { value: "status:asc", label: "Status" },
+   ];
    readonly statusOptions = [
       { value: "OPEN,IN_PROGRESS", label: "Open and in progress" },
       { value: "OPEN", label: "Open" },
@@ -48,6 +58,7 @@ export class TaskListComponent implements OnInit, OnDestroy
       private _taskService: TaskService,
       private _auth: AuthService,
       private _router: Router,
+      private _route: ActivatedRoute,
       private _cdr: ChangeDetectorRef
    ) { }
 
@@ -58,17 +69,52 @@ export class TaskListComponent implements OnInit, OnDestroy
 
       merge(this.searchCtrl.valueChanges, this.statusFilter.valueChanges)
          .pipe(debounceTime(300), takeUntil(this._destroy$))
-         .subscribe(() =>
-         {
-            this.pageIndex = 0;
-            this._reload$.next();
-         });
+         .subscribe(() => this.writeFilters());
 
       this._reload$
          .pipe(switchMap(() => this._load()), takeUntil(this._destroy$))
          .subscribe();
 
-      this._reload$.next();
+      this._route.queryParamMap.pipe(takeUntil(this._destroy$)).subscribe((params) =>
+      {
+         const list = readListQuery(params, ["status", "scope"]);
+         const status = !params.has("status")
+            ? "OPEN,IN_PROGRESS"
+            : list.filters.status === "all"
+               ? ""
+               : list.filters.status;
+         const scope = (list.filters.scope || "mine") as TaskScope;
+         this.pageIndex = list.page - 1;
+         this.pageSize = list.limit;
+         this.sort = list.sort;
+         this.order = list.order;
+         this.scope = scope;
+         if ((this.searchCtrl.value || "") !== list.q) this.searchCtrl.setValue(list.q, { emitEvent: false });
+         if ((this.statusFilter.value ?? "") !== status) this.statusFilter.setValue(status, { emitEvent: false });
+         this._reload$.next();
+      });
+   }
+
+   get sortValue(): string
+   {
+      return sortChoice(this.sort, this.order);
+   }
+
+   setSort(value: string): void
+   {
+      if ((value || "") === this.sortValue) return;
+      applySortChoice(this._router, this._route, value);
+   }
+
+   private writeFilters(): void
+   {
+      const status = this.statusFilter.value ?? "";
+      writeListQuery(this._router, this._route, {
+         q: this.searchCtrl.value,
+         status: status === "OPEN,IN_PROGRESS" ? null : status === "" ? "all" : status,
+         scope: this.scope === "mine" ? null : this.scope,
+         page: null,
+      });
    }
 
    ngOnDestroy(): void
@@ -81,15 +127,15 @@ export class TaskListComponent implements OnInit, OnDestroy
    {
       if (this.scope === scope) return;
       this.scope = scope;
-      this.pageIndex = 0;
-      this._reload$.next();
+      this.writeFilters();
    }
 
    onPage(event: PageEvent): void
    {
-      this.pageIndex = event.pageIndex;
-      this.pageSize = event.pageSize;
-      this._reload$.next();
+      writeListQuery(this._router, this._route, {
+         page: event.pageIndex + 1,
+         limit: event.pageSize,
+      });
    }
 
    reload(): void
@@ -152,6 +198,8 @@ export class TaskListComponent implements OnInit, OnDestroy
             search: this.searchCtrl.value?.trim() || undefined,
             status,
             scope: this.scope,
+            sort: this.sort || undefined,
+            order: this.order || undefined,
          })
          .pipe(
             tap((res) =>

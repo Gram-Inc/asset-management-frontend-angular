@@ -1,19 +1,18 @@
 import {
-  AfterViewInit,
   ChangeDetectorRef,
   Component,
   OnDestroy,
   OnInit,
-  ViewChild,
   ViewEncapsulation,
 } from "@angular/core";
 import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup } from "@angular/forms";
 import { MatDialog } from "@angular/material/dialog";
-import { MatPaginator } from "@angular/material/paginator";
 import { MatSnackBar } from "@angular/material/snack-bar";
-import { MatSort } from "@angular/material/sort";
-import { EMPTY, merge, Observable, of, Subject } from "rxjs";
-import { catchError, debounceTime, finalize, map, switchMap, takeUntil } from "rxjs/operators";
+import { PageEvent } from "@angular/material/paginator";
+import { ActivatedRoute, Router } from "@angular/router";
+import { Observable, of, Subject } from "rxjs";
+import { catchError, finalize, switchMap, takeUntil, tap } from "rxjs/operators";
+import { ListQuery, readListQuery, writeListQuery } from "src/app/core/list-query";
 import { IPagination } from "src/app/core/asset/asset.types";
 import { AuthService } from "src/app/core/auth/auth.service";
 import { PermissionService } from "src/app/core/auth/permission.service";
@@ -29,9 +28,7 @@ import { OwnureConfirmationService } from "src/app/custom/confirmation/confirmat
   styleUrls: ["./user-list.component.scss"],
   encapsulation: ViewEncapsulation.None,
 })
-export class UserListComponent implements OnInit, AfterViewInit, OnDestroy {
-  @ViewChild(MatPaginator) private _paginator: MatPaginator;
-  @ViewChild(MatSort) private _sort: MatSort;
+export class UserListComponent implements OnInit, OnDestroy {
 
   private _unsubscribeAll: Subject<void> = new Subject<void>();
   users$: Observable<IUser[]>;
@@ -42,6 +39,7 @@ export class UserListComponent implements OnInit, AfterViewInit, OnDestroy {
   isLoading = false;
   loadError = false;
   searchCtrl: UntypedFormControl = new UntypedFormControl("");
+  private listQuery: ListQuery = { q: "", page: 1, limit: 10, sort: "", order: "", filters: {} };
 
   constructor(
     private _userService: UserService,
@@ -51,7 +49,9 @@ export class UserListComponent implements OnInit, AfterViewInit, OnDestroy {
     private _matDialog: MatDialog,
     private _permissionService: PermissionService,
     private _authService: AuthService,
-    private _snackBar: MatSnackBar
+    private _snackBar: MatSnackBar,
+    private _route: ActivatedRoute,
+    private _router: Router
   ) {}
 
   ngOnInit(): void {
@@ -63,11 +63,13 @@ export class UserListComponent implements OnInit, AfterViewInit, OnDestroy {
         this._changeDetectorRef.markForCheck();
       });
 
-    this.searchCtrl.valueChanges
+    this._route.queryParamMap
       .pipe(
-        takeUntil(this._unsubscribeAll),
-        debounceTime(300),
-        switchMap((query) => this._fetchUsers(1, this._paginator?.pageSize || 10, query))
+        tap((params) => {
+          this.listQuery = readListQuery(params, ["branch", "role", "joinedWithin"]);
+        }),
+        switchMap(() => this._fetchUsers()),
+        takeUntil(this._unsubscribeAll)
       )
       .subscribe();
 
@@ -76,23 +78,11 @@ export class UserListComponent implements OnInit, AfterViewInit, OnDestroy {
       .subscribe((paginationResponse: IPagination) => (this.pagination = paginationResponse));
   }
 
-  ngAfterViewInit(): void {
-    if (this._paginator) {
-      this._changeDetectorRef.markForCheck();
-
-      merge(this._sort?.sortChange ?? EMPTY, this._paginator.page)
-        .pipe(
-          takeUntil(this._unsubscribeAll),
-          switchMap(() =>
-            this._fetchUsers(
-              this._paginator.pageIndex + 1,
-              this._paginator.pageSize,
-              this.searchCtrl.value
-            )
-          )
-        )
-        .subscribe();
-    }
+  onPage(event: PageEvent): void {
+    writeListQuery(this._router, this._route, {
+      page: event.pageIndex + 1,
+      limit: event.pageSize,
+    });
   }
 
   ngOnDestroy(): void {
@@ -101,11 +91,7 @@ export class UserListComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   retryLoad(): void {
-    this._fetchUsers(
-      (this._paginator?.pageIndex ?? 0) + 1,
-      this._paginator?.pageSize ?? 10,
-      this.searchCtrl.value
-    ).subscribe();
+    this._fetchUsers().subscribe();
   }
 
   roleTone(role: string): Tone {
@@ -171,10 +157,17 @@ export class UserListComponent implements OnInit, AfterViewInit, OnDestroy {
     );
   }
 
-  private _fetchUsers(page: number, limit: number, searchText = "") {
+  private _fetchUsers() {
     this.isLoading = true;
     this.loadError = false;
-    return this._userService.getUsers(page, limit, searchText || "").pipe(
+    const list = this.listQuery;
+    return this._userService.getUsers(list.page, list.limit, list.q, {
+      branch: list.filters.branch,
+      role: list.filters.role,
+      joinedWithin: list.filters.joinedWithin,
+      sort: list.sort,
+      order: list.order,
+    }).pipe(
       catchError(() => {
         this.loadError = true;
         return of(null);

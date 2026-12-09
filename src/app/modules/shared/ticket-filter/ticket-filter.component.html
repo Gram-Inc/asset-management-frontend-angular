@@ -1,4 +1,5 @@
 <label class="sr-only" for="ticket-status-filter">Status</label>
 <select id="ticket-status-filter" class="ow-select" [formControl]="statusControl">
+   <option *ngIf="extraOption" [value]="extraOption.value">{{ extraOption.label }}</option>
    <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
 </select>

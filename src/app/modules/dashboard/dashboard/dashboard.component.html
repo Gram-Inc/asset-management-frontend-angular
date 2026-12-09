@@ -32,6 +32,7 @@
         [caption]="shareCaption('IN_POOL')"
         icon="lucide:layers"
         link="/asset"
+        [queryParams]="{ allocationStatus: 'IN_POOL' }"
       ></ow-stat-tile>
       <ow-stat-tile
         label="Assigned"
@@ -39,6 +40,7 @@
         [caption]="shareCaption('ASSIGNED')"
         icon="lucide:user-check"
         link="/asset"
+        [queryParams]="{ allocationStatus: 'ASSIGNED' }"
       ></ow-stat-tile>
       <ow-stat-tile
         label="Down"
@@ -46,6 +48,7 @@
         [caption]="shareCaption('DOWN')"
         icon="lucide:triangle-alert"
         link="/asset"
+        [queryParams]="{ allocationStatus: 'DOWN' }"
         [warning]="statusCount('DOWN') > 0"
       ></ow-stat-tile>
       <ow-stat-tile
@@ -54,6 +57,7 @@
         [caption]="shareCaption('SCRAP')"
         icon="lucide:archive"
         link="/asset"
+        [queryParams]="{ allocationStatus: 'SCRAP' }"
       ></ow-stat-tile>
       <ow-stat-tile
         label="Open tickets"
@@ -61,6 +65,7 @@
         [caption]="openTicketCaption()"
         icon="lucide:ticket"
         link="/ticket"
+        [queryParams]="{ callStatus: openTicketQuery }"
         [warning]="openTicketTotal() > 0"
       ></ow-stat-tile>
       <ow-stat-tile
@@ -107,6 +112,7 @@
             *ngFor="let status of openTicketStatuses"
             class="ticket-status-cell"
             routerLink="/ticket"
+            [queryParams]="{ callStatus: status }"
             [attr.aria-label]="status + ', ' + ticketCount(status)"
           >
             <span class="uppercase caption font-semibold">{{ status }}</span>
