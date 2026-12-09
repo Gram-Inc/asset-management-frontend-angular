@@ -12,7 +12,7 @@
     </div>
   </div>
 
-  <ow-skeleton *ngIf="isLoading && !loadError && !(branchs$ | async)?.length" variant="rows" [count]="3"></ow-skeleton>
+  <ow-skeleton *ngIf="isLoading && !loadError" variant="rows" [count]="3"></ow-skeleton>
 
   <ow-error-state
     *ngIf="loadError"
@@ -21,7 +21,7 @@
     (retry)="loadBranches()"
   ></ow-error-state>
 
-  <ng-container *ngIf="!loadError">
+  <ng-container *ngIf="!loadError && !isLoading">
     <ng-container *ngIf="branchs$ | async as branchs">
       <div *ngIf="branchs.length > 0; else noBranch" class="branch-grid">
         <app-branch-card *ngFor="let branch of branchs" [branch]="branch"></app-branch-card>

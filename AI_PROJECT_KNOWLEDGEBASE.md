@@ -76,6 +76,26 @@ Backend-only (no Angular screens found):
 - **UAM UI (2026-12-07):** `modules/uam` restyled to Ownure (`ow-page`, `ow-table`, skeleton/empty/error on list). Detail uses `<ow-stepper>` derived from `transaction[]` + status, `<ow-timeline>` for activity, network-services summary table, and workflow actions (assign number → `UAMNoCreate` + `Created`; approve → `UAMUpdate` + assignee/L1 + `AssignedToLineManager`; close/reject → `UAMUpdate` + assignee/L1, non-terminal). Create/update kept via `createUAM` / `updateAsset`.
 - **Asset UI (2026-12-07):** `modules/asset` list uses `ow-page` / `ow-table`, `<ow-asset-status-pill>`, skeleton/empty/error; global top-bar search navigates to `/asset?q=` and `AssetResolver` + `AssetListComponent` pass `q` to `getAssets`. Full detail adds **Cost and value** panel (`purchaseCost`, `usefulLifeMonths`, `straightLineBookValue` from `shared/ui/status.ts` on `IAsset`). Create/edit step 1 adds purchase date, cost, useful life. Timeline maps ITimeline → `<ow-timeline>`. Scanned list, allocation bottom sheet, short-detail dialog, QR tile, spec list (`ow-spec-tile` grid) restyled. `asset-filter` chips UI only (still not wired to API). Legacy `details.component` create dialog and `asset-sub-detail-card` / `simple-timeline` unchanged.
 
+### Asset detail page `/asset/:id` (2026-12-09)
+
+- **Route:** App `path: "asset"` (`app.routing.ts`, `AssetGuard`) → child `path: ":id"` in `modules/asset/asset.routing.ts` with `EditAssetResolver`, lazy-loads `AssetFullDetailModule`.
+- **Main component:** `modules/asset/asset-full-detail/asset-full-detail.component.{ts,html,scss}` (`app-asset-full-detail`). Module: `asset-full-detail.module.ts` (child route `""`).
+- **Not tabs / no documents:** Single vertical stack of `ow-card` sections (no mat-tab, no attachments/docs UI).
+- **Sections:** Header (back, name, status pill, brand/CPU logos) → Asset information → Cost and value → Allocation → Warranty (if any) → Specifications (laptop/pc/server only via `app-spec-card-list`) → QR code (`app-qrcode`) → Timeline (`app-asset-timeline` → `ow-timeline`) → Repair history (if any) → Related tickets table.
+- **APIs:** Resolver preloads via `GET /asset/:id` (+ vendors, types, asset list). Page also calls `AssetService.getAssetDetailsById` → same `GET /asset/:id`, and `getAssetTickets` → `GET /ticketing/asset/:assetId?assetCode&serialNumber`. Logos via `BasicService` (CDN brand + local CPU SVGs). QR print via `QrService` (client-side only).
+- **Child components:** `app-spec-card-list`, `app-qrcode`, `app-asset-timeline`; Ownure UI: `ow-skeleton`, `ow-error-state`, `ow-empty-state`, `ow-asset-status-pill`, `ow-stat-tile`, `ow-progress`, `ow-spec-tile`, `ow-timeline`, `ow-ticket-status-pill`, `ow-priority-pill`, pipe `owDate`.
+- **Legacy:** `modules/asset/details/details.component` (`AssetDetailComponent`) is create/edit form leftover — routes for create/edit use `create-asset` module instead; not the `/asset/:id` page.
+
+## Dashboard → list navigation & list filters (2026-12-09)
+
+- **Admin dashboard** (`/dashboard`, Level 1): `modules/dashboard/dashboard/dashboard.component.html` uses `<ow-stat-tile>` with bare `link="/asset"|/ticket|/user` and **no `queryParams`**. Labels: In pool, Assigned, Down, Scrap → `/asset`; Open tickets → `/ticket`; People → `/user`; Fleet book value → `/asset`. Open-ticket status cells also `routerLink="/ticket"` with no status param. `coverageQuery()` exists in the TS but is unused in the template. Branch table / fleet mix are display-only (no click-through).
+- **`ow-stat-tile`** (`modules/shared/ui/recipes.components.ts` `StatTileComponent`) already supports `[routerLink]="link"` and `[queryParams]="queryParams"` — ready for status deep-links once list pages read them.
+- **Audit dashboard** (`/audit/dashboard`): four stat tiles (Total / Completed / In progress / Missing assets) with **no links**. Only “Audits” button → `/audit`.
+- **Home** (`/home`, non–Level 1): module cards call `navigateToModule` → bare module paths; no query params. No VMS/visitor UI in Angular (backend-only).
+- **Only list query-param wiring today:** layout top-bar search → `navigate(["/asset"], { queryParams: { q } })`. `AssetResolver` also understands `expiring` / `expired` / `expiringIn` / `warrantyType` for coverage, but `AssetListComponent.fetchAssets()` only passes `page, limit, searchQuery` and drops coverage on paginate/reload.
+- **Asset API already accepts `allocationStatus`** (`getAssets(..., type, allocationStatus, order, sort, coverage?)` → `GET /asset/paginate`) but the list UI never sets it — so dashboard status cards cannot filter today.
+- **Working status filters:** tickets (`app-ticket-filter` → `callStatus`), audits (status/branch/department selects), tasks (status + scope). Stub chip filters (not API-wired): `app-asset-filter`, `app-user-filter`. Vendor filter is a disabled placeholder.
+
 ## Domain concepts
 
 - **Roles:** `level1` (admin, all permissions), `level2` (customizable “super admin” in the UI; backend register label says “Admin”), `level3` (non-IT employee).
@@ -98,7 +118,7 @@ Backend-only (no Angular screens found):
 ## Discovered edge cases
 
 - **Paginate 500s (2026-12-07):** Several list services build `{ $or: [], $and: [] }` and Mongo rejects an empty `$and` (`$and argument must be a non-empty array`). `product-presets` never deleted the empty arrays. Others (audit, vendor, branch, client, ticketing, exe-agent) delete them, but still 500 when `page`/`limit` are missing because `(undefined - 1) * +undefined` becomes `NaN` for `$skip` in aggregates. Fix: coerce `page`/`limit` to positive integers (defaults 1/10), only push search `$or` when `searchText` is non-empty, and delete empty `$and`/`$or` before querying. Services hardened: `product-presets`, `audit`, `users`, `asset`.
-- **List resolvers and navigation:** Angular cancels the route if a list resolver errors. `AuditResolver` now `catchError`s to `of(null)` so `/audit` still opens and the list’s error state + retry can show (same pattern as `DashboardResolver`).
+- **List resolvers and navigation:** Angular cancels the route if a list resolver errors. `AuditResolver` now `catchError`s to `of(null)` so `/audit` still opens and the list’s error state + retry can show. `/dashboard` no longer uses `DashboardResolver` (2026-12-09): waiting on `GET /dashboard` kept the previous page on screen until the payload arrived. Any in-app navigation (not only Overview) covers the content area with `ow-overview-skeleton` from `NavigationStart` until the route finishes — list shape for Assets, Tickets, Tasks, People, and the rest; dashboard or home shape for those two routes. Lists also swap the table for row skeletons while `isLoading` is true, including the paginator’s next page. Do not put `DashboardResolver` back on `/dashboard`.
 - Local `npm run start` can log "Listening to 8000" and then die with `MongoNetworkError` / TLS alert 80 (`tlsv1 alert internal error`). The URI and cluster are valid when a handshake succeeds. On 2026-12-07 Cloudflare WARP was connected (`104.28.219.91` / `2a09:bac5::`), and Atlas aborted many handshakes with alert 80. Tailscale was disconnected. Disconnect WARP and allow the machine's real public IP in Atlas Network Access, then start the API again.
 - Level 3 sees only own tickets, own/assigned UAM, and own profile. Asset detail for another user is blocked.
 - Asset delete is Level 1 only. Ticket delete is Level 1 only.
@@ -170,7 +190,7 @@ Not production-ready. Parallel work is split so agents do not edit the same file
 - **Auth (rechecked 2026-10-06):** JWT secret is `requireJwtSecret()` from `process.env.JWT_SECRET` (`src/common/utils/jwt-secret.util.ts`). Boot throws if it is missing, blank, or the literal `JWT_SECRET`. Login has no rate limit. CORS allows `http://localhost:4200` and `http://127.0.0.1:4200` unless `CORS_ORIGIN` is set. Helmet is enabled. `RolesGuard` and `PermissionGuard` deny the request when the decorator is missing (`guards.spec.ts`).
 - **Open routes:** `POST /allocation-form` now requires JWT and Level 1 or 2. Exe-agent routes require JWT and Level 1 or 2. AD is commented out of `app.module.ts` but `TicketingModule` still imports `ActiveDirectoryModule`, so AD routes stay mounted. AD login endpoints are public; AD user listing is Level 1/2.
 - **Privilege:** `PUT /users/:id` accepts `role`. `PUT /auth/reset-password` lets Level 1/2 set any user’s password. Ticket chat requires ticket view or update; Level 3 is limited to their own ticket in `chat.service.ts`. Web audit routes use JWT and audit permissions. UAM number/approve/close/reject are called from the access request detail page since 2026-12-07.
-- **Dashboard (Ownure 2026-12-07):** `/dashboard` uses `ow-stat-tile` KPIs (status counts, open tickets, people, fleet book value), `ow-lifecycle-bar`, assets-by-office table, open-ticket breakdown, new joiners, My to-dos. Removed from layout (widgets still in repo): recent-assets list, user-distribution chart, warranty coverage table. API fields still unused: Closed ticket count, `itUserSpecificDetails`, UAM totals.
+- **Dashboard (Ownure 2026-12-07):** `/dashboard` uses `ow-stat-tile` KPIs (status counts, open tickets, people, fleet book value), `ow-lifecycle-bar`, assets-by-office table, open-ticket breakdown, new joiners, My to-dos. Removed from layout (widgets still in repo): recent-assets list, user-distribution chart, warranty coverage table. API fields still unused: Closed ticket count, `itUserSpecificDetails`, UAM totals. Clicking Overview (2026-12-09) swaps in `ow-overview-skeleton` immediately (`variant` `dashboard` for Level 1, `home` for everyone else) and fills it when `GET /dashboard` or the home module calls return. Refresh on a loaded dashboard still dims the tiles instead of replacing them with the skeleton.
 - **Reports:** Level 1 `/report` downloads the three CSVs (5,000-row cap) and shows warranty and AMC figures. List export buttons call the same endpoints for Level 1 and Level 2 with view permission.
 - **Dead UI:** Settings guard always returns false. Forgot-password links to a route and `api/auth/forgot-password` that do not exist. Vendor export stays commented out. Asset edit `routerLink` is a single path segment. UAM delete calls `/uam/:id`; user delete calls `/user/:id`. UAM get-by-id searches the in-memory list. UAM status chips reuse asset statuses. List paginators bind `[length]` to `totalPage`.
 
@@ -229,3 +249,52 @@ Not production-ready. Parallel work is split so agents do not edit the same file
 - Spec-card-list, asset-timeline, vendor list import `OwnureUiModule`; `TicketFilterComponent` exported from `SharedModule`.
 - Removed legacy `ops-*` / `metric*` / `spec-*` alias block from `styles.scss`. Remaining create dialogs that still use Tailwind gray utilities are covered by the neutral bridge (`.bg-white` → card, `.text-gray-*` → tokens, shadows stripped).
 - Known follow-ups (non-blocking): deeper Ownure pass on create-asset stepper steps beyond step 1, `branch-create` / `department-create` / `vendor/create` forms, `user-full-detail`, unused `asset-filter` API wiring, Level-2 `canActivate` on scan routes (component guard only today), persistent disk for task attachments on Render.
+
+## Backend list / filter / pagination (dashboard drill-down, 2026-12-09)
+
+Shared shape: most list APIs return `IPaginatedResponse` (`limit`, `page`, `totalPage`, `totaldata`, `data`) from `assets-management-backend/src/common/interfaces/paginate.interface.ts`. There is **no shared filter helper** — each module copies the same schema-string-fields + `$and`/`$or` pattern. `PaginatinoDto` (`page`, `limit`) exists but is unused by controllers. Sort is almost always hardcoded `{ createdAt: -1 }` (tasks: `updatedAt`). No `sortBy`/`sortOrder` query params anywhere.
+
+### Asset — `GET /asset/paginate`
+- Controller: `src/asset/asset.controller.ts` passes `@Query() query` plus `expiring` / `expiringIn`.
+- Filter: `AssetService.assetFilters` in `src/asset/asset.service.ts`.
+- Reserved keys (not field filters): `limit`, `page`, `searchText`, `expiring`, `expiringIn`, `warrantyType`, `expired`.
+- Any other query key becomes an `$and` predicate: MongoId → ObjectId equality; else case-insensitive `$regex`.
+- Useful drill-down keys: `allocationStatus`, `branch`, `type`, `category`, `subCategory`, `location`, `client`, `vendorId`, `allocationToUserId`, `assetCode`, `name`, `sr_no`.
+- Status enum `AssetsAllocationStatus`: `IN_POOL`, `ASSIGNED`, `SCRAP`, `DOWN`. There is **no** `AVAILABLE` — pool assets are `IN_POOL`.
+- Always excludes children: `parentAssetId: { $eq: null }`. LEVEL3 forced to own `allocationToUserId`.
+- Warranty mode (`expiring`/`expired` truthy) **replaces** the whole filter with `_id: { $in: coverageIds }` (optional `warrantyType=WARRANTY|AMC`, `expiringIn` days default 30).
+
+### Tickets — `GET /ticketing/paginate`
+- Passes full `query`. Filter field for status is **`callStatus`** (not `status`). Values: `Assigned`, `Closed`, `Hold`, `In Progress`, `Open`, `Vendor Dependency`.
+- Also filterable: `priority`, `category`, `subCategory`, `callMedium`, `natureOfCall` (`Incident`|`Request`), `requestFromUserId`, `assignedToUserId`, `description`, `subject`. ObjectIds are regex-matched (unlike assets). LEVEL3 scoped to `requestFromUserId`.
+
+### Users — `GET /users/paginate`
+- Controller **only forwards** `page`, `limit`, `searchText` — service can filter arbitrary keys but they never arrive. Gap for branch/role/isActive drill-down unless controller is widened.
+
+### UAM (access requests) — `GET /user-access-management/paginate`
+- Role-based visibility only + optional `id`. **No** `status` / `searchText` / branch filter despite dashboard `branchWiseUAM` status counts. Status enum `UAMAction`: `Created`, `UAMNumberCreated`, `AssignedToLineManager`, `ApprovedByLineManager`, `AssignedToITAfterApprovalOfLineManager`, `Closed`, `Rejected`. Page math is 0-indexed internally (inconsistent).
+
+### Audits — `GET /audit/paginate`
+- Explicit: `page`, `limit`, `searchText`, `status`, `branchId`, `departmentId`. Status: `OPEN`, `IN_PROGRESS`, `COMPLETED`, `CLOSED`. Stats: `GET /audit/statistics/overview`.
+
+### Visitors — `GET /visitor-management-system/visit/paginate`
+- Accepts `searchText` but service ignores all filters (empty filter). No visit status field; check-in/out inferred from `actualVisitFromDateTime` / `actualVisitToDateTime`.
+
+### Tasks — `GET /tasks/paginate`
+- Explicit: `page`, `limit`, `scope` (`mine`|`created`), `status` (comma-separated `OPEN,IN_PROGRESS,DONE,CANCELLED`), `search` (not `searchText`).
+
+### Other paginate
+- Branch/Vendor controllers strip to `page/limit/searchText` only.
+- Client / product-presets / exe-agent: full query passthrough + same generic string-filter pattern.
+- Department: no paginate (list all).
+- No complaints module. "Requests" ≈ UAM or tickets with `natureOfCall=Request`.
+
+### Dashboard `GET /dashboard`
+- Asset cards: `assetStatusCount.{IN_POOL,ASSIGNED,SCRAP,DOWN}` via `$group` on `allocationStatus`. Display labels `['In Pool','Assigned','Scrap','Down']`. Branch cards: `branchWiseAssetAllocationAssets` with same status keys + `_id` branch id → drill with `branch=<id>&allocationStatus=<STATUS>`.
+- Ticket cards: `ticketStatusCount` grouped on `callStatus` → drill `callStatus=<value>`.
+- IT user: `assignedTickets` (any status for assignee), `ongoingTickets` (`Assigned`|`In Progress`|`Open`), `todaysCompletedTickets` (closed today by `ticketClosedAt`).
+- Users: `totalUsers`, `thisWeekNewJoinees`, `branchWiseUsers` (no matching user list status filter).
+- UAM: `totalUAM`, `branchWiseUAM` by status — list API cannot filter those today.
+- Warranty cards: use asset paginate `expiring=true` / `expired=true` (+ `warrantyType`, `expiringIn`).
+- VMS dashboard separate: `GET /visitor-management-system/visit/dashboard` → thisMonthVisitors, dailyAverage, averageVisitHours.
+

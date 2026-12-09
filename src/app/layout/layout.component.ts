@@ -13,9 +13,9 @@ import
 } from "@angular/core";
 import { MatDrawer, MatDrawerContainer, MatDrawerMode } from "@angular/material/sidenav";
 import { Title } from "@angular/platform-browser";
-import { NavigationEnd, Router } from "@angular/router";
+import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router } from "@angular/router";
 import { Observable, of, Subject } from "rxjs";
-import { filter, switchMap, takeUntil } from "rxjs/operators";
+import { switchMap, takeUntil } from "rxjs/operators";
 import { AuthService } from "../core/auth/auth.service";
 import { PermissionService } from "../core/auth/permission.service";
 import { AccessType, ModuleTypes } from "../core/auth/permission.types";
@@ -35,6 +35,10 @@ export class LayoutComponent implements OnInit, OnDestroy, AfterViewInit, OnChan
    user$: Observable<IUser> = undefined;
    mode: MatDrawerMode = "side";
    pageTitle = "Overview";
+   /** Covers the previous page from the click until the next route has finished opening. */
+   contentLoading = false;
+   overviewKind: "dashboard" | "home" | "list" = "list";
+   private _navEpoch = 0;
    searchText = "";
    navExpanded = false;
    assetMenuOpen = false;
@@ -72,17 +76,27 @@ export class LayoutComponent implements OnInit, OnDestroy, AfterViewInit, OnChan
    }
    ngOnInit(): void
    {
-      // Attach a listener to the NavigationEnd event
       this._router.events
-         .pipe(
-            filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-            takeUntil(this._unsubscribeAll)
-         )
-         .subscribe((event: NavigationEnd) =>
+         .pipe(takeUntil(this._unsubscribeAll))
+         .subscribe((event) =>
          {
-            // Mark if active
-            if (this._router.isActive("/uam/create", false)) this.drawer.opened = false;
-            this.setPageTitle(event.urlAfterRedirects);
+            if (event instanceof NavigationStart)
+            {
+               this.onNavigationStart(event.url);
+               return;
+            }
+            if (event instanceof NavigationEnd)
+            {
+               if (this._router.isActive("/uam/create", false)) this.drawer.opened = false;
+               this.setPageTitle(event.urlAfterRedirects);
+               this.scheduleHideSkeleton();
+               return;
+            }
+            if (event instanceof NavigationCancel || event instanceof NavigationError)
+            {
+               this.setPageTitle(this._router.url);
+               this.scheduleHideSkeleton();
+            }
          });
 
       this._modeService.mode$.pipe(takeUntil(this._unsubscribeAll)).subscribe((val) =>
@@ -215,6 +229,64 @@ export class LayoutComponent implements OnInit, OnDestroy, AfterViewInit, OnChan
       return this.currentPath().startsWith("/uam/create");
    }
 
+   private onNavigationStart(url: string): void
+   {
+      const path = this.pathOf(url);
+      if (!path || this.sameDestination(url, this._router.url || "")) return;
+      this._navEpoch++;
+      this.contentLoading = true;
+      this.overviewKind = this.skeletonKind(path);
+      this.setPageTitle(url);
+      this.paintSkeleton();
+   }
+
+   private paintSkeleton(): void
+   {
+      try
+      {
+         this._changeDetectorRef.detectChanges();
+      }
+      catch
+      {
+         this._changeDetectorRef.markForCheck();
+      }
+   }
+
+   private scheduleHideSkeleton(): void
+   {
+      const epoch = this._navEpoch;
+      const hide = () =>
+      {
+         if (epoch !== this._navEpoch) return;
+         this.contentLoading = false;
+         this.paintSkeleton();
+      };
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => requestAnimationFrame(hide));
+      else hide();
+   }
+
+   private skeletonKind(path: string): "dashboard" | "home" | "list"
+   {
+      if (path === "/home" || path.startsWith("/home/")) return "home";
+      if (path === "/dashboard" || path.startsWith("/dashboard/")) return "dashboard";
+      return "list";
+   }
+
+   private sameDestination(next: string, current: string): boolean
+   {
+      return this.pathOf(next) === this.pathOf(current) && this.queryOf(next) === this.queryOf(current);
+   }
+
+   private queryOf(url: string): string
+   {
+      return ((url || "").split("#")[0].split("?")[1]) || "";
+   }
+
+   private pathOf(url: string): string
+   {
+      return (url || "").split("?")[0].split("#")[0];
+   }
+
    private setPageTitle(url: string): void
    {
       const path = (url || "").split("?")[0].split("#")[0];
@@ -248,7 +320,7 @@ export class LayoutComponent implements OnInit, OnDestroy, AfterViewInit, OnChan
 
    private currentPath(): string
    {
-      return (this._router.url || "").split("?")[0].split("#")[0];
+      return this.pathOf(this._router.url || "");
    }
 
    checkTicket()

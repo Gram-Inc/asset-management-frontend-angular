@@ -132,7 +132,14 @@
          </header>
          <app-loading-bar></app-loading-bar>
          <div class="content-scroll">
-            <router-outlet *ngIf="user != null && user != undefined"></router-outlet>
+            <div class="route-host">
+               <router-outlet *ngIf="user != null && user != undefined"></router-outlet>
+            </div>
+            <div *ngIf="contentLoading" class="page-skeleton-layer">
+               <div class="ow-page">
+                  <ow-overview-skeleton [variant]="overviewKind" [title]="pageTitle" [showHeader]="true"></ow-overview-skeleton>
+               </div>
+            </div>
          </div>
       </div>
    </mat-drawer-container>

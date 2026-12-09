@@ -50,7 +50,7 @@
     </div>
     <hr class="ow-divider" />
 
-    <div *ngIf="isLoading && !audits.length" class="p-5">
+    <div *ngIf="isLoading && !loadError" class="p-5">
       <ow-skeleton variant="rows" [count]="6"></ow-skeleton>
     </div>
 
@@ -60,7 +60,7 @@
       (retry)="reload()"
     ></ow-error-state>
 
-    <ng-container *ngIf="!loadError && !(isLoading && !audits.length)">
+    <ng-container *ngIf="!loadError && !isLoading">
       <ng-container *ngIf="audits.length; else emptyState">
         <div class="ow-table-wrap" [class.is-refreshing]="isLoading">
           <table class="ow-table">

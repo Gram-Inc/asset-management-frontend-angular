@@ -78,21 +78,27 @@ export class UamService
       searchText: string = "",
       type: string = "",
       allocationStatus: string = "",
-      order: "asc" | "desc" | "" = "desc",
-      sort: string = "name"
+      order: "asc" | "desc" | "" = "",
+      sort: string = "",
+      extra?: { status?: string; branch?: string }
    ): Observable<IDTO>
    {
+      const params: Record<string, string> = {
+         page: "" + page,
+         limit: "" + limit,
+      };
+      if (searchText) params.searchText = searchText;
+      if (type) params.type = type;
+      if (allocationStatus) params.allocationStatus = allocationStatus;
+      if (extra?.status) params.status = extra.status;
+      if (extra?.branch) params.branch = extra.branch;
+      if (sort) {
+         params.sort = sort;
+         params.order = order || "desc";
+      }
       return this._httpClient
          .get<IDTO>(`${this._baseUrl}/user-access-management/paginate`, {
-            params: {
-               page: "" + page,
-               limit: "" + limit,
-               type: type,
-               searchText: searchText,
-               allocationStatus: allocationStatus,
-               // order: order,
-               // sort: sort,
-            },
+            params,
          })
          .pipe(
             tap((response: IDTO) =>

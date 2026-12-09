@@ -1,4 +1,4 @@
-<div *ngIf="isLoading && !assets.length" class="p-5">
+<div *ngIf="isLoading && !loadError" class="p-5">
   <ow-skeleton variant="rows" [count]="8"></ow-skeleton>
 </div>
 
@@ -8,7 +8,7 @@
   (retry)="reload()"
 ></ow-error-state>
 
-<ng-container *ngIf="!loadError && !(isLoading && !assets.length)">
+<ng-container *ngIf="!loadError && !isLoading">
   <ng-container *ngIf="assets.length; else emptyState">
     <div class="ow-table-wrap" [class.is-refreshing]="isLoading">
       <table class="ow-table">

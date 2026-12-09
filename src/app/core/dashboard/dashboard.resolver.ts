@@ -9,7 +9,10 @@ import { DashboardService } from "./dashboard.service";
 })
 export class DashboardResolver implements Resolve<any> {
   constructor(private _dashboardService: DashboardService) {}
-  /** A failed load still opens the page, which shows an error state with a retry. */
+  /**
+   * Not wired to `/dashboard`. That route used to wait here, so Overview stayed on the
+   * previous page until GET /dashboard returned. The page now opens immediately and loads itself.
+   */
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<any> {
     return this._dashboardService.getDashboardData().pipe(catchError(() => of(null)));
   }

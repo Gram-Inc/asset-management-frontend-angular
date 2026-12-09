@@ -4,6 +4,7 @@ import { Subject } from "rxjs";
 import { finalize, takeUntil } from "rxjs/operators";
 import { DashboardService } from "src/app/core/dashboard/dashboard.service";
 import { IDashboard, IWarrantyCoverageItem } from "src/app/core/dashboard/dashboard.types";
+import { IDTO } from "src/app/core/dto/dto.types";
 import { UserService } from "src/app/core/user/user.service";
 import { IUser } from "src/app/core/user/user.types";
 import { AssetStatus, formatINRCompact } from "../../shared/ui/status";
@@ -18,7 +19,8 @@ type CoverageType = "WARRANTY" | "AMC";
 export class DashboardComponent implements OnInit, OnDestroy {
   user: IUser;
   dashboard: IDashboard;
-  loading = false;
+  /** True until the first payload arrives, so the skeleton shows as soon as the route opens. */
+  loading = true;
   error = false;
 
   /** Ticket statuses that still need work, in the order they move through the desk */
@@ -33,24 +35,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.loading = this.dashboard == null;
-
     this._userService.user$.pipe(takeUntil(this._unsubscribeAll)).subscribe((user: IUser) => {
       if (user != null) this.user = user;
       this._changeDetectorRef.markForCheck();
     });
 
-    this._dashboardService.dashboard$.pipe(takeUntil(this._unsubscribeAll)).subscribe((val: IDashboard | null) => {
-      if (val != null) {
-        this.dashboard = val;
-        this.loading = false;
-        this.error = false;
-      } else if (this.loading) {
-        this.loading = false;
-        this.error = true;
-      }
-      this._changeDetectorRef.markForCheck();
-    });
+    this.reload();
   }
 
   ngOnDestroy(): void {
@@ -71,6 +61,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
         })
       )
       .subscribe({
+        next: (response: IDTO) => {
+          if (response?.data) {
+            this.dashboard = response.data;
+            this.error = false;
+          } else if (!this.dashboard) {
+            this.error = true;
+          }
+        },
         error: () => {
           this.error = !this.dashboard;
         },

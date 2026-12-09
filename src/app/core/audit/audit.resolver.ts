@@ -7,6 +7,7 @@ import { AuditService } from "./audit.service";
 import { IAudit } from "./audit.types";
 import { BranchService } from "../branch/branch.service";
 import { DepartmentService } from "../department/department.service";
+import { readListQuery } from "../list-query";
 import { UserService } from "../user/user.service";
 
 @Injectable({
@@ -19,7 +20,19 @@ export class AuditResolver implements Resolve<any> {
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot
   ): Observable<IDTO | null> {
-    return this._auditService.getAuditsPaginated().pipe(catchError(() => of(null)));
+    const list = readListQuery(route.queryParamMap, ["status", "branchId", "departmentId"]);
+    return this._auditService
+      .getAuditsPaginated(
+        list.page,
+        list.limit,
+        list.q,
+        list.filters.status,
+        list.filters.branchId,
+        list.filters.departmentId,
+        list.sort,
+        list.order
+      )
+      .pipe(catchError(() => of(null)));
   }
 }
 

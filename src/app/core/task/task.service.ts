@@ -12,12 +12,15 @@ export class TaskService
 
    constructor(private _http: HttpClient) { }
 
-   paginate(options: { page?: number; limit?: number; search?: string; status?: string; scope?: "all" | "mine" | "created" } = {}): Observable<ITaskPage>
+   paginate(options: { page?: number; limit?: number; search?: string; status?: string; scope?: "all" | "mine" | "created"; sort?: string; order?: string } = {}): Observable<ITaskPage>
    {
       let params = new HttpParams().set("page", String(options.page ?? 1)).set("limit", String(options.limit ?? 10));
       if (options.search) params = params.set("search", options.search);
       if (options.status) params = params.set("status", options.status);
       if (options.scope && options.scope !== "all") params = params.set("scope", options.scope);
+      if (options.sort) {
+         params = params.set("sort", options.sort).set("order", options.order || "desc");
+      }
       return this._http.get<any>(`${this._baseUrl}/tasks/paginate`, { params }).pipe(
          map((res) => ({ page: res.page, limit: res.limit, totalPage: res.totalPage, totaldata: res.totaldata, data: res.data || [] }))
       );

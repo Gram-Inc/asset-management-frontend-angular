@@ -3,6 +3,7 @@ import { Router, Resolve, RouterStateSnapshot, ActivatedRouteSnapshot } from "@a
 import { forkJoin, Observable, of, throwError } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { UserService } from "../user/user.service";
+import { readListQuery } from "../list-query";
 import { TicketService } from "./ticket.service";
 
 @Injectable({
@@ -13,7 +14,12 @@ export class TicketResolver implements Resolve<any> {
    resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<any>
    {
       this._ticketService.clrTicket();
-      return this._ticketService.getTickets();
+      const list = readListQuery(route.queryParamMap, ["callStatus", "priority"]);
+      return this._ticketService.getTickets(list.page, list.limit, list.q, list.filters.callStatus, {
+         priority: list.filters.priority,
+         sort: list.sort,
+         order: list.order,
+      });
    }
 }
 

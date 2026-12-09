@@ -12,7 +12,6 @@ import { TicketGuard } from "./core/auth/guards/ticket.guard";
 import { UamGuard } from "./core/auth/guards/uam.guard";
 import { UserGuard } from "./core/auth/guards/user.guard";
 import { VendorGuard } from "./core/auth/guards/vendor.guard";
-import { DashboardResolver } from "./core/dashboard/dashboard.resolver";
 import { LayoutComponent } from "./layout/layout.component";
 
 export const routes: Route[] = [
@@ -63,7 +62,6 @@ export const routes: Route[] = [
          {
             path: "dashboard",
             canActivate: [AdminGuard],
-            resolve: [DashboardResolver],
             loadChildren: () => import("./modules/dashboard/dashboard.module").then((x) => x.DashboardModule),
          },
          {

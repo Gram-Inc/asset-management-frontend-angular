@@ -5,6 +5,7 @@ import { catchError } from "rxjs/operators";
 import { BranchService } from "../branch/branch.service";
 import { IDTO } from "../dto/dto.types";
 import { VendorService } from "../vendor/vendor.service";
+import { readListQuery } from "../list-query";
 import { AssetService } from "./asset.service";
 import { IAsset } from "./asset.types";
 
@@ -16,18 +17,26 @@ export class AssetResolver implements Resolve<any> {
    resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<IDTO>
    {
       this._assetService.clrAst();
-      const expiring = route.queryParamMap.get("expiring") === "true";
-      const expired = route.queryParamMap.get("expired") === "true";
-      const q = route.queryParamMap.get("q") || "";
-      if (!expiring && !expired) {
-         return this._assetService.getAssets(1, 10, q);
-      }
-      return this._assetService.getAssets(1, 10, q, "", "", "desc", "name", {
-         expiring,
-         expired,
-         expiringIn: Number(route.queryParamMap.get("expiringIn")) || 30,
-         warrantyType: route.queryParamMap.get("warrantyType") || "",
-      });
+      const list = readListQuery(route.queryParamMap, [
+         "allocationStatus", "branch", "type", "category", "expiring", "expired", "expiringIn", "warrantyType",
+      ]);
+      return this._assetService.getAssets(
+         list.page,
+         list.limit,
+         list.q,
+         list.filters.type,
+         list.filters.allocationStatus,
+         list.order,
+         list.sort,
+         {
+            expiring: list.filters.expiring === "true",
+            expired: list.filters.expired === "true",
+            expiringIn: Number(list.filters.expiringIn) || 30,
+            warrantyType: list.filters.warrantyType,
+            branch: list.filters.branch,
+            category: list.filters.category,
+         }
+      );
    }
 }
 

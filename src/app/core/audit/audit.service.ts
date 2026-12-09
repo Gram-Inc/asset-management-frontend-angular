@@ -42,16 +42,22 @@ export class AuditService {
     searchText: string = "",
     status?: string,
     branchId?: string,
-    departmentId?: string
+    departmentId?: string,
+    sort?: string,
+    order?: string
   ): Observable<IDTO> {
     const params: any = {
       page: "" + page,
       limit: "" + limit,
-      searchText: searchText,
     };
+    if (searchText) params.searchText = searchText;
     if (status) params.status = status;
     if (branchId) params.branchId = branchId;
     if (departmentId) params.departmentId = departmentId;
+    if (sort) {
+      params.sort = sort;
+      params.order = order || "desc";
+    }
 
     return this._httpClient.get<IDTO>(`${this._baseUrl}/audit/paginate`, {
       params,

@@ -1,4 +1,4 @@
-<ow-skeleton *ngIf="isLoading && users.length === 0 && !loadError" variant="rows" [count]="6"></ow-skeleton>
+<ow-skeleton *ngIf="isLoading && !loadError" variant="rows" [count]="6"></ow-skeleton>
 
 <ow-error-state
   *ngIf="loadError"
@@ -7,7 +7,7 @@
   (retry)="retryLoad()"
 ></ow-error-state>
 
-<ng-container *ngIf="!loadError">
+<ng-container *ngIf="!loadError && !isLoading">
   <ng-container *ngIf="users.length > 0; else noUsers">
     <div class="ow-table-wrap" [class.is-refreshing]="isLoading">
       <table class="ow-table">

@@ -333,6 +333,86 @@ export class SkeletonComponent
    }
 }
 
+/** Page-shaped placeholder shown the moment a route starts opening. */
+@Component({
+   selector: "ow-overview-skeleton",
+   changeDetection: ChangeDetectionStrategy.OnPush,
+   template: `
+      <div class="overview-skel" aria-busy="true" aria-live="polite" aria-label="Loading page">
+         <div *ngIf="showHeader" class="ow-page-header">
+            <div class="min-w-0">
+               <h2 class="entity-title">{{ heading }}</h2>
+               <p class="caption">Loading…</p>
+            </div>
+         </div>
+         <ng-container [ngSwitch]="variant">
+            <div *ngSwitchCase="'home'" class="home-skel">
+               <div class="module-skel">
+                  <ow-skeleton *ngFor="let _ of homeCards" variant="card" [height]="176"></ow-skeleton>
+               </div>
+               <ow-skeleton variant="card" [height]="280"></ow-skeleton>
+            </div>
+            <ng-container *ngSwitchCase="'dashboard'">
+               <ow-skeleton variant="tiles" [count]="7"></ow-skeleton>
+               <ow-skeleton variant="card" [height]="132"></ow-skeleton>
+               <div class="dash-skel-grid">
+                  <ow-skeleton class="span-all" variant="card" [height]="260"></ow-skeleton>
+                  <ow-skeleton variant="card" [height]="220"></ow-skeleton>
+                  <ow-skeleton variant="card" [height]="220"></ow-skeleton>
+                  <ow-skeleton variant="card" [height]="220"></ow-skeleton>
+                  <ow-skeleton variant="card" [height]="220"></ow-skeleton>
+               </div>
+            </ng-container>
+            <div *ngSwitchDefault class="ow-card skel-list">
+               <ow-skeleton variant="rows" [count]="8"></ow-skeleton>
+            </div>
+         </ng-container>
+      </div>
+   `,
+   styles: [`
+      :host { display: block; }
+      .overview-skel { display: flex; flex-direction: column; gap: 16px; }
+      .home-skel {
+         display: grid;
+         grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+         gap: 16px;
+         align-items: start;
+      }
+      .module-skel {
+         display: grid;
+         grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+         gap: 16px;
+      }
+      .dash-skel-grid {
+         display: grid;
+         gap: 16px;
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .span-all { grid-column: 1 / -1; }
+      .skel-list { padding: 16px; }
+      @media (max-width: 900px) {
+         .home-skel, .dash-skel-grid { grid-template-columns: 1fr; }
+      }
+   `],
+})
+export class OverviewSkeletonComponent
+{
+   @Input() variant: "dashboard" | "home" | "list" = "list";
+   /** Destination name, shown while that page is still opening. */
+   @Input() title = "";
+   /** Shell overlay has no page header yet; the open page already renders its own. */
+   @Input() showHeader = false;
+   readonly homeCards = [0, 1, 2, 3, 4, 5];
+
+   get heading(): string
+   {
+      if (this.title) return this.title;
+      if (this.variant === "home") return "Home";
+      if (this.variant === "dashboard") return "Dashboard";
+      return "Loading";
+   }
+}
+
 /* ---------- Empty state ---------- */
 @Component({
    selector: "ow-empty-state",

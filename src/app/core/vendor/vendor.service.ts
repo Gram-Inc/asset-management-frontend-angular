@@ -69,21 +69,24 @@ export class VendorService {
     limit: number = 10,
     searchText: string = "",
     type: string = "",
-    allocationStatus: string = ""
-    // order: "asc" | "desc" | "" = "desc"
-    // sort: string = "name"
+    allocationStatus: string = "",
+    order: "asc" | "desc" | "" = "",
+    sort: string = ""
   ): Observable<IDTO> {
+    const params: Record<string, string> = {
+      page: "" + page,
+      limit: "" + limit,
+    };
+    if (searchText) params.searchText = searchText;
+    if (type) params.type = type;
+    if (allocationStatus) params.allocationStatus = allocationStatus;
+    if (sort) {
+      params.sort = sort;
+      params.order = order || "desc";
+    }
     return this._httpClient
       .get<IDTO>(`${this._baseUrl}/vendor/paginate`, {
-        params: {
-          page: "" + page,
-          limit: "" + limit,
-          type: type,
-          searchText: searchText,
-          allocationStatus: allocationStatus,
-          // order: order,
-          // sort: sort,
-        },
+        params,
       })
       .pipe(
         tap((response: IDTO) => {

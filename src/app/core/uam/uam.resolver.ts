@@ -5,6 +5,7 @@ import { catchError } from "rxjs/operators";
 import { BranchService } from "../branch/branch.service";
 import { DepartmentService } from "../department/department.service";
 import { UserService } from "../user/user.service";
+import { readListQuery } from "../list-query";
 import { UamService } from "./uam.service";
 
 @Injectable({
@@ -14,7 +15,17 @@ export class UamResolver implements Resolve<any> {
     constructor(private _uamService: UamService) { }
     resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<any>
     {
-        return this._uamService.getUAMS();
+        const list = readListQuery(route.queryParamMap, ["status", "branch"]);
+        return this._uamService.getUAMS(
+            list.page,
+            list.limit,
+            list.q,
+            "",
+            "",
+            list.order,
+            list.sort,
+            { status: list.filters.status, branch: list.filters.branch }
+        );
     }
 }
 

@@ -22,9 +22,7 @@
     (retry)="reload()"
   ></ow-error-state>
 
-  <div *ngIf="loading && !dashboard" class="dashboard-loading">
-    <ow-skeleton variant="rows" [count]="10"></ow-skeleton>
-  </div>
+  <ow-overview-skeleton *ngIf="loading && !dashboard"></ow-overview-skeleton>
 
   <ng-container *ngIf="dashboard && !error">
     <div class="ow-stat-grid" [class.is-refreshing]="loading">

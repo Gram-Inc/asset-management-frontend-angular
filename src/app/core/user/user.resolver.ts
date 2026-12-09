@@ -3,6 +3,7 @@ import { Router, Resolve, RouterStateSnapshot, ActivatedRouteSnapshot } from "@a
 import { forkJoin, Observable, of, throwError } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { BranchService } from "../branch/branch.service";
+import { readListQuery } from "../list-query";
 import { UserService } from "./user.service";
 
 @Injectable({
@@ -13,7 +14,14 @@ export class UserResolver implements Resolve<any> {
     resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<any>
     {
         this._userService.clrSelectedUser();
-        return this._userService.getUsers();
+        const list = readListQuery(route.queryParamMap, ["branch", "role", "joinedWithin"]);
+        return this._userService.getUsers(list.page, list.limit, list.q, {
+            branch: list.filters.branch,
+            role: list.filters.role,
+            joinedWithin: list.filters.joinedWithin,
+            sort: list.sort,
+            order: list.order,
+        });
     }
 }
 

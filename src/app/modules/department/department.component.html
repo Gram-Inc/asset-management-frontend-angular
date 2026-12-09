@@ -12,7 +12,7 @@
     </div>
   </div>
 
-  <ow-skeleton *ngIf="isLoading && !loadError && !(departments$ | async)?.length" variant="rows" [count]="4"></ow-skeleton>
+  <ow-skeleton *ngIf="isLoading && !loadError" variant="rows" [count]="4"></ow-skeleton>
 
   <ow-error-state
     *ngIf="loadError"
@@ -21,7 +21,7 @@
     (retry)="loadDepartments()"
   ></ow-error-state>
 
-  <ng-container *ngIf="!loadError">
+  <ng-container *ngIf="!loadError && !isLoading">
     <ng-container *ngIf="departments$ | async as departments">
       <div *ngIf="departments.length > 0; else noDepartment" class="department-grid">
         <app-department-card

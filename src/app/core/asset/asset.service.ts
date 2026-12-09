@@ -76,32 +76,40 @@ export class AssetService {
     searchText: string = "",
     type: string = "",
     allocationStatus: string = "",
-    order: "asc" | "desc" | "" = "desc",
-    sort: string = "name",
-    coverage?: {
+    order: "asc" | "desc" | "" = "",
+    sort: string = "",
+    extra?: {
       expiring?: boolean;
       expired?: boolean;
       expiringIn?: number;
       warrantyType?: string;
+      branch?: string;
+      category?: string;
     }
   ): Observable<IDTO> {
     const params: { [key: string]: string } = {
       page: "" + page,
       limit: "" + limit,
-      type: type,
-      searchText: searchText,
-      allocationStatus: allocationStatus,
     };
-    if (coverage?.expiring) {
+    if (type) params.type = type;
+    if (searchText) params.searchText = searchText;
+    if (allocationStatus) params.allocationStatus = allocationStatus;
+    if (extra?.branch) params.branch = extra.branch;
+    if (extra?.category) params.category = extra.category;
+    if (sort) {
+      params.sort = sort;
+      params.order = order || "desc";
+    }
+    if (extra?.expiring) {
       params.expiring = "true";
-      params.expiringIn = "" + (coverage.expiringIn || 30);
+      params.expiringIn = "" + (extra.expiringIn || 30);
     }
-    if (coverage?.expired) {
+    if (extra?.expired) {
       params.expired = "true";
-      params.expiringIn = "" + (coverage.expiringIn || 30);
+      params.expiringIn = "" + (extra.expiringIn || 30);
     }
-    if (coverage?.warrantyType) {
-      params.warrantyType = coverage.warrantyType;
+    if (extra?.warrantyType) {
+      params.warrantyType = extra.warrantyType;
     }
 
     return this._httpClient

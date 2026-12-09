@@ -2,6 +2,7 @@ import { Injectable } from "@angular/core";
 import { Router, Resolve, RouterStateSnapshot, ActivatedRouteSnapshot } from "@angular/router";
 import { forkJoin, Observable, of, throwError } from "rxjs";
 import { catchError } from "rxjs/operators";
+import { readListQuery } from "../list-query";
 import { VendorService } from "./vendor.service";
 
 @Injectable({
@@ -10,7 +11,8 @@ import { VendorService } from "./vendor.service";
 export class VendorResolver implements Resolve<any> {
   constructor(private _vendorService: VendorService) {}
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<any> {
-    return this._vendorService.getVendors();
+    const list = readListQuery(route.queryParamMap);
+    return this._vendorService.getVendors(list.page, list.limit, list.q, "", "", list.order, list.sort);
   }
 }
 

@@ -83,15 +83,28 @@ export class UserService
       this._selectedUser.next(null);
    }
 
-   getUsers(page: number = 1, limit: number = 10, searchText: string = '')
+   getUsers(
+      page: number = 1,
+      limit: number = 10,
+      searchText: string = '',
+      extra?: { branch?: string; role?: string; joinedWithin?: string; sort?: string; order?: string }
+   )
    {
+      const params: Record<string, string> = {
+         limit: String(limit),
+         page: String(page),
+      };
+      if (searchText) params.searchText = searchText;
+      if (extra?.branch) params.branch = extra.branch;
+      if (extra?.role) params.role = extra.role;
+      if (extra?.joinedWithin) params.joinedWithin = extra.joinedWithin;
+      if (extra?.sort) {
+         params.sort = extra.sort;
+         params.order = extra.order || "desc";
+      }
       return this._httpClient
          .get<IDTO>(`${this._baseUrl}/users/paginate`, {
-            params: {
-               searchText: searchText,
-               limit: limit,
-               page: page,
-            },
+            params,
          })
          .pipe(
             tap((response: IDTO) =>

@@ -49,14 +49,25 @@ export class TicketService
       this._ticket.next(null);
    }
 
-   getTickets(page: number = 1, limit: number = 10, searchText: string = "", callStatus: string = "")
+   getTickets(
+      page: number = 1,
+      limit: number = 10,
+      searchText: string = "",
+      callStatus: string = "",
+      extra?: { priority?: string; sort?: string; order?: string }
+   )
    {
       const params: Record<string, string> = {
-         searchText: searchText || "",
          limit: String(limit),
          page: String(page),
       };
+      if (searchText) params.searchText = searchText;
       if (callStatus) params.callStatus = callStatus;
+      if (extra?.priority) params.priority = extra.priority;
+      if (extra?.sort) {
+         params.sort = extra.sort;
+         params.order = extra.order || "desc";
+      }
 
       return this._httpClient
          .get<IDTO>(`${this._baseUrl}/ticketing/paginate`, {
