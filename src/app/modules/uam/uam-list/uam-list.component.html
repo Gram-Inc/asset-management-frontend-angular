@@ -22,7 +22,7 @@
   </div>
 
   <div class="ow-card ow-card--flush">
-    <div class="uam-list-filters">
+    <div class="ow-list-filters">
       <label class="sr-only" for="uam-status">Status</label>
       <select id="uam-status" class="ow-select" [ngModel]="status" (ngModelChange)="setStatus($event)">
         <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
@@ -31,10 +31,6 @@
       <select id="uam-sort" class="ow-select" [ngModel]="sortValue" (ngModelChange)="setSort($event)">
         <option *ngFor="let opt of sortOptions" [value]="opt.value">{{ opt.label }}</option>
       </select>
-      <p *ngIf="branch" class="caption">
-        One office
-        <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearBranch()">Clear</button>
-      </p>
       <div class="ow-search">
         <mat-icon svgIcon="lucide:search"></mat-icon>
         <label class="sr-only" for="uam-search">Search access requests</label>
@@ -45,6 +41,12 @@
           [formControl]="searchCtrl"
           placeholder="Search requests"
         />
+      </div>
+      <div class="ow-list-filters__meta" *ngIf="branch">
+        <p class="caption uam-list-hint">
+          One office
+          <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearBranch()">Clear</button>
+        </p>
       </div>
     </div>
     <hr class="ow-divider" />

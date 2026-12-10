@@ -28,8 +28,8 @@
   </div>
 
   <div class="ow-card ow-card--flush asset-list-card">
-    <div class="asset-list-filters">
-      <span class="hidden sm:block">
+    <div class="ow-list-filters">
+      <span class="ow-list-filters__grow hidden sm:block">
         <app-asset-filter></app-asset-filter>
       </span>
       <label class="sr-only" for="asset-status">Status</label>
@@ -40,18 +40,20 @@
       <select id="asset-sort" class="ow-select" [ngModel]="sortValue" (ngModelChange)="setSort($event)">
         <option *ngFor="let opt of sortOptions" [value]="opt.value">{{ opt.label }}</option>
       </select>
-      <p *ngIf="hasSearchQuery" class="caption asset-list-search-hint">
-        <mat-icon svgIcon="lucide:search"></mat-icon>
-        Results for top-bar search: <strong>{{ searchQuery }}</strong>
-      </p>
-      <p *ngIf="branchId" class="caption asset-list-search-hint">
-        One office
-        <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearQuery('branch')">Clear</button>
-      </p>
-      <p *ngIf="expiring || expired" class="caption asset-list-search-hint">
-        {{ expired ? "Expired coverage" : "Coverage ending soon" }}
-        <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearCoverage()">Clear</button>
-      </p>
+      <div class="ow-list-filters__meta" *ngIf="hasSearchQuery || branchId || expiring || expired">
+        <p *ngIf="hasSearchQuery" class="caption asset-list-search-hint">
+          <mat-icon svgIcon="lucide:search"></mat-icon>
+          Results for top-bar search: <strong>{{ searchQuery }}</strong>
+        </p>
+        <p *ngIf="branchId" class="caption asset-list-search-hint">
+          One office
+          <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearQuery('branch')">Clear</button>
+        </p>
+        <p *ngIf="expiring || expired" class="caption asset-list-search-hint">
+          {{ expired ? "Expired coverage" : "Coverage ending soon" }}
+          <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearCoverage()">Clear</button>
+        </p>
+      </div>
     </div>
     <hr class="ow-divider" />
     <asset-list></asset-list>

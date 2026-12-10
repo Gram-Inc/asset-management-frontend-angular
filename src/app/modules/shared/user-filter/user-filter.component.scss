@@ -1,9 +1,56 @@
-.ow-user-filter {
+:host {
+  display: block;
   min-width: 0;
-  max-width: 320px;
+  width: 100%;
 }
 
-.ow-user-filter__field {
+.user-filter-shell {
   width: 100%;
-  font-size: 13px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 8px 0 32px;
+  border-radius: 9px;
+  border: 1px solid var(--input);
+  background: var(--card);
+  transition: border-color 150ms var(--ease-ownure), box-shadow 150ms var(--ease-ownure);
+
+  &:focus-within {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 2px var(--ring);
+  }
+}
+
+.user-filter-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.user-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.user-filter-input {
+  border: 0;
+  background: transparent;
+  min-width: 120px;
+  width: auto;
+  flex: 1 1 auto;
+  height: 34px;
+  padding: 0;
+  box-shadow: none;
+  border-radius: 0;
+
+  &:focus {
+    border: 0;
+    box-shadow: none;
+  }
 }

@@ -1,6 +1,6 @@
 # AI Project Knowledge Base
 
-Last updated: 2026-12-08. Source: both open repos (Angular frontend + NestJS backend). This is an internal map, not client copy. Brochure source remains `brochure/`. The product is branded **Ownure**. The silver palette token is `--silver` (it used to be `--lunar`). The live Render service is still `lunar-api` and the Atlas database is still `asset_management_lunar`; those names are the existing resources, not the product name. Changing them would point the app at a new empty service or an empty database.
+Last updated: 2026-12-09. Source: both open repos (Angular frontend + NestJS backend). This is an internal map, not client copy. Brochure source remains `brochure/`. The product is branded **Ownure**. The silver palette token is `--silver` (it used to be `--lunar`). The live Render service is still `lunar-api` and the Atlas database is still `asset_management_lunar`; those names are the existing resources, not the product name. Changing them would point the app at a new empty service or an empty database.
 
 ## Architecture understanding
 
@@ -10,6 +10,7 @@ Last updated: 2026-12-08. Source: both open repos (Angular frontend + NestJS bac
 - **Email:** Nodemailer over Gmail SMTP. UAM email send is implemented but the call site is commented out.
 - **Branding:** Ownure. Title is `Ownure` or `<Page> · Ownure` (set by `LayoutComponent.setPageTitle`). Favicon `src/favicon.svg` (+ PNG fallbacks and icons in `src/assets/brand/`), `src/manifest.webmanifest` (theme `#0B1324`, background `#F6F7FB`). The Rikiel/Lunar/AssetHub logos and names are removed from `src`. UAM and allocation PDFs are still written for APCER (the client organization on the forms).
 - **Design system (2026-12-07):** tokens from `design/tokens/globals.css` live in `src/styles/ownure/_tokens.scss` (`:root` + `.dark`). `_base.scss` (type classes), `_components.scss` (`ow-*` recipe classes), `_material.scss` (Material 13 legacy widgets re-themed with CSS vars so dark mode works). Tailwind 3 `tailwind.config.js` maps token colours (`bg-card`, `text-muted-foreground`, …) — opacity modifiers don't work on var colours. Shared Angular kit in `src/app/modules/shared/ui/` (`OwnureUiModule`, exported by `SharedModule`): logo/mark, status pills and phase glyphs, stat tile, lifecycle bar, stepper, timeline, linked strip, progress, avatars, skeleton/empty/error states, comment thread, checklist, attachment row, toast host, pipes `inr`, `inrCompact`, `owDate`, `owRelative`, `statusLabel`, `statusTone`. Lucide icons are a build-time subset sprite: `scripts/build-lucide-sprite.cjs` scans `src` for `lucide:<name>` and writes `src/assets/icons/lucide.svg` (registered as the `lucide` namespace); re-run after adding icons (`npm run icons`, also part of `npm run build`).
+- **List filters (2026-12-09):** Shared `.ow-list-filters` in `_components.scss` — one compact row (gap 8px, padding 12×16), search/`__grow` flexes (`max-width: 320px`), selects `width: auto` (140–200px) so they no longer stack full-width under `.ow-select { width: 100% }`. Hints use `__meta` full-width second row. Applied on asset, ticket, user, vendor, UAM, audit, and task lists. Chip filters (`app-asset-filter`, `app-user-filter`) are single-line 36px shells with horizontal chip scroll; `app-ticket-filter` / `app-vendor-filter` use `:host { display: contents }` so their selects participate in the row.
 - **Theme:** `ThemeService` (`core/theme`) toggles `.dark` on `<html>`; mode light/dark/system in `localStorage['ownure-theme']`; a pre-paint script in `index.html` applies it before Angular boots. Avatar menu in the top bar switches it.
 - **No multi-tenant layer, no websocket product feature, no offline mode, no payment gateway.** Notifications are polled (30 s, only while the tab is visible).
 
@@ -75,26 +76,55 @@ Backend-only (no Angular screens found):
 - UAM workflow is now called from Angular: `PUT /user-access-management/assign-uam-number/:id {uamNumber}`, `approval-from-line-manager/:id`, `close-uam/:id {note?}`, `reject-uam/:id {note?}`. They return only `{message}`, so `UamService` re-fetches the request afterwards.
 - **UAM UI (2026-12-07):** `modules/uam` restyled to Ownure (`ow-page`, `ow-table`, skeleton/empty/error on list). Detail uses `<ow-stepper>` derived from `transaction[]` + status, `<ow-timeline>` for activity, network-services summary table, and workflow actions (assign number → `UAMNoCreate` + `Created`; approve → `UAMUpdate` + assignee/L1 + `AssignedToLineManager`; close/reject → `UAMUpdate` + assignee/L1, non-terminal). Create/update kept via `createUAM` / `updateAsset`.
 - **Asset UI (2026-12-07):** `modules/asset` list uses `ow-page` / `ow-table`, `<ow-asset-status-pill>`, skeleton/empty/error; global top-bar search navigates to `/asset?q=` and `AssetResolver` + `AssetListComponent` pass `q` to `getAssets`. Full detail adds **Cost and value** panel (`purchaseCost`, `usefulLifeMonths`, `straightLineBookValue` from `shared/ui/status.ts` on `IAsset`). Create/edit step 1 adds purchase date, cost, useful life. Timeline maps ITimeline → `<ow-timeline>`. Scanned list, allocation bottom sheet, short-detail dialog, QR tile, spec list (`ow-spec-tile` grid) restyled. `asset-filter` chips UI only (still not wired to API). Legacy `details.component` create dialog and `asset-sub-detail-card` / `simple-timeline` unchanged.
+- **Asset preview dialog (2026-12-09):** `shared/asset-short-detail` is an identity card, not a generic “Asset preview” form. The title is the asset name when it differs from the code, otherwise the code (`sr_no` or `assetCode`). The meta line is type · office. The status pill and brand logos sit on the right. The type icon comes from a map (`lucide:printer`, `lucide:laptop`, and the rest; unknown types use `lucide:package`). Facts are a label/value list; the QR sits in its own tile. An asset with no assignee shows “Unassigned” and is not a link. Laptop, PC, and server stay wider (820px) and still show model, serial, warranty, and `app-spec-card-list`. Other types stay at 560px and only add category, location, serial, purchase date, PO, and warranty when those values exist. Delete, Close, More details, QR print, and opening the current user are unchanged. Opened from the asset list and audit detail with `panelClass: "ow-dialog-panel"`.
 
 ### Asset detail page `/asset/:id` (2026-12-09)
 
 - **Route:** App `path: "asset"` (`app.routing.ts`, `AssetGuard`) → child `path: ":id"` in `modules/asset/asset.routing.ts` with `EditAssetResolver`, lazy-loads `AssetFullDetailModule`.
 - **Main component:** `modules/asset/asset-full-detail/asset-full-detail.component.{ts,html,scss}` (`app-asset-full-detail`). Module: `asset-full-detail.module.ts` (child route `""`).
-- **Not tabs / no documents:** Single vertical stack of `ow-card` sections (no mat-tab, no attachments/docs UI).
-- **Sections:** Header (back, name, status pill, brand/CPU logos) → Asset information → Cost and value → Allocation → Warranty (if any) → Specifications (laptop/pc/server only via `app-spec-card-list`) → QR code (`app-qrcode`) → Timeline (`app-asset-timeline` → `ow-timeline`) → Repair history (if any) → Related tickets table.
+- **Layout (redesign 2026-12-09):** Layout + visual UX only (no new actions/APIs). Header → KPI strip (status, current user, book value, related ticket count) → task-detail-style two-column body from 1024px (`1.6fr` main + aside). No tabs / no documents / no Edit-Assign header CTAs.
+- **Main column:** Asset information (deduped fields) → Specifications (laptop/pc/server via `app-spec-card-list`) → Timeline (`app-asset-timeline` → `ow-timeline`) → Repair history (if any) → Related tickets table.
+- **Aside:** Allocation → Cost and value → Warranty (if any) → compact QR (`app-qrcode`).
 - **APIs:** Resolver preloads via `GET /asset/:id` (+ vendors, types, asset list). Page also calls `AssetService.getAssetDetailsById` → same `GET /asset/:id`, and `getAssetTickets` → `GET /ticketing/asset/:assetId?assetCode&serialNumber`. Logos via `BasicService` (CDN brand + local CPU SVGs). QR print via `QrService` (client-side only).
-- **Child components:** `app-spec-card-list`, `app-qrcode`, `app-asset-timeline`; Ownure UI: `ow-skeleton`, `ow-error-state`, `ow-empty-state`, `ow-asset-status-pill`, `ow-stat-tile`, `ow-progress`, `ow-spec-tile`, `ow-timeline`, `ow-ticket-status-pill`, `ow-priority-pill`, pipe `owDate`.
+- **Child components:** `app-spec-card-list`, `app-qrcode`, `app-asset-timeline`; Ownure UI: `ow-skeleton`, `ow-error-state`, `ow-empty-state`, `ow-asset-status-pill`, `ow-stat-tile`, `ow-progress`, `ow-spec-tile`, `ow-timeline`, `ow-ticket-status-pill`, `ow-priority-pill`, pipe `owDate`. KPI labels use `assetStatusLabel` from `shared/ui/status.ts`.
 - **Legacy:** `modules/asset/details/details.component` (`AssetDetailComponent`) is create/edit form leftover — routes for create/edit use `create-asset` module instead; not the `/asset/:id` page.
 
 ## Dashboard → list navigation & list filters (2026-12-09)
 
-- **Admin dashboard** (`/dashboard`, Level 1): `modules/dashboard/dashboard/dashboard.component.html` uses `<ow-stat-tile>` with bare `link="/asset"|/ticket|/user` and **no `queryParams`**. Labels: In pool, Assigned, Down, Scrap → `/asset`; Open tickets → `/ticket`; People → `/user`; Fleet book value → `/asset`. Open-ticket status cells also `routerLink="/ticket"` with no status param. `coverageQuery()` exists in the TS but is unused in the template. Branch table / fleet mix are display-only (no click-through).
-- **`ow-stat-tile`** (`modules/shared/ui/recipes.components.ts` `StatTileComponent`) already supports `[routerLink]="link"` and `[queryParams]="queryParams"` — ready for status deep-links once list pages read them.
-- **Audit dashboard** (`/audit/dashboard`): four stat tiles (Total / Completed / In progress / Missing assets) with **no links**. Only “Audits” button → `/audit`.
-- **Home** (`/home`, non–Level 1): module cards call `navigateToModule` → bare module paths; no query params. No VMS/visitor UI in Angular (backend-only).
-- **Only list query-param wiring today:** layout top-bar search → `navigate(["/asset"], { queryParams: { q } })`. `AssetResolver` also understands `expiring` / `expired` / `expiringIn` / `warrantyType` for coverage, but `AssetListComponent.fetchAssets()` only passes `page, limit, searchQuery` and drops coverage on paginate/reload.
-- **Asset API already accepts `allocationStatus`** (`getAssets(..., type, allocationStatus, order, sort, coverage?)` → `GET /asset/paginate`) but the list UI never sets it — so dashboard status cards cannot filter today.
-- **Working status filters:** tickets (`app-ticket-filter` → `callStatus`), audits (status/branch/department selects), tasks (status + scope). Stub chip filters (not API-wired): `app-asset-filter`, `app-user-filter`. Vendor filter is a disabled placeholder.
+The URL is the source of truth for every list. Dashboard cards, office cells, ticket status cells, the new-joiner link, and audit tiles open the matching list with the filter already in the query string. Changing a filter, page, or sort writes the same params back with `replaceUrl` and `queryParamsHandling: 'merge'`. Blank values, `page=1`, and `limit=10` are omitted. Changing a filter clears `page`. Search stays debounced. Controls that are filled from the URL use `emitEvent: false` so they do not write a loop. Native `<select>` menus use `[ngModel]` (a `[value]` binding does not keep the selected option). `ngModelChange` handlers ignore a value that already matches the URL.
+
+Shared reader/writer: `src/app/core/list-query.ts` (`readListQuery`, `writeListQuery`, `sortChoice`, `applySortChoice`).
+
+URL contract (omitted params keep page 1, 10 rows, newest first, no filter):
+
+- `q` search text (API `searchText`; tasks also accept `search`)
+- `page` 1-based, `limit`
+- `sort` field, `order` `asc` or `desc`
+- Assets: `allocationStatus`, `branch`, `type`, `category`, plus coverage `expiring`, `expired`, `expiringIn`, `warrantyType`
+- Tickets: `callStatus` (comma means any of these), `priority`
+- People: `branch`, `role`, `joinedWithin` (days)
+- Audits: `status`, `branchId`, `departmentId`
+- Tasks: `status`, `scope`
+- UAM: `status`, `branch`
+- Vendors: `q`, `page`, `limit`, `sort`, `order`
+
+Clicks:
+
+- In pool / Assigned / Down / Scrap → `/asset?allocationStatus=IN_POOL|ASSIGNED|DOWN|SCRAP`. The asset page shows a clearable status select. The stub chip filter stays unwired.
+- Open tickets → `/ticket?callStatus=Open,Assigned,In Progress,Hold,Vendor Dependency` (`openTicketQuery` in the dashboard component). The ticket status select shows that combination as “Open tickets” via `extraOption` on `app-ticket-filter`.
+- Each open-ticket cell → `/ticket?callStatus=<that status>`.
+- People → `/user` (full headcount). Fleet book value → `/asset` (whole fleet).
+- Assets-by-office cells → `/asset?branch=<id>&allocationStatus=<STATUS>`. The asset page shows “One office” with Clear. `OverallBranchAssetDetailTableModule` imports `RouterModule` so those anchors can bind `routerLink`.
+- New joiners “View people” → `/user?joinedWithin=7`, with a clearable “Joined in the last N days” caption. `ow-empty-state` accepts `actionQueryParams`.
+- Audit dashboard: Total → `/audit`, Completed → `/audit?status=COMPLETED`, In progress → `/audit?status=IN_PROGRESS`. Missing assets stays a count (no list filter matches that number).
+
+Task defaults stay out of the URL: status `OPEN,IN_PROGRESS` and scope `mine` are omitted. Choosing every status writes `status=all`, because an omitted status means the default. Scope `created` and `all` are written. The task list still omits `scope` on the API call when it is `all`.
+
+Top-bar search: on exactly `/asset` it merges `q` and resets `page`, so `allocationStatus` stays. From any other route it opens `/asset` with only `q`.
+
+Lists that read and write the URL: assets, tickets, people, audits, tasks, UAM (status select added), vendors. Resolvers pass the same params into the first fetch. Audit and task subscribe to their reload subject before `queryParamMap`, because that map emits synchronously and the first reload would otherwise be lost.
+
+Verified in the running app (2026-12-09): Assigned opens `/asset?allocationStatus=ASSIGNED` with the status select on Assigned and 601 assets; page 2 keeps the filter; clearing status returns `/asset` and 641 assets; a pasted `page=2&sort=name&order=asc` URL reloads that slice. Open tickets shows 200 with the combined status; the Open cell shows 40; clearing status returns `/ticket` and 240. The AMD assigned cell opens 135 assets for that branch with the office caption. `/user?joinedWithin=7` shows the caption and an empty list (0 joined this week); Clear returns `/user`. Audit in-progress opens with the status select set and “0 audits match your filters”.
 
 ## Domain concepts
 
@@ -252,49 +282,51 @@ Not production-ready. Parallel work is split so agents do not edit the same file
 
 ## Backend list / filter / pagination (dashboard drill-down, 2026-12-09)
 
-Shared shape: most list APIs return `IPaginatedResponse` (`limit`, `page`, `totalPage`, `totaldata`, `data`) from `assets-management-backend/src/common/interfaces/paginate.interface.ts`. There is **no shared filter helper** — each module copies the same schema-string-fields + `$and`/`$or` pattern. `PaginatinoDto` (`page`, `limit`) exists but is unused by controllers. Sort is almost always hardcoded `{ createdAt: -1 }` (tasks: `updatedAt`). No `sortBy`/`sortOrder` query params anywhere.
+Shared shape: list APIs return `IPaginatedResponse` (`limit`, `page`, `totalPage`, `totaldata`, `data`) from `assets-management-backend/src/common/interfaces/paginate.interface.ts`. Shared query helper: `src/common/utils/list-query.util.ts` (spec alongside it).
+
+- `listPageLimit` coerces `page` ≥ 1 and `limit` (default 10, max 100). Empty `$and` / `$or` are still deleted (`dropEmptyClauses`); Mongo rejects an empty `$and`.
+- `listSort(query, allowlist, fallback)` reads `sort` + `order` (`asc`|`desc`). Unknown fields fall back. Default fallback is `{ createdAt: -1 }`. Tasks fall back to `{ updatedAt: -1 }` when `sort` is absent.
+- Enum fields (`allocationStatus`, `callStatus`, `status`, `priority`, `role`) match exactly. A comma list becomes `$in`. Split on comma so `In Progress` and `Vendor Dependency` stay one value each.
+- ObjectId fields match as ObjectIds. An invalid id on an ObjectId field becomes `{ $in: [] }` (match nothing).
+- Free-text fields stay case-insensitive escaped regex. `searchTextOf` reads `searchText`, then `q`, then `search`.
 
 ### Asset — `GET /asset/paginate`
-- Controller: `src/asset/asset.controller.ts` passes `@Query() query` plus `expiring` / `expiringIn`.
-- Filter: `AssetService.assetFilters` in `src/asset/asset.service.ts`.
-- Reserved keys (not field filters): `limit`, `page`, `searchText`, `expiring`, `expiringIn`, `warrantyType`, `expired`.
-- Any other query key becomes an `$and` predicate: MongoId → ObjectId equality; else case-insensitive `$regex`.
-- Useful drill-down keys: `allocationStatus`, `branch`, `type`, `category`, `subCategory`, `location`, `client`, `vendorId`, `allocationToUserId`, `assetCode`, `name`, `sr_no`.
-- Status enum `AssetsAllocationStatus`: `IN_POOL`, `ASSIGNED`, `SCRAP`, `DOWN`. There is **no** `AVAILABLE` — pool assets are `IN_POOL`.
+- `assetFilters` uses the helper. Enums: `allocationStatus` (`IN_POOL`, `ASSIGNED`, `SCRAP`, `DOWN`; there is no `AVAILABLE`), `type`, `category`. ObjectIds: `branch`, `venderId`, `vendorId`, `allocationToUserId`, `location`, `client`, `parentAssetId`.
 - Always excludes children: `parentAssetId: { $eq: null }`. LEVEL3 forced to own `allocationToUserId`.
-- Warranty mode (`expiring`/`expired` truthy) **replaces** the whole filter with `_id: { $in: coverageIds }` (optional `warrantyType=WARRANTY|AMC`, `expiringIn` days default 30).
+- Sort allowlist: `createdAt`, `name`, `assetCode`, `allocationStatus`, `type`, `category`, `sr_no`. The aggregate `$group` copies those with `$first`, and `.sort()` runs before `.skip()` / `.limit()`.
+- Warranty mode (`expiring`/`expired` truthy) **replaces** the whole filter with `_id: { $in: coverageIds }` (optional `warrantyType=WARRANTY|AMC`, `expiringIn` days default 30). A status param sent together with coverage is dropped. That is the previous behavior.
 
 ### Tickets — `GET /ticketing/paginate`
-- Passes full `query`. Filter field for status is **`callStatus`** (not `status`). Values: `Assigned`, `Closed`, `Hold`, `In Progress`, `Open`, `Vendor Dependency`.
-- Also filterable: `priority`, `category`, `subCategory`, `callMedium`, `natureOfCall` (`Incident`|`Request`), `requestFromUserId`, `assignedToUserId`, `description`, `subject`. ObjectIds are regex-matched (unlike assets). LEVEL3 scoped to `requestFromUserId`.
+- Status field is **`callStatus`** (not `status`): `Assigned`, `Closed`, `Hold`, `In Progress`, `Open`, `Vendor Dependency`. `priority` is exact/`$in`.
+- ObjectIds: `requestFromUserId`, `assignedToUserId`, `assetId`. Other non-enum fields stay regex. LEVEL3 still forces `requestFromUserId` after the filters.
+- Sort allowlist: `createdAt`, `callStatus`, `priority`, `subject`. There is no `ticketNumber` field.
 
 ### Users — `GET /users/paginate`
-- Controller **only forwards** `page`, `limit`, `searchText` — service can filter arbitrary keys but they never arrive. Gap for branch/role/isActive drill-down unless controller is widened.
+- Controller forwards the full `@Query()`. Service applies `role` (enum), ObjectIds `branch` / `departmentId` / `manager`, and `joinedWithin` (days → `createdAt: { $gte }` for the new-joiner link).
+- Sort allowlist: `createdAt`, `firstName`, `lastName`, `email`, `role`, `mobileNumber`. Sort runs before skip on the aggregate.
 
-### UAM (access requests) — `GET /user-access-management/paginate`
-- Role-based visibility only + optional `id`. **No** `status` / `searchText` / branch filter despite dashboard `branchWiseUAM` status counts. Status enum `UAMAction`: `Created`, `UAMNumberCreated`, `AssignedToLineManager`, `ApprovedByLineManager`, `AssignedToITAfterApprovalOfLineManager`, `Closed`, `Rejected`. Page math is 0-indexed internally (inconsistent).
+### UAM — `GET /user-access-management/paginate`
+- Level 2 / Level 3 role `$or` stays top-level. `status`, `searchText`, and `branch` go in `$and` so they AND with that scope.
+- `status` is exact/`$in` on `UAMAction`: `Created`, `UAMNumberCreated`, `AssignedToLineManager`, `ApprovedByLineManager`, `AssignedToITAfterApprovalOfLineManager`, `Closed`, `Rejected`.
+- UAM has no branch field. `branch` looks up users in that branch via `userAccessManagementModel.db.model('User')` and filters `createdBy: { $in }`.
+- Search fields: `uamNumber`, `requestTypeAction`, `status`, `priority`, `uamType`, nested windows user name/email.
+- Sort allowlist: `createdAt`, `uamNumber`, `status`, `priority`. The response `page` is **1-based** (it used to be 0-based, and the frontend subtracted 1).
 
 ### Audits — `GET /audit/paginate`
-- Explicit: `page`, `limit`, `searchText`, `status`, `branchId`, `departmentId`. Status: `OPEN`, `IN_PROGRESS`, `COMPLETED`, `CLOSED`. Stats: `GET /audit/statistics/overview`.
-
-### Visitors — `GET /visitor-management-system/visit/paginate`
-- Accepts `searchText` but service ignores all filters (empty filter). No visit status field; check-in/out inferred from `actualVisitFromDateTime` / `actualVisitToDateTime`.
+- Full query. `status` exact/`$in` (`OPEN`, `IN_PROGRESS`, `COMPLETED`, `CLOSED`). `branchId` and `departmentId` (stored as `departmentIds`) are ObjectIds. Sort: `createdAt`, `name`, `status`. Stats: `GET /audit/statistics/overview`.
 
 ### Tasks — `GET /tasks/paginate`
-- Explicit: `page`, `limit`, `scope` (`mine`|`created`), `status` (comma-separated `OPEN,IN_PROGRESS,DONE,CANCELLED`), `search` (not `searchText`).
+- `page`/`limit` coerced (max 100). Sort allowlist: `updatedAt`, `createdAt`, `title`, `code`, `status`, `priority`, `deadline`. Search accepts `search`, `searchText`, or `q`. Existing comma `status` logic and `scope` (`mine`|`created`|`all`) stay.
+
+### Visitors — `GET /visitor-management-system/visit/paginate`
+- Honors `searchText` on firstName, lastName, email, company, contactNo, purposeOfVisit, `vehileNo` (schema typo kept). Sort: `createdAt`, `firstName`, `lastName`, `company`, `fromDateTime`. No visit status field; check-in/out is still inferred from actual from/to datetimes. No Angular screen yet.
 
 ### Other paginate
-- Branch/Vendor controllers strip to `page/limit/searchText` only.
-- Client / product-presets / exe-agent: full query passthrough + same generic string-filter pattern.
-- Department: no paginate (list all).
-- No complaints module. "Requests" ≈ UAM or tickets with `natureOfCall=Request`.
+- Vendor sort: `createdAt`, `name`, `city`, `email`. Branch sort: `createdAt`, `name`, `branchCode`, `city` (before skip). Client: `createdAt`, `name`, `email`. Product presets: `createdAt`, `name`, `make`, `productCode`, `type`. Scanned assets (`exe-agent`): helper filters, ObjectId `user`, sort `createdAt`/`type`; non-level1 still forces `filter.user`.
+- Department: no paginate (list all). No complaints module. "Requests" ≈ UAM or tickets with `natureOfCall=Request`.
 
 ### Dashboard `GET /dashboard`
-- Asset cards: `assetStatusCount.{IN_POOL,ASSIGNED,SCRAP,DOWN}` via `$group` on `allocationStatus`. Display labels `['In Pool','Assigned','Scrap','Down']`. Branch cards: `branchWiseAssetAllocationAssets` with same status keys + `_id` branch id → drill with `branch=<id>&allocationStatus=<STATUS>`.
-- Ticket cards: `ticketStatusCount` grouped on `callStatus` → drill `callStatus=<value>`.
-- IT user: `assignedTickets` (any status for assignee), `ongoingTickets` (`Assigned`|`In Progress`|`Open`), `todaysCompletedTickets` (closed today by `ticketClosedAt`).
-- Users: `totalUsers`, `thisWeekNewJoinees`, `branchWiseUsers` (no matching user list status filter).
-- UAM: `totalUAM`, `branchWiseUAM` by status — list API cannot filter those today.
-- Warranty cards: use asset paginate `expiring=true` / `expired=true` (+ `warrantyType`, `expiringIn`).
-- VMS dashboard separate: `GET /visitor-management-system/visit/dashboard` → thisMonthVisitors, dailyAverage, averageVisitHours.
+- Asset cards: `assetStatusCount.{IN_POOL,ASSIGNED,SCRAP,DOWN}`. Branch rows: `{ _id, branchCode, name, IN_POOL, ASSIGNED, SCRAP, DOWN }` → `/asset?branch=<_id>&allocationStatus=<STATUS>`.
+- Open tickets sum the five non-closed statuses. Each cell links its own `callStatus`. People is `totalUsers` with no filter. `thisWeekNewJoinees` matches `/user?joinedWithin=7`.
+- Warranty cards still use `expiring=true` / `expired=true`. VMS dashboard stays `GET /visitor-management-system/visit/dashboard`.
 

@@ -1,5 +1,9 @@
 .asset-short-detail {
-  min-width: min(768px, calc(96vw - 48px));
+  width: min(560px, calc(96vw - 48px));
+}
+
+.asset-short-detail.is-system {
+  width: min(820px, calc(96vw - 48px));
 }
 
 .asset-short-header {
@@ -7,43 +11,175 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  flex-wrap: wrap;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--divider);
 }
 
-.asset-short-icon {
-  width: 32px;
-  height: 32px;
-  color: var(--muted-foreground);
+.asset-short-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
 }
 
-.asset-short-logo {
-  max-width: 84px;
-  max-height: 48px;
-  object-fit: contain;
+.asset-short-title {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.asset-short-meta {
+  margin: 2px 0 0;
+}
+
+.asset-short-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.asset-short-logos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  img {
+    max-width: 72px;
+    max-height: 28px;
+    object-fit: contain;
+  }
 }
 
 .asset-short-body {
   padding-top: 0 !important;
 }
 
-.asset-short-main {
-  display: flex;
-  flex-wrap: wrap;
+.asset-short-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 16px;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: start;
 }
 
-.asset-short-fields {
-  flex: 1;
-  min-width: 240px;
+.asset-short-facts {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface-sunken);
+}
+
+.asset-short-fact {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.asset-short-fact:last-child {
+  border-bottom: 0;
+}
+
+.asset-short-value {
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 500;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.asset-short-value--icon {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.asset-short-empty {
+  color: var(--muted-foreground);
 }
 
 .asset-user-btn {
-  padding-left: 0;
+  justify-self: start;
+  height: 22px;
+  margin-top: 2px;
+  padding: 0 4px 0 0;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--foreground);
+
+  mat-icon {
+    width: 14px;
+    height: 14px;
+    color: var(--brand);
+  }
 }
 
 .asset-warranty-icon {
   width: 16px;
   height: 16px;
+  flex: 0 0 16px;
+}
+
+.asset-warranty-icon.is-ok {
+  color: var(--success);
+}
+
+.asset-warranty-icon.is-due {
+  color: var(--warning);
+}
+
+.asset-short-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 12px 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-sunken);
+
+  .caption {
+    max-width: 116px;
+    text-align: center;
+  }
+}
+
+.asset-short-specs {
+  display: block;
+  margin-top: 16px;
+}
+
+.asset-short-detail .ow-dialog-actions {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--divider);
+}
+
+.asset-short-loading {
+  width: min(560px, calc(96vw - 48px));
+}
+
+@media (max-width: 560px) {
+  .asset-short-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .asset-short-fact {
+    grid-template-columns: 108px minmax(0, 1fr);
+  }
+
+  .asset-short-header {
+    flex-direction: column;
+  }
+
+  .asset-short-aside {
+    align-items: flex-start;
+  }
 }

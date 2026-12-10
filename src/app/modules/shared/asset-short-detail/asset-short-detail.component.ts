@@ -23,6 +23,32 @@ export class AssetShortDetailComponent implements OnInit, OnDestroy
 {
    asset?: IAsset;
    private _unsubscribeAll: Subject<any> = new Subject<any>();
+   private readonly typeIcons: Record<string, string> = {
+      laptop: "lucide:laptop",
+      pc: "lucide:monitor",
+      server: "lucide:server",
+      printer: "lucide:printer",
+      monitor: "lucide:monitor",
+      mobile: "lucide:smartphone",
+      ups: "lucide:battery-charging",
+      battery: "lucide:battery",
+      bag: "lucide:briefcase",
+      headphone: "lucide:headphones",
+      headphones: "lucide:headphones",
+      dongle: "lucide:usb",
+      keyboard: "lucide:keyboard",
+      mouse: "lucide:mouse",
+      "vc device": "lucide:video",
+      "smart tv": "lucide:tv",
+      ap: "lucide:wifi",
+      router: "lucide:router",
+      firewall: "lucide:shield",
+      switches: "lucide:network",
+      projector: "lucide:projector",
+      software: "lucide:cpu",
+      furniture: "lucide:box",
+      other: "lucide:package",
+   };
    //Fetch Latest detail of Asset
    constructor(
       private _assetService: AssetService,
@@ -72,6 +98,81 @@ export class AssetShortDetailComponent implements OnInit, OnDestroy
    {
       if (branch) return typeof branch === "object" ? branch.branchCode : "-";
       return "NULL";
+   }
+
+   isSystemAsset(asset: IAsset): boolean
+   {
+      const type = asset?.type;
+      return type === "laptop" || type === "pc" || type === "server";
+   }
+
+   assetCode(asset: IAsset): string
+   {
+      return (asset.sr_no || asset.assetCode || "").trim() || "Asset";
+   }
+
+   assetName(asset: IAsset): string
+   {
+      const name = (asset.name || "").trim();
+      const code = (asset.assetCode || asset.sr_no || "").trim();
+      if (!name || name.toLowerCase() === code.toLowerCase()) return "";
+      return name;
+   }
+
+   typeIcon(asset: IAsset): string
+   {
+      const key = (asset.type || "").trim().toLowerCase();
+      return this.typeIcons[key] || "lucide:package";
+   }
+
+   typeLabel(asset: IAsset): string
+   {
+      const raw = (asset.type || "").trim();
+      if (!raw) return "Asset";
+      const acronyms = new Set(["pc", "ups", "ap", "tv", "vc"]);
+      return raw.split(/\s+/).map((word) =>
+      {
+         const lower = word.toLowerCase();
+         if (acronyms.has(lower)) return lower.toUpperCase();
+         return lower.charAt(0).toUpperCase() + lower.slice(1);
+      }).join(" ");
+   }
+
+   officeLine(asset: IAsset): string
+   {
+      const branch = asset.branch;
+      if (!branch || typeof branch !== "object") return "—";
+      const name = (branch.name || "").trim();
+      const code = (branch.branchCode || "").trim();
+      const titled = name ? this.titleCase(name) : "";
+      if (titled && code) return `${titled} (${code.toUpperCase()})`;
+      if (titled) return titled;
+      if (code) return code.toUpperCase();
+      return "—";
+   }
+
+   extraSerial(asset: IAsset): string
+   {
+      const serial = (asset.sr_no || "").trim();
+      const code = (asset.assetCode || "").trim();
+      if (!serial || serial === code) return "";
+      return serial;
+   }
+
+   hasAssignee(asset: IAsset): boolean
+   {
+      const user = asset.allocationToUserId;
+      return !!user && typeof user === "object" && !!user.firstName;
+   }
+
+   plainLabel(value?: string): string
+   {
+      return this.titleCase(value || "");
+   }
+
+   private titleCase(value: string): string
+   {
+      return value.split(/\s+/).filter(Boolean).map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(" ");
    }
    deleteAsset()
    {

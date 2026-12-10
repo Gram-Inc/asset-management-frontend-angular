@@ -1,26 +1,3 @@
-.audit-filters {
-  display: grid;
-  grid-template-columns: minmax(200px, 2fr) repeat(3, minmax(140px, 1fr));
-  gap: 8px;
-  padding: 16px 20px;
-}
-
-@media (max-width: 900px) {
-  .audit-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .audit-filters-search {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 480px) {
-  .audit-filters {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 .audit-depts {
   max-width: 260px;
   color: var(--text-secondary);

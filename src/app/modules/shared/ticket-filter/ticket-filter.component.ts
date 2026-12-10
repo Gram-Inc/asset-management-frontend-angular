@@ -5,6 +5,7 @@ import { TicketStatus } from "src/app/core/ticket/ticket.types";
 @Component({
    selector: "app-ticket-filter",
    templateUrl: "./ticket-filter.component.html",
+   styleUrls: ["./ticket-filter.component.scss"],
 })
 export class TicketFilterComponent
 {

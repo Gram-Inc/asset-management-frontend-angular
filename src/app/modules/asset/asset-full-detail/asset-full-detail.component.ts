@@ -8,7 +8,7 @@ import { IAsset } from 'src/app/core/asset/asset.types';
 import { ITicket } from 'src/app/core/ticket/ticket.types';
 import { BasicService } from 'src/app/core/basic/basic.service';
 import { IBranch } from 'src/app/core/branch/branch.types';
-import { BookValue, formatINR, personName, straightLineBookValue } from 'src/app/modules/shared/ui/status';
+import { assetStatusLabel, BookValue, formatINR, personName, straightLineBookValue } from 'src/app/modules/shared/ui/status';
 
 @Component({
   selector: 'app-asset-full-detail',
@@ -114,6 +114,16 @@ export class AssetFullDetailComponent implements OnInit, OnDestroy {
   get bookValueLabel(): string {
     if (!this.bookValue) return '—';
     return formatINR(this.bookValue.value);
+  }
+
+  get statusLabel(): string {
+    if (!this.asset) return '—';
+    return assetStatusLabel(this.asset.allocationStatus) || '—';
+  }
+
+  get ticketsCountLabel(): string {
+    if (this.ticketsError) return '—';
+    return String(this.tickets.length);
   }
 
   get assetDisplayName(): string {

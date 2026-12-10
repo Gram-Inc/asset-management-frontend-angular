@@ -1,29 +1,56 @@
+:host {
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+
 .asset-filter-shell {
-  min-width: 200px;
-  flex: 1;
-  max-width: 360px;
+  width: 100%;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 8px 0 32px;
+  border-radius: 9px;
+  border: 1px solid var(--input);
+  background: var(--card);
+  transition: border-color 150ms var(--ease-ownure), box-shadow 150ms var(--ease-ownure);
+
+  &:focus-within {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 2px var(--ring);
+  }
 }
 
 .asset-filter-chips {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 6px;
   flex: 1;
   min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 
 .asset-filter-chip {
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  flex-shrink: 0;
 }
 
 .asset-filter-input {
   border: 0;
   background: transparent;
   min-width: 120px;
-  flex: 1;
-  padding-left: 0;
+  width: auto;
+  flex: 1 1 auto;
+  height: 34px;
+  padding: 0;
   box-shadow: none;
+  border-radius: 0;
+
+  &:focus {
+    border: 0;
+    box-shadow: none;
+  }
 }

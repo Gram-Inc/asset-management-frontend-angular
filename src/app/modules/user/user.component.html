@@ -22,19 +22,15 @@
   </div>
 
   <div class="ow-card ow-card--flush">
-    <div class="user-list-toolbar">
-      <span class="hidden sm:block">
+    <div class="ow-list-filters">
+      <span class="ow-list-filters__grow hidden sm:block">
         <app-user-filter></app-user-filter>
       </span>
       <label class="sr-only" for="user-sort">Sort</label>
       <select id="user-sort" class="ow-select" [ngModel]="sortValue" (ngModelChange)="setSort($event)">
         <option *ngFor="let opt of sortOptions" [value]="opt.value">{{ opt.label }}</option>
       </select>
-      <p *ngIf="joinedWithin" class="caption">
-        Joined in the last {{ joinedWithin }} days
-        <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearJoined()">Clear</button>
-      </p>
-      <div class="ow-search user-list-search">
+      <div class="ow-search">
         <mat-icon svgIcon="lucide:search" aria-hidden="true"></mat-icon>
         <input
           id="user-search"
@@ -44,6 +40,12 @@
           placeholder="Search people"
           aria-label="Search people"
         />
+      </div>
+      <div class="ow-list-filters__meta" *ngIf="joinedWithin">
+        <p class="caption user-list-hint">
+          Joined in the last {{ joinedWithin }} days
+          <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearJoined()">Clear</button>
+        </p>
       </div>
     </div>
     <hr class="ow-divider" />

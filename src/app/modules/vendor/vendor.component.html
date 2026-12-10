@@ -13,15 +13,13 @@
   </div>
 
   <div class="ow-card ow-card--flush">
-    <div class="vendor-list-toolbar">
-      <span class="hidden md:block">
-        <app-vendor-filter></app-vendor-filter>
-      </span>
+    <div class="ow-list-filters">
+      <app-vendor-filter></app-vendor-filter>
       <label class="sr-only" for="vendor-sort">Sort</label>
       <select id="vendor-sort" class="ow-select" [ngModel]="sortValue" (ngModelChange)="setSort($event)">
         <option *ngFor="let opt of sortOptions" [value]="opt.value">{{ opt.label }}</option>
       </select>
-      <div class="ow-search vendor-list-search">
+      <div class="ow-search">
         <mat-icon svgIcon="lucide:search" aria-hidden="true"></mat-icon>
         <input
           id="vendor-search"

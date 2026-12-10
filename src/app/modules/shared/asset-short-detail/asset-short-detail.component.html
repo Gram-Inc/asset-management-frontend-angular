@@ -1,91 +1,119 @@
-<div class="ow-dialog asset-short-detail" *ngIf="asset as ast">
-  <div class="ow-dialog-title asset-short-header">
-    <div class="min-w-0 flex items-start gap-3">
-      <mat-icon class="asset-short-icon" [matTooltip]="'Type: ' + ast.type" svgIcon="lucide:monitor"></mat-icon>
+<div class="ow-dialog asset-short-detail" *ngIf="asset as ast" [class.is-system]="isSystemAsset(ast)">
+  <header class="asset-short-header">
+    <div class="asset-short-identity">
+      <span class="ow-icon-tile" [matTooltip]="'Type: ' + typeLabel(ast)">
+        <mat-icon [svgIcon]="typeIcon(ast)"></mat-icon>
+      </span>
       <div class="min-w-0">
-        <h2 class="section-title">Asset preview</h2>
-        <p class="caption mono">{{ ast.sr_no || ast.assetCode }}</p>
+        <h2 class="entity-title asset-short-title" [class.mono]="!assetName(ast)">{{ assetName(ast) || assetCode(ast) }}</h2>
+        <p class="caption asset-short-meta">
+          <span class="mono" *ngIf="assetName(ast)">{{ assetCode(ast) }} · </span>{{ typeLabel(ast) }} · {{ officeLine(ast) }}
+        </p>
+      </div>
+    </div>
+    <div class="asset-short-aside">
+      <div class="asset-short-logos" *ngIf="getLogo() || (isSystemAsset(ast) && ast[ast.type]?.cpu && getProcessorLogo())">
+        <img *ngIf="getLogo()" [src]="getLogo()" alt="" />
+        <img *ngIf="isSystemAsset(ast) && ast[ast.type]?.cpu" [src]="getProcessorLogo()" alt="" />
       </div>
       <ow-asset-status-pill [status]="ast.allocationStatus"></ow-asset-status-pill>
     </div>
-    <div class="flex gap-2 shrink-0" *ngIf="getLogo() || (ast[ast.type]?.cpu && getProcessorLogo())">
-      <img *ngIf="getLogo()" [src]="getLogo()" alt="" class="asset-short-logo" />
-      <img *ngIf="ast[ast.type]?.cpu" [src]="getProcessorLogo()" alt="" class="asset-short-logo" />
-    </div>
-  </div>
+  </header>
 
   <div mat-dialog-content class="asset-short-body">
-    <ng-container *ngIf="ast.type == 'laptop' || ast.type == 'pc' || ast.type == 'server'; else otherAsset">
-      <div class="asset-short-main">
-        <div class="ow-field-grid asset-short-fields">
-          <div>
-            <div class="uppercase caption font-semibold">Model name</div>
-            <div>{{ ast[ast.type].system?.model || '—' }}</div>
+    <div class="asset-short-stage">
+      <div class="asset-short-facts" *ngIf="isSystemAsset(ast); else otherFacts">
+        <div class="asset-short-fact">
+          <div class="uppercase caption font-semibold">Model</div>
+          <div class="asset-short-value">{{ ast[ast.type]?.system?.model || '—' }}</div>
+        </div>
+        <div class="asset-short-fact">
+          <div class="uppercase caption font-semibold">Serial number</div>
+          <div class="asset-short-value mono">{{ ast[ast.type]?.system?.serial || '—' }}</div>
+        </div>
+        <div class="asset-short-fact">
+          <div class="uppercase caption font-semibold">Office</div>
+          <div class="asset-short-value">{{ officeLine(ast) }}</div>
+        </div>
+        <div class="asset-short-fact">
+          <div class="uppercase caption font-semibold">Warranty ends</div>
+          <div class="asset-short-value asset-short-value--icon">
+            {{ ast.warranty?.[0]?.endAt ? (ast.warranty[0].endAt | owDate) : '—' }}
+            <mat-icon
+              *ngIf="ast.warranty?.[0]?.endAt"
+              class="asset-warranty-icon"
+              [class.is-ok]="isDateFuture(ast.warranty[0].endAt)"
+              [class.is-due]="!isDateFuture(ast.warranty[0].endAt)"
+              [svgIcon]="isDateFuture(ast.warranty[0].endAt) ? 'lucide:circle-check' : 'lucide:circle-alert'"
+            ></mat-icon>
           </div>
-          <div>
-            <div class="uppercase caption font-semibold">Serial number</div>
-            <div class="mono">{{ ast[ast.type].system?.serial || '—' }}</div>
+        </div>
+        <div class="asset-short-fact">
+          <div class="uppercase caption font-semibold">Current user</div>
+          <ng-container *ngTemplateOutlet="currentUser; context: { $implicit: ast }"></ng-container>
+        </div>
+      </div>
+
+      <ng-template #otherFacts>
+        <div class="asset-short-facts">
+          <div class="asset-short-fact">
+            <div class="uppercase caption font-semibold">Type</div>
+            <div class="asset-short-value">{{ typeLabel(ast) }}</div>
           </div>
-          <div>
+          <div class="asset-short-fact">
             <div class="uppercase caption font-semibold">Office</div>
-            <div>
-              {{ getBranchName(ast.branch) | titlecase }}
-              <span class="caption">({{ getBranchShortCode(ast.branch) | uppercase }})</span>
-            </div>
+            <div class="asset-short-value">{{ officeLine(ast) }}</div>
           </div>
-          <div>
+          <div class="asset-short-fact" *ngIf="ast.category">
+            <div class="uppercase caption font-semibold">Category</div>
+            <div class="asset-short-value">{{ plainLabel(ast.category) }}</div>
+          </div>
+          <div class="asset-short-fact" *ngIf="ast.location">
+            <div class="uppercase caption font-semibold">Location</div>
+            <div class="asset-short-value">{{ ast.location }}</div>
+          </div>
+          <div class="asset-short-fact" *ngIf="extraSerial(ast)">
+            <div class="uppercase caption font-semibold">Serial number</div>
+            <div class="asset-short-value mono">{{ extraSerial(ast) }}</div>
+          </div>
+          <div class="asset-short-fact" *ngIf="ast.purchaseDate">
+            <div class="uppercase caption font-semibold">Purchase date</div>
+            <div class="asset-short-value">{{ ast.purchaseDate | owDate }}</div>
+          </div>
+          <div class="asset-short-fact" *ngIf="ast.poNumber">
+            <div class="uppercase caption font-semibold">PO number</div>
+            <div class="asset-short-value mono">{{ ast.poNumber }}</div>
+          </div>
+          <div class="asset-short-fact" *ngIf="ast.warranty?.[0]?.endAt">
             <div class="uppercase caption font-semibold">Warranty ends</div>
-            <div class="flex items-center gap-2">
-              {{ ast.warranty?.[0] ? (ast.warranty[0].endAt | owDate) : '—' }}
+            <div class="asset-short-value asset-short-value--icon">
+              {{ ast.warranty[0].endAt | owDate }}
               <mat-icon
-                *ngIf="ast.warranty?.[0]"
                 class="asset-warranty-icon"
+                [class.is-ok]="isDateFuture(ast.warranty[0].endAt)"
+                [class.is-due]="!isDateFuture(ast.warranty[0].endAt)"
                 [svgIcon]="isDateFuture(ast.warranty[0].endAt) ? 'lucide:circle-check' : 'lucide:circle-alert'"
               ></mat-icon>
             </div>
           </div>
-          <div>
+          <div class="asset-short-fact">
             <div class="uppercase caption font-semibold">Current user</div>
-            <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm asset-user-btn" (click)="openCurrentUser(ast)">
-              {{ getCurrentUser(ast) }}
-              <mat-icon svgIcon="lucide:external-link"></mat-icon>
-            </button>
+            <ng-container *ngTemplateOutlet="currentUser; context: { $implicit: ast }"></ng-container>
           </div>
         </div>
-        <app-qrcode [id]="ast._id"></app-qrcode>
-      </div>
-      <app-spec-card-list [asset]="ast[ast.type]"></app-spec-card-list>
-    </ng-container>
+      </ng-template>
 
-    <ng-template #otherAsset>
-      <div class="asset-short-main">
-        <div class="ow-field-grid asset-short-fields">
-          <div>
-            <div class="uppercase caption font-semibold">Asset code</div>
-            <div class="mono">{{ ast.assetCode || '—' }}</div>
-          </div>
-          <div>
-            <div class="uppercase caption font-semibold">Type</div>
-            <div>{{ ast.type || '—' }}</div>
-          </div>
-          <div>
-            <div class="uppercase caption font-semibold">Office</div>
-            <div>
-              {{ getBranchName(ast.branch) | titlecase }}
-              <span class="caption">({{ getBranchShortCode(ast.branch) | uppercase }})</span>
-            </div>
-          </div>
-          <div>
-            <div class="uppercase caption font-semibold">Current user</div>
-            <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm asset-user-btn" (click)="openCurrentUser(ast)">
-              {{ getCurrentUser(ast) }}
-              <mat-icon svgIcon="lucide:external-link"></mat-icon>
-            </button>
-          </div>
-        </div>
+      <aside class="asset-short-qr">
         <app-qrcode [id]="ast._id"></app-qrcode>
-      </div>
-    </ng-template>
+        <p class="caption">Click the code to print a label</p>
+      </aside>
+    </div>
+
+    <app-spec-card-list
+      *ngIf="isSystemAsset(ast)"
+      class="asset-short-specs"
+      [asset]="ast[ast.type]"
+    ></app-spec-card-list>
   </div>
 
   <div mat-dialog-actions class="ow-dialog-actions">
@@ -102,6 +130,21 @@
   </div>
 </div>
 
-<div *ngIf="!asset" class="p-6">
+<ng-template #currentUser let-ast>
+  <button
+    *ngIf="hasAssignee(ast); else unassigned"
+    type="button"
+    class="ow-btn ow-btn--ghost ow-btn--sm asset-user-btn"
+    (click)="openCurrentUser(ast)"
+  >
+    {{ getCurrentUser(ast) }}
+    <mat-icon svgIcon="lucide:external-link"></mat-icon>
+  </button>
+  <ng-template #unassigned>
+    <div class="asset-short-value asset-short-empty">Unassigned</div>
+  </ng-template>
+</ng-template>
+
+<div *ngIf="!asset" class="asset-short-loading">
   <ow-skeleton variant="rows" [count]="6"></ow-skeleton>
 </div>

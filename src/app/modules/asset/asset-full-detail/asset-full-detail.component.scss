@@ -7,27 +7,62 @@
     width: 28px;
     height: 28px;
     color: var(--muted-foreground);
+    flex-shrink: 0;
+  }
+
+  .asset-detail-meta {
+    margin-top: 4px;
   }
 
   .asset-detail-logos {
     display: flex;
-    gap: 8px;
+    gap: 10px;
     align-items: center;
+    flex-shrink: 0;
 
     img {
-      max-width: 84px;
-      max-height: 48px;
+      max-width: 72px;
+      max-height: 40px;
       object-fit: contain;
     }
   }
 
-  .asset-detail-grid {
+  .asset-kpi-card {
+    padding: 16px 20px;
+  }
+
+  .asset-kpi-grid {
+    margin: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @media (min-width: 900px) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .asset-detail-layout {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 
-  .asset-field-grid {
-    margin-top: 4px;
+  .asset-detail-main,
+  .asset-detail-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .asset-detail-layout {
+      grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+      align-items: start;
+    }
+  }
+
+  .asset-aside-fields {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .asset-cost-stats {
@@ -60,9 +95,13 @@
     }
   }
 
-  .asset-qr-card app-qrcode {
-    display: block;
-    padding: 0 4px 8px;
+  .asset-qr-card {
+    app-qrcode {
+      display: block;
+      padding: 0 4px 8px;
+      max-width: 220px;
+      margin: 0 auto;
+    }
   }
 
   .asset-timeline-header {

@@ -23,13 +23,13 @@
    </div>
 
    <div class="ow-card ow-card--flush">
-      <div class="ticket-list-filters">
+      <div class="ow-list-filters">
          <app-ticket-filter [statusControl]="statusFilter"></app-ticket-filter>
          <label class="sr-only" for="ticket-sort">Sort</label>
          <select id="ticket-sort" class="ow-select" [ngModel]="sortValue" (ngModelChange)="setSort($event)">
             <option *ngFor="let opt of sortOptions" [value]="opt.value">{{ opt.label }}</option>
          </select>
-         <div class="ow-search ticket-list-search">
+         <div class="ow-search">
             <mat-icon svgIcon="lucide:search"></mat-icon>
             <label class="sr-only" for="ticket-search">Search tickets</label>
             <input id="ticket-search" class="ow-input" type="search" [formControl]="searchCtrl" placeholder="Search tickets" />

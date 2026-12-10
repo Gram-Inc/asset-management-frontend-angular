@@ -26,6 +26,52 @@
   gap: 8px;
 }
 
+/* ---------- List filters (search + selects) ---------- */
+.ow-list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.ow-list-filters > .ow-search,
+.ow-list-filters > .ow-list-filters__grow {
+  flex: 1 1 180px;
+  min-width: 0;
+  max-width: 320px;
+}
+
+.ow-list-filters > .ow-select {
+  width: auto;
+  min-width: 140px;
+  max-width: 200px;
+  flex: 0 1 auto;
+}
+
+.ow-list-filters__meta {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  .ow-list-filters > .ow-search,
+  .ow-list-filters > .ow-list-filters__grow {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .ow-list-filters > .ow-select {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+    max-width: none;
+  }
+}
+
 /* ---------- Card ---------- */
 .ow-card {
   background: var(--card);

@@ -1,12 +1,1 @@
-.vendor-list-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px;
-  padding: 16px 20px;
-}
-
-.vendor-list-search {
-  flex: 1 1 200px;
-  min-width: 0;
-}
+/* List filter layout uses shared .ow-list-filters */
