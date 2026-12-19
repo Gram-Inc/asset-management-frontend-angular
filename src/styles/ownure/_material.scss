@@ -56,9 +56,9 @@
 
 .mat-card,
 .mat-expansion-panel:not([class*="mat-elevation-z"]) {
-  box-shadow: none !important;
-  border: 1px solid var(--border);
-  border-radius: 16px !important;
+  box-shadow: var(--shadow-card) !important;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border-radius: 20px !important;
 }
 
 .mat-paginator {
@@ -267,13 +267,13 @@ td.mat-footer-cell {
 .mat-dialog-container {
   background: var(--popover);
   color: var(--popover-foreground);
-  border-radius: 20px !important;
+  border-radius: 24px !important;
   box-shadow: var(--shadow-modal) !important;
 }
 
 .ow-confirm-panel .mat-dialog-container,
 .ow-dialog-panel .mat-dialog-container {
-  padding: 24px !important;
+  padding: 28px !important;
 }
 
 .ow-confirm-panel .mat-dialog-content,
@@ -291,7 +291,7 @@ td.mat-footer-cell {
 }
 
 mat-dialog-container {
-  border-radius: 20px !important;
+  border-radius: 24px !important;
 }
 
 .mat-dialog-title,
@@ -308,8 +308,8 @@ mat-dialog-container {
 }
 
 .mat-bottom-sheet-container {
-  padding: 24px !important;
-  border-radius: 20px 20px 0 0;
+  padding: 28px !important;
+  border-radius: 24px 24px 0 0 !important;
   box-shadow: var(--shadow-modal) !important;
 }
 

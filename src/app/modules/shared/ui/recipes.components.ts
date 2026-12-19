@@ -6,18 +6,20 @@ import { ASSET_STATUS, ASSET_STATUS_ORDER, AssetStatus, initials, personName } f
    selector: "ow-stat-tile",
    changeDetection: ChangeDetectionStrategy.OnPush,
    template: `
-      <a *ngIf="link; else plain" class="ow-stat" [class.ow-stat--warning]="warning" [routerLink]="link" [queryParams]="queryParams">
+      <a *ngIf="link; else plain" class="ow-stat" [class.ow-stat--warning]="warning" [class.ow-stat--hero]="size === 'hero'" [class.ow-stat--compact]="size === 'compact'" [routerLink]="link" [queryParams]="queryParams">
          <ng-container *ngTemplateOutlet="body"></ng-container>
       </a>
       <ng-template #plain>
-         <div class="ow-stat" [class.ow-stat--warning]="warning">
+         <div class="ow-stat" [class.ow-stat--warning]="warning" [class.ow-stat--hero]="size === 'hero'" [class.ow-stat--compact]="size === 'compact'">
             <ng-container *ngTemplateOutlet="body"></ng-container>
          </div>
       </ng-template>
       <ng-template #body>
          <div class="flex items-center justify-between gap-2">
             <span class="uppercase caption font-semibold">{{ label }}</span>
-            <mat-icon *ngIf="icon" class="ow-stat-icon" [svgIcon]="icon"></mat-icon>
+            <span *ngIf="icon" class="ow-stat-icon-wrap">
+               <mat-icon class="ow-stat-icon" [svgIcon]="icon"></mat-icon>
+            </span>
          </div>
          <span class="ow-stat-value">
             <ng-container *ngIf="!loading; else skel">{{ value }}</ng-container>
@@ -31,7 +33,7 @@ import { ASSET_STATUS, ASSET_STATUS_ORDER, AssetStatus, initials, personName } f
       `
          :host { display: block; min-width: 0; }
          .ow-stat { height: 100%; }
-         .ow-stat-icon { width: 18px; height: 18px; color: var(--muted-foreground); }
+         .ow-stat-icon { width: 16px; height: 16px; color: inherit; }
       `,
    ],
 })
@@ -45,6 +47,7 @@ export class StatTileComponent
    @Input() loading = false;
    @Input() link?: string | any[];
    @Input() queryParams?: Record<string, any>;
+   @Input() size: "default" | "hero" | "compact" = "default";
 }
 
 /* ---------- Lifecycle bar ---------- */
@@ -353,7 +356,10 @@ export class SkeletonComponent
                <ow-skeleton variant="card" [height]="280"></ow-skeleton>
             </div>
             <ng-container *ngSwitchCase="'dashboard'">
-               <ow-skeleton variant="tiles" [count]="7"></ow-skeleton>
+               <div class="dash-skel-hero">
+                  <ow-skeleton *ngFor="let _ of dashHero" variant="card" [height]="148"></ow-skeleton>
+               </div>
+               <ow-skeleton variant="tiles" [count]="4"></ow-skeleton>
                <ow-skeleton variant="card" [height]="132"></ow-skeleton>
                <div class="dash-skel-grid">
                   <ow-skeleton class="span-all" variant="card" [height]="260"></ow-skeleton>
@@ -383,6 +389,11 @@ export class SkeletonComponent
          grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
          gap: 16px;
       }
+      .dash-skel-hero {
+         display: grid;
+         gap: 16px;
+         grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
       .dash-skel-grid {
          display: grid;
          gap: 16px;
@@ -392,6 +403,9 @@ export class SkeletonComponent
       .skel-list { padding: 16px; }
       @media (max-width: 900px) {
          .home-skel, .dash-skel-grid { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 720px) {
+         .dash-skel-hero { grid-template-columns: 1fr; }
       }
    `],
 })
@@ -403,6 +417,7 @@ export class OverviewSkeletonComponent
    /** Shell overlay has no page header yet; the open page already renders its own. */
    @Input() showHeader = false;
    readonly homeCards = [0, 1, 2, 3, 4, 5];
+   readonly dashHero = [0, 1, 2];
 
    get heading(): string
    {

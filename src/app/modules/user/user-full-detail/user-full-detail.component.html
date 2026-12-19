@@ -1,158 +1,136 @@
-<div class="px-8 pt-6 pb-2">
-    <h1 class="page-title">User Information</h1>
-    <p class="caption mt-1" *ngIf="user">{{ getUserName() }}</p>
-</div>
+<div class="ow-page user-detail-page">
+  <div class="ow-page-header">
+    <div class="min-w-0 flex items-start gap-3">
+      <a class="ow-btn ow-btn--secondary ow-btn--sm" routerLink="/user">
+        <mat-icon svgIcon="lucide:arrow-left"></mat-icon>
+        Back
+      </a>
+      <div class="min-w-0">
+        <h2 class="entity-title">{{ user ? getUserName() : "User information" }}</h2>
+        <p class="caption" *ngIf="user">{{ user.email }}</p>
+      </div>
+    </div>
+  </div>
 
-<div class="grid grid-cols-6 gap-5 mx-8 pb-8" *ngIf="user">
-    <div class="col-span-6 lg:col-span-4 flex flex-col gap-5">
-        <!-- Identity -->
-        <div class="ow-card p-5">
-            <h3 class="text-xs font-semibold uppercase caption mb-4">Identity</h3>
-            <div class="grid grid-cols-2 gap-y-4 gap-x-6">
-                <div>
-                    <p class="text-sm caption">First name</p>
-                    <h3 class="font-medium text-gray-900">{{ user?.firstName }}</h3>
-                </div>
-                <div>
-                    <p class="text-sm caption">Last name</p>
-                    <h3 class="font-medium text-gray-900">{{ user?.lastName }}</h3>
-                </div>
-                <div>
-                    <p class="text-sm caption">Email</p>
-                    <h3 class="font-medium text-gray-900">{{ user?.email }}</h3>
-                </div>
-                <div>
-                    <p class="text-sm caption">Mobile number</p>
-                    <h3 class="font-medium text-gray-900">{{ user?.mobileNumber || '-' }}</h3>
-                </div>
-            </div>
-        </div>
-
-        <!-- Organization -->
-        <div class="ow-card p-5">
-            <h3 class="text-xs font-semibold uppercase caption mb-4">Organization</h3>
-            <div class="grid grid-cols-2 gap-y-4 gap-x-6">
-                <div>
-                    <p class="text-sm caption">Department</p>
-                    <h3 class="font-medium text-gray-900">{{ getDepartmentName(user) }}</h3>
-                </div>
-                <div>
-                    <p class="text-sm caption">Branch</p>
-                    <h3 class="font-medium text-gray-900">{{ getBranchName(user) }}</h3>
-                </div>
-            </div>
-        </div>
-
-        <!-- Generated Ticket Information -->
-        <div class="ow-card overflow-hidden">
-            <div class="px-5 py-3 border-b" style="border-color: #f0f1f4">
-                <h3 class="text-xs font-semibold uppercase caption">Generated tickets</h3>
-            </div>
-            <div class="grid grid-cols-2 divide-x" style="border-color: #f0f1f4">
-                <div class="flex flex-col items-center justify-center py-5">
-                    <div class="font-semibold text-gray-900 text-2xl tabular-nums">{{ openTicketsCount }}</div>
-                    <div class="mt-1 text-center text-sm caption">Open</div>
-                </div>
-                <div class="flex flex-col items-center justify-center py-5">
-                    <div class="font-semibold text-gray-900 text-2xl tabular-nums">{{ completedTicketsCount }}</div>
-                    <div class="mt-1 text-center text-sm caption">Completed</div>
-                </div>
-            </div>
-        </div>
-
-        <!--UAM Information -->
-        <div class="ow-card overflow-hidden">
-            <div class="px-5 py-3 border-b" style="border-color: #f0f1f4">
-                <h3 class="text-xs font-semibold uppercase caption">U.A.M</h3>
-            </div>
-            <div class="grid grid-cols-2 divide-x" style="border-color: #f0f1f4">
-                <div class="flex flex-col items-center justify-center py-5">
-                    <div class="font-semibold text-gray-900 text-2xl tabular-nums">{{ openUAMCount }}</div>
-                    <div class="mt-1 text-center text-sm caption">Open</div>
-                </div>
-                <div class="flex flex-col items-center justify-center py-5">
-                    <div class="font-semibold text-gray-900 text-2xl tabular-nums">{{ completedUAMCount }}</div>
-                    <div class="mt-1 text-center text-sm caption">Completed</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Assigned Assets -->
-        <div class="ow-card overflow-hidden">
-            <div class="px-5 py-3 border-b" style="border-color: #f0f1f4">
-                <h3 class="text-xs font-semibold uppercase caption">Assigned assets</h3>
-            </div>
-            <div class="p-5">
-                <div *ngIf="isLoadingAssets" class="text-center py-8">
-                    <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
-                    <p class="mt-2 text-sm caption">Loading assets...</p>
-                </div>
-
-                <div *ngIf="!isLoadingAssets && assignedAssets.length === 0" class="text-center py-8 caption">
-                    <p class="text-sm">No assets assigned to this user</p>
-                </div>
-
-                <div *ngIf="!isLoadingAssets && assignedAssets.length > 0" class="space-y-3">
-                    <div *ngFor="let asset of assignedAssets" (click)="openAssetDetail(asset)"
-                        class="border rounded-xl p-4 hover:bg-gray-50 cursor-pointer transition-colors"
-                        style="border-color: #f0f1f4">
-                        <div class="flex items-start justify-between">
-                            <div class="flex-1 min-w-0">
-                                <div class="flex items-center gap-2 mb-2">
-                                    <h4 class="text-sm font-semibold text-gray-900">{{ getAssetDisplayName(asset) }}</h4>
-                                    <span class="ow-pill ow-pill--info">{{ getAssetType(asset) }}</span>
-                                </div>
-                                <div class="grid grid-cols-2 gap-4 text-xs caption">
-                                    <div>
-                                        <span class="font-medium text-gray-700">Serial No:</span>
-                                        <span class="ml-1">{{ getAssetSerialNumber(asset) }}</span>
-                                    </div>
-                                    <div>
-                                        <span class="font-medium text-gray-700">Asset Code:</span>
-                                        <span class="ml-1">{{ asset.assetCode || '-' }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <mat-icon class="icon-size-5 text-gray-400 flex-shrink-0 ml-2"
-                                svgIcon="heroicons_outline:chevron-right"></mat-icon>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <ng-container *ngIf="user">
+    <div class="ow-card user-kpi-card">
+      <div class="ow-stat-grid user-kpi-grid">
+        <ow-stat-tile label="Open tickets" [value]="openTicketsCount" caption="Raised or assigned"></ow-stat-tile>
+        <ow-stat-tile label="Closed tickets" [value]="completedTicketsCount" caption="Completed work"></ow-stat-tile>
+        <ow-stat-tile label="Open access" [value]="openUAMCount" caption="Access requests"></ow-stat-tile>
+        <ow-stat-tile label="Closed access" [value]="completedUAMCount" caption="Completed requests"></ow-stat-tile>
+      </div>
     </div>
 
-    <!-- Role and permissions -->
-    <div class="col-span-6 lg:col-span-2 flex flex-col gap-5">
-        <div class="ow-card p-5">
-            <h3 class="text-xs font-semibold uppercase caption mb-4">Role and permissions</h3>
-
-            <div class="flex items-center gap-3 mb-4">
-                <span class="ow-pill"
-                    [ngClass]="{
-                        'ow-pill--info': user.role === 'level1',
-                        'ow-pill--warning': user.role === 'level2',
-                        'ow-pill--neutral': user.role === 'level3' || !user.role
-                    }">
-                    {{ getUserLevel(user) }}
-                </span>
-                <span class="ow-pill ow-pill--success" *ngIf="hasAllocatedAssets()">Asset allocated</span>
+    <div class="user-detail-layout">
+      <div class="user-detail-main">
+        <section class="ow-card">
+          <div class="ow-card-header">
+            <h3 class="ow-card-title">Identity</h3>
+          </div>
+          <div class="ow-field-grid">
+            <div class="ow-field-cell">
+              <div class="ow-label">First name</div>
+              <div class="ow-field-value">{{ user?.firstName }}</div>
             </div>
-
-            <div class="space-y-2 text-sm caption mb-5">
-                <p>Created {{ user.createdAt | date }}</p>
-                <p>Updated {{ user.updatedAt | date }}</p>
+            <div class="ow-field-cell">
+              <div class="ow-label">Last name</div>
+              <div class="ow-field-value">{{ user?.lastName }}</div>
             </div>
-
-            <div class="border-t pt-4" style="border-color: #f0f1f4" *ngIf="user">
-                <h4 class="text-xs font-semibold uppercase caption mb-3">Module access</h4>
-                <ng-container *ngFor="let module of getModulesToDisplay()">
-                    <div class="flex items-center justify-between py-2 border-t" style="border-color: #f0f1f4">
-                        <span class="text-sm font-medium text-gray-900">{{ getModuleDisplayName(module) }}</span>
-                        <app-access-pill [data]="getAccessPolicy(module)"></app-access-pill>
-                    </div>
-                </ng-container>
+            <div class="ow-field-cell">
+              <div class="ow-label">Email</div>
+              <div class="ow-field-value">{{ user?.email }}</div>
             </div>
-        </div>
+            <div class="ow-field-cell">
+              <div class="ow-label">Mobile number</div>
+              <div class="ow-field-value">{{ user?.mobileNumber || "—" }}</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ow-card">
+          <div class="ow-card-header">
+            <h3 class="ow-card-title">Organization</h3>
+          </div>
+          <div class="ow-field-grid">
+            <div class="ow-field-cell">
+              <div class="ow-label">Department</div>
+              <div class="ow-field-value">{{ getDepartmentName(user) }}</div>
+            </div>
+            <div class="ow-field-cell">
+              <div class="ow-label">Office</div>
+              <div class="ow-field-value">{{ getBranchName(user) }}</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ow-card">
+          <div class="ow-card-header">
+            <h3 class="ow-card-title">Assigned assets</h3>
+            <p class="caption" *ngIf="!isLoadingAssets">{{ assignedAssets.length }} allocated</p>
+          </div>
+
+          <ow-skeleton *ngIf="isLoadingAssets" variant="rows" [count]="3"></ow-skeleton>
+
+          <ow-empty-state
+            *ngIf="!isLoadingAssets && assignedAssets.length === 0"
+            icon="lucide:package"
+            title="No assets assigned"
+            caption="Assets assigned to this person show up here."
+          ></ow-empty-state>
+
+          <div *ngIf="!isLoadingAssets && assignedAssets.length > 0" class="user-asset-list">
+            <button
+              type="button"
+              *ngFor="let asset of assignedAssets"
+              class="user-asset-row"
+              (click)="openAssetDetail(asset)"
+            >
+              <div class="min-w-0">
+                <div class="user-asset-title">
+                  <span>{{ getAssetDisplayName(asset) }}</span>
+                  <span class="ow-pill ow-pill--info">{{ getAssetType(asset) }}</span>
+                </div>
+                <p class="caption">Serial {{ getAssetSerialNumber(asset) }} · Code {{ asset.assetCode || "—" }}</p>
+              </div>
+              <mat-icon svgIcon="lucide:chevron-right" aria-hidden="true"></mat-icon>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <aside class="user-detail-aside">
+        <section class="ow-card">
+          <div class="ow-card-header">
+            <h3 class="ow-card-title">Role and permissions</h3>
+          </div>
+
+          <div class="user-role-pills">
+            <span
+              class="ow-pill"
+              [ngClass]="{
+                'ow-pill--info': user.role === 'level1',
+                'ow-pill--warning': user.role === 'level2',
+                'ow-pill--neutral': user.role === 'level3' || !user.role
+              }"
+            >
+              {{ getUserLevel(user) }}
+            </span>
+            <span class="ow-pill ow-pill--success" *ngIf="hasAllocatedAssets()">Asset allocated</span>
+          </div>
+
+          <p class="caption">Created {{ user.createdAt | owDate }}</p>
+          <p class="caption">Updated {{ user.updatedAt | owDate }}</p>
+
+          <div class="user-access-list">
+            <h4 class="uppercase caption font-semibold">Module access</h4>
+            <div class="user-access-row" *ngFor="let module of getModulesToDisplay()">
+              <span>{{ getModuleDisplayName(module) }}</span>
+              <app-access-pill [data]="getAccessPolicy(module)"></app-access-pill>
+            </div>
+          </div>
+        </section>
+      </aside>
     </div>
+  </ng-container>
 </div>

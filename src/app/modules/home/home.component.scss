@@ -28,23 +28,28 @@
 .home-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
-  gap: 16px;
+  gap: 20px;
   align-items: start;
 }
 
 .module-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
 }
 
 .module-card {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-height: 176px;
+  min-height: 188px;
   cursor: pointer;
   outline: none;
+  transition: transform 160ms var(--ease-ownure);
+}
+
+.module-card:hover {
+  transform: translateY(-1px);
 }
 
 .module-card.is-hidden {
@@ -100,7 +105,7 @@
 
 .asset-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 12px;
 }
 
@@ -111,9 +116,9 @@
   gap: 12px;
   width: 100%;
   text-align: left;
-  padding: 14px;
+  padding: 16px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--muted);
   cursor: pointer;
   color: inherit;

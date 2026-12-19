@@ -79,8 +79,9 @@
   max-width: 400px;
   padding: 32px 28px;
   background: var(--card);
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
   border-radius: 20px;
+  box-shadow: var(--shadow-card);
 
   .page-title {
     margin: 20px 0 4px;

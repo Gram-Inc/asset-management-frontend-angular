@@ -2,10 +2,15 @@
   padding: 0;
   overflow: hidden;
   cursor: pointer;
+  transition: transform 160ms var(--ease-ownure);
+}
+
+.branch-card:hover {
+  transform: translateY(-1px);
 }
 
 .branch-card__header {
-  padding: 16px 20px 0;
+  padding: 20px 22px 0;
   margin-bottom: 0;
   align-items: flex-start;
 }
@@ -18,7 +23,7 @@
   display: grid;
   grid-template-columns: minmax(110px, 1fr) minmax(0, 2fr);
   gap: 8px 16px;
-  padding: 12px 20px;
+  padding: 14px 22px;
   border-bottom: 1px solid var(--divider);
 }
 

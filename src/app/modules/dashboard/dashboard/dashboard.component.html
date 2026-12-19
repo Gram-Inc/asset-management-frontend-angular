@@ -25,63 +25,74 @@
   <ow-overview-skeleton *ngIf="loading && !dashboard"></ow-overview-skeleton>
 
   <ng-container *ngIf="dashboard && !error">
-    <div class="ow-stat-grid" [class.is-refreshing]="loading">
-      <ow-stat-tile
-        label="In pool"
-        [value]="statusCount('IN_POOL')"
-        [caption]="shareCaption('IN_POOL')"
-        icon="lucide:layers"
-        link="/asset"
-        [queryParams]="{ allocationStatus: 'IN_POOL' }"
-      ></ow-stat-tile>
-      <ow-stat-tile
-        label="Assigned"
-        [value]="statusCount('ASSIGNED')"
-        [caption]="shareCaption('ASSIGNED')"
-        icon="lucide:user-check"
-        link="/asset"
-        [queryParams]="{ allocationStatus: 'ASSIGNED' }"
-      ></ow-stat-tile>
-      <ow-stat-tile
-        label="Down"
-        [value]="statusCount('DOWN')"
-        [caption]="shareCaption('DOWN')"
-        icon="lucide:triangle-alert"
-        link="/asset"
-        [queryParams]="{ allocationStatus: 'DOWN' }"
-        [warning]="statusCount('DOWN') > 0"
-      ></ow-stat-tile>
-      <ow-stat-tile
-        label="Scrap"
-        [value]="statusCount('SCRAP')"
-        [caption]="shareCaption('SCRAP')"
-        icon="lucide:archive"
-        link="/asset"
-        [queryParams]="{ allocationStatus: 'SCRAP' }"
-      ></ow-stat-tile>
-      <ow-stat-tile
-        label="Open tickets"
-        [value]="openTicketTotal()"
-        [caption]="openTicketCaption()"
-        icon="lucide:ticket"
-        link="/ticket"
-        [queryParams]="{ callStatus: openTicketQuery }"
-        [warning]="openTicketTotal() > 0"
-      ></ow-stat-tile>
-      <ow-stat-tile
-        label="People"
-        [value]="dashboard.users?.totalUsers ?? '—'"
-        [caption]="peopleCaption()"
-        icon="lucide:users"
-        link="/user"
-      ></ow-stat-tile>
-      <ow-stat-tile
-        label="Fleet book value"
-        [value]="hasFleetValue() ? (dashboard.assets?.totalBookValue | inrCompact) : '—'"
-        [caption]="fleetValueCaption()"
-        icon="lucide:indian-rupee"
-        link="/asset"
-      ></ow-stat-tile>
+    <div class="dash-kpis" [class.is-refreshing]="loading">
+      <div class="ow-stat-grid ow-stat-grid--hero">
+        <ow-stat-tile
+          label="Assigned"
+          [value]="statusCount('ASSIGNED')"
+          [caption]="shareCaption('ASSIGNED')"
+          icon="lucide:user-check"
+          size="hero"
+          link="/asset"
+          [queryParams]="{ allocationStatus: 'ASSIGNED' }"
+        ></ow-stat-tile>
+        <ow-stat-tile
+          label="Open tickets"
+          [value]="openTicketTotal()"
+          [caption]="openTicketCaption()"
+          icon="lucide:ticket"
+          size="hero"
+          link="/ticket"
+          [queryParams]="{ callStatus: openTicketQuery }"
+          [warning]="openTicketTotal() > 0"
+        ></ow-stat-tile>
+        <ow-stat-tile
+          label="Fleet book value"
+          [value]="hasFleetValue() ? (dashboard.assets?.totalBookValue | inrCompact) : '—'"
+          [caption]="fleetValueCaption()"
+          icon="lucide:indian-rupee"
+          size="hero"
+          link="/asset"
+        ></ow-stat-tile>
+      </div>
+      <div class="ow-stat-grid ow-stat-grid--compact">
+        <ow-stat-tile
+          label="In pool"
+          [value]="statusCount('IN_POOL')"
+          [caption]="shareCaption('IN_POOL')"
+          icon="lucide:layers"
+          size="compact"
+          link="/asset"
+          [queryParams]="{ allocationStatus: 'IN_POOL' }"
+        ></ow-stat-tile>
+        <ow-stat-tile
+          label="Down"
+          [value]="statusCount('DOWN')"
+          [caption]="shareCaption('DOWN')"
+          icon="lucide:triangle-alert"
+          size="compact"
+          link="/asset"
+          [queryParams]="{ allocationStatus: 'DOWN' }"
+          [warning]="statusCount('DOWN') > 0"
+        ></ow-stat-tile>
+        <ow-stat-tile
+          label="Scrap"
+          [value]="statusCount('SCRAP')"
+          [caption]="shareCaption('SCRAP')"
+          icon="lucide:archive"
+          size="compact"
+          link="/asset"
+          [queryParams]="{ allocationStatus: 'SCRAP' }"
+        ></ow-stat-tile>
+        <ow-stat-tile
+          label="People"
+          [value]="dashboard.users?.totalUsers ?? '—'"
+          [caption]="peopleCaption()"
+          icon="lucide:users"
+          size="compact"
+          link="/user"
+        ></ow-stat-tile>
+      </div>
     </div>
 
     <ow-error-state
@@ -92,18 +103,6 @@
     ></ow-error-state>
 
     <insights-charts *ngIf="insights" [insights]="insights" [dark]="dark"></insights-charts>
-
-    <section class="ow-card fleet-mix" aria-labelledby="fleet-mix-title">
-      <div class="ow-card-header">
-        <div class="min-w-0">
-          <h2 id="fleet-mix-title" class="ow-card-title">Fleet mix</h2>
-          <p class="caption">
-            <span class="tabular kpi">{{ fleetTotal() }}</span> assets · {{ totalCaption() }}
-          </p>
-        </div>
-      </div>
-      <ow-lifecycle-bar [counts]="dashboard.assets?.assetStatusCount || {}"></ow-lifecycle-bar>
-    </section>
 
     <div class="dashboard-grid">
       <overall-branch-asset-detail-table [data]="dashboard.assets" [branches]="dashboard.branches" [scores]="insights?.offices"></overall-branch-asset-detail-table>

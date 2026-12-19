@@ -1,0 +1,22 @@
+.ow-signout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: 32px 16px;
+  background: var(--background);
+}
+
+.ow-signout-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 380px);
+  padding: 36px 28px;
+  text-align: center;
+}
+
+.ow-signout-card .ow-btn {
+  margin-top: 8px;
+}

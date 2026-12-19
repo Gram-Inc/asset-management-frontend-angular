@@ -10,7 +10,7 @@ Last updated: 2026-12-19. Source: both open repos (Angular frontend + NestJS bac
 - **Email:** Nodemailer over Gmail SMTP. UAM email send is implemented but the call site is commented out.
 - **Branding:** Ownure. Title is `Ownure` or `<Page> · Ownure` (set by `LayoutComponent.setPageTitle`). Favicon `src/favicon.svg` (+ PNG fallbacks and icons in `src/assets/brand/`), `src/manifest.webmanifest` (theme `#0B1324`, background `#F6F7FB`). The Rikiel/Lunar/AssetHub logos and names are removed from `src`. UAM and allocation PDFs are still written for APCER (the client organization on the forms).
 - **Design system (2026-12-07):** tokens from `design/tokens/globals.css` live in `src/styles/ownure/_tokens.scss` (`:root` + `.dark`). `_base.scss` (type classes), `_components.scss` (`ow-*` recipe classes), `_material.scss` (Material 13 legacy widgets re-themed with CSS vars so dark mode works). Tailwind 3 `tailwind.config.js` maps token colours (`bg-card`, `text-muted-foreground`, …) — opacity modifiers don't work on var colours. Shared Angular kit in `src/app/modules/shared/ui/` (`OwnureUiModule`, exported by `SharedModule`): logo/mark, status pills and phase glyphs, stat tile, lifecycle bar, stepper, timeline, linked strip, progress, avatars, skeleton/empty/error states, comment thread, checklist, attachment row, toast host, pipes `inr`, `inrCompact`, `owDate`, `owRelative`, `statusLabel`, `statusTone`. Lucide icons are a build-time subset sprite: `scripts/build-lucide-sprite.cjs` scans `src` for `lucide:<name>` and writes `src/assets/icons/lucide.svg` (registered as the `lucide` namespace); re-run after adding icons (`npm run icons`, also part of `npm run build`).
-- **List filters (2026-12-09):** Shared `.ow-list-filters` in `_components.scss` — one compact row (gap 8px, padding 12×16), search/`__grow` flexes (`max-width: 320px`), selects `width: auto` (140–200px) so they no longer stack full-width under `.ow-select { width: 100% }`. Hints use `__meta` full-width second row. Applied on asset, ticket, user, vendor, UAM, audit, and task lists. Chip filters (`app-asset-filter`, `app-user-filter`) are single-line 36px shells with horizontal chip scroll; `app-ticket-filter` / `app-vendor-filter` use `:host { display: contents }` so their selects participate in the row.
+- **List filters (2026-12-09, pill row 2026-12-19):** Shared `.ow-list-filters` in `_components.scss` — one wrapping row (gap 10px, padding 16×20), search/`__grow` flexes (`max-width: 320px`), selects `width: auto` (140–200px) so they no longer stack full-width under `.ow-select { width: 100% }`. Inputs, selects, and search fields in that row are 38px pills (`border-radius: 999px`, `--muted` fill). Hints use `__meta` full-width second row. Applied on asset, ticket, user, vendor, UAM, audit, and task lists. Chip filters (`app-asset-filter`, `app-user-filter`) are single-line 38px pill shells with horizontal chip scroll; inner chip inputs stay radius 0 because the shell is the visible control. `app-ticket-filter` / `app-vendor-filter` use `:host { display: contents }` so their selects participate in the row.
 - **Theme:** `ThemeService` (`core/theme`) toggles `.dark` on `<html>`; mode light/dark/system in `localStorage['ownure-theme']`; a pre-paint script in `index.html` applies it before Angular boots. Avatar menu in the top bar switches it.
 - **No multi-tenant layer, no websocket product feature, no offline mode, no payment gateway.** Notifications are polled (30 s, only while the tab is visible).
 
@@ -132,6 +132,25 @@ Level 1 Overview keeps the original `GET /dashboard` tiles and adds `GET /dashbo
 
 `InsightsDashboardService` (`src/dashboard/insights-dashboard.service.ts`) returns `{ snapshot, money, fleet, coverage, desk, access, audit, offices, dataQuality }`.
 
+## Visual redesign (2026-12-19)
+
+Layout language only. Color hex values in `_tokens.scss` are unchanged (`--background`, `--card`, `--brand`, status colors, Inter / Space Grotesk, `.dark`). Sidebar and top bar are unchanged. No new trend, sparkline, or week-over-week data.
+
+Shared recipes:
+- `.ow-page` padding 28 / gap 20.
+- `.ow-card` radius 20, softer border (`color-mix` of `--border` at 80%), lift via `--shadow-card` (ink/black alpha only; light `rgb(11 19 36 / …)`, dark `rgb(0 0 0 / …)`).
+- `.ow-stat` radius 18, more padding, icon in `.ow-stat-icon-wrap`. `ow-stat-tile` accepts `size` `default` | `hero` | `compact`. Nested `.ow-card .ow-stat` drops the shadow and uses `--muted` so KPI strips inside cards do not double-lift.
+- `.ow-stat-grid--hero` is 3 columns on desktop and 1 column below 900px. `.ow-stat-grid--compact` uses a denser auto-fill.
+- `.ow-table` header 42px, body row 52px (computed ~60px with padding), hover `--brand-subtle`.
+- Dialogs and `.mat-bottom-sheet-container` use 24px radius. Bottom-sheet radius needs `!important` because Material’s default `4px` otherwise wins.
+- Form helpers: `.ow-form-page`, `.ow-form-grid`, `.ow-span-*`, `.ow-form-actions`. Create-asset stepper sits outside `.ow-page`; `app-create-asset` pads the stepper.
+
+Overview (`/dashboard`) is the signed-in landing page (`/` redirects there). Mixed KPI grid — hero Assigned / Open tickets / Fleet book value, then a 4-column compact strip for In pool / Down / Scrap / People, then insight attention tiles at `size="compact"`. Stat grids use `auto-fit` so tiles stretch across the row; `auto-fill` left empty tracks and made the landing strip look unchanged. Hero tiles stay 3-across down to 720px. Charts stay in 2-col cards; Apex colors stay `--chart-*`. `/home` is Level 2/3 only (`ElseAdminGuard`); Level 1 hitting `/home` redirects to `/dashboard`. Home keeps the same module cards, to-dos, and allocated assets with the new card rhythm.
+
+Lists inherit the card, table, and pill-filter recipes. Office and department grids use 20px gap and card hover lift. Detail pages keep existing actions and 1.6fr / aside (asset, task, office, department, user) or stacked flow (ticket, UAM, audit). User detail is on `ow-page` / `ow-card` with a KPI strip. Branch, department, and vendor create/edit, sign-out, vendor detail stub, dialogs, and the asset assign sheet use the same chrome.
+
+Verified 2026-12-19 as Admin: Overview mixed KPIs, `GET` drill-down `/asset?allocationStatus=ASSIGNED` still shows 602 and Status=Assigned, ticket assign dialog, asset assign sheet, asset/ticket/task/office/department/user/audit detail, audit dashboard, branch create, asset/user create. Dark mode keeps the same structure with `--shadow-card` on navy. At 390px, hero tiles stack, lists keep URL filters, detail layout is one column, and there is no page-level horizontal overflow. Theme restored to Light after the pass.
+
 Counting rules:
 - Status and money totals include child assets so they match the existing fleet tiles (641 on the demo set).
 - Type mix, age buckets, coverage, refresh-due, and asset data-quality use the register only (`parentAssetId` empty).
@@ -143,7 +162,7 @@ Counting rules:
 - Overdue tasks: `OPEN` or `IN_PROGRESS` with `deadline` before now.
 - Office health score: 40% working %, 20% coverage health, 20% backlog health, 20% audit recency (100 if last completed audit ≤ 180 days, 50 if ≤ 365, 20 if older, 0 if never). Rank 1 is the highest score.
 
-Overview cards (`insights-charts`): attention tiles (working %, critical open, coverage at risk, joiners without kit, open access, missing assets, overdue tasks, refresh due); money tiles (purchase, book, depreciated, close time); donuts for fleet status and type; bars for book value by office/type, fleet age, coverage horizon, ticket backlog, open-ticket age, category mix, office backlog, UAM funnel, days since last audit; data-confidence links. Chart click-through uses existing list query params. Ticket list now reads `category` and shows a clearable caption. Offices table adds Tickets / 100 and Health (`score · #rank`).
+Overview cards (`insights-charts`) were slimmed on 2026-12-19 because the full insight wall duplicated fleet tiles and filled the page with empty money charts. Visible now: attention tiles for coverage at risk, critical open, overdue tasks, and joiners without kit; charts for fleet status, asset types, coverage horizon, and open-ticket age. Hidden from Overview (API and chart builders remain): working %, open access, missing assets, refresh due, money tiles, book value by office/type, fleet age, ticket backlog, category mix, office backlog, UAM funnel, days since last audit, data confidence, and the fleet-mix lifecycle bar (status tiles + fleet-status donut already cover that mix). Chart click-through uses existing list query params. Ticket list now reads `category` and shows a clearable caption. Offices table adds Tickets / 100 and Health (`score · #rank`).
 
 Verified on `/dashboard` (2026-12-19, Admin): 641 assets, 407 people, 200 open tickets, working 100%, coverage at risk 16, overdue tasks 1, 0% costed register, 207 assets without warranty or serial, UAM empty, missing assets 0. Coverage tile opens `/asset?expiring=true&expired=true&expiringIn=30`. Type donut opens `/asset?type=laptop`. Category bar opens `/ticket?category=O365&callStatus=...`. Overdue tasks opens `/task?status=OPEN,IN_PROGRESS&scope=all`. Dark mode and a 390px viewport keep the tiles and charts readable. Apex `chart.events` must always be set; leaving it undefined threw `beforeMount` and left Fleet age blank.
 
@@ -165,6 +184,7 @@ Verified on `/dashboard` (2026-12-19, Admin): 641 assets, 407 people, 200 open t
 - Frontend: Karma/Jasmine (`ng test`). Mostly generated specs; not a product test suite.
 - Backend: Jest (`npm test`). Coverage script exists; do not assume broad coverage.
 - No e2e suite is wired in the frontend README (needs a runner). Backend has `test:e2e` config.
+- Visual redesign (2026-12-19) was browser-checked on Overview, asset/ticket lists, asset/ticket/task/office/department/user/audit details, ticket assign dialog, asset assign sheet, create forms, dark mode, and a 390px viewport. Level 1 cannot open `/home`.
 
 ## Discovered edge cases
 
@@ -215,6 +235,9 @@ Verified on `/dashboard` (2026-12-19, Admin): 641 assets, 407 people, 200 open t
 - Money tiles show `—` when no asset has `purchaseCost > 0`. The current demo register is fully uncosted, so book-value charts are empty until costs are entered.
 - Ticket aging uses `createdAt` only. There is still no SLA due date.
 - ApexCharts cards must keep `chart.events` defined or the chart mount throws and the card stays empty.
+- Nested KPI tiles inside `.ow-card` must keep `box-shadow: none`. Restoring the card shadow on those tiles double-lifts the strip.
+- `.mat-bottom-sheet-container` radius needs `!important`; Material’s 4px default otherwise overrides the 24px Ownure recipe even when padding applies.
+- Level 1 cannot open `/home`. Employee Home verification needs a Level 2/3 session; Admin is redirected to `/dashboard`.
 
 ## Brochure and local demo data
 
@@ -234,9 +257,9 @@ Verified on `/dashboard` (2026-12-19, Admin): 641 assets, 407 people, 200 open t
 - Product-preset role decorators are commented out.
 - Socket.io appears only as a transitive frontend dependency, not as an app feature.
 
-## Visual system (2026-12-07, Ownure)
+## Visual system (2026-12-07, Ownure; layout refresh 2026-12-19)
 
-Replaces the 2026-09-23 "studio" shell. Sidebar 232 px (72 px collapsed, `localStorage['ah-nav-expanded']`), white with a right border, `ow-logo` (22) or `ow-mark` (24) at the top; items 40 px, radius 8, active = ink fill + white 600. Two groups: Overview, Assets (submenu for Level 1: All assets / Scanned), Tickets, Tasks (badge), Access (submenu: All requests / New request), Audits — divider — People, Offices, Departments, Vendors, Reports. Below 1024 px the drawer switches to `over` mode behind a menu button. Top bar 64 px: page title (Space Grotesk 22/600), asset search (→ `/asset?q=`, shown with asset access), notification bell, avatar menu (theme light/dark/system, mute sound, full screen, sign out). Content on `--background`, cards flat (1 px border, radius 16, no shadow), primary buttons ink, indigo for links/data. Toasts are navy (`ow-toast-host`, top right). Field labels and table headers are uppercase with no extra letter-spacing. The `.overline` class is gone; those labels use `uppercase caption font-semibold`. Avatar initials stay uppercase.
+Replaces the 2026-09-23 "studio" shell. Sidebar 232 px (72 px collapsed, `localStorage['ah-nav-expanded']`), white with a right border, `ow-logo` (22) or `ow-mark` (24) at the top; items 40 px, radius 8, active = ink fill + white 600. Two groups: Overview, Assets (submenu for Level 1: All assets / Scanned), Tickets, Tasks (badge), Access (submenu: All requests / New request), Audits — divider — People, Offices, Departments, Vendors, Reports. Below 1024 px the drawer switches to `over` mode behind a menu button. Top bar 64 px: page title (Space Grotesk 22/600), asset search (→ `/asset?q=`, shown with asset access), notification bell, avatar menu (theme light/dark/system, mute sound, full screen, sign out). Content on `--background`. From 2026-12-19, cards use a 20px radius, a softer 1px border, and `--shadow-card`; primary buttons stay ink, indigo for links/data. Color tokens are unchanged. Toasts are navy (`ow-toast-host`, top right). Field labels and table headers are uppercase with no extra letter-spacing. The `.overline` class is gone; those labels use `uppercase caption font-semibold`. Avatar initials stay uppercase. See "Visual redesign (2026-12-19)".
 
 ## Deploy-readiness audit (2026-09-23)
 
@@ -245,7 +268,7 @@ Not production-ready. Parallel work is split so agents do not edit the same file
 - **Auth (rechecked 2026-10-06):** JWT secret is `requireJwtSecret()` from `process.env.JWT_SECRET` (`src/common/utils/jwt-secret.util.ts`). Boot throws if it is missing, blank, or the literal `JWT_SECRET`. Login has no rate limit. CORS allows `http://localhost:4200` and `http://127.0.0.1:4200` unless `CORS_ORIGIN` is set. Helmet is enabled. `RolesGuard` and `PermissionGuard` deny the request when the decorator is missing (`guards.spec.ts`).
 - **Open routes:** `POST /allocation-form` now requires JWT and Level 1 or 2. Exe-agent routes require JWT and Level 1 or 2. AD is commented out of `app.module.ts` but `TicketingModule` still imports `ActiveDirectoryModule`, so AD routes stay mounted. AD login endpoints are public; AD user listing is Level 1/2.
 - **Privilege:** `PUT /users/:id` accepts `role`. `PUT /auth/reset-password` lets Level 1/2 set any user’s password. Ticket chat requires ticket view or update; Level 3 is limited to their own ticket in `chat.service.ts`. Web audit routes use JWT and audit permissions. UAM number/approve/close/reject are called from the access request detail page since 2026-12-07.
-- **Dashboard (Ownure 2026-12-07, insights 2026-12-19):** `/dashboard` uses `ow-stat-tile` KPIs (status counts, open tickets, people, fleet book value), executive insight tiles and ApexCharts from `GET /dashboard/insights`, `ow-lifecycle-bar`, assets-by-office table (now with Tickets / 100 and Health), open-ticket breakdown, new joiners, My to-dos. Removed from layout (widgets still in repo): recent-assets list, user-distribution chart, warranty coverage table. `itUserSpecificDetails` stays unused on Overview. Clicking Overview (2026-12-09) swaps in `ow-overview-skeleton` immediately (`variant` `dashboard` for Level 1, `home` for everyone else) and fills it when `GET /dashboard` or the home module calls return. Refresh on a loaded dashboard still dims the tiles instead of replacing them with the skeleton.
+- **Dashboard (Ownure 2026-12-07, insights 2026-12-19, mixed KPI layout 2026-12-19, slimmed 2026-12-19):** `/dashboard` uses mixed `ow-stat-tile` KPIs (hero Assigned / Open tickets / Fleet book value, compact remaining status and people tiles), a short attention strip, four ApexCharts from `GET /dashboard/insights`, assets-by-office table (now with Tickets / 100 and Health), open-ticket breakdown, new joiners, My to-dos. Removed from layout (widgets still in repo): recent-assets list, user-distribution chart, warranty coverage table, fleet-mix lifecycle bar, and the extra insight tiles/charts listed under Executive Overview insights. `itUserSpecificDetails` stays unused on Overview. Clicking Overview (2026-12-09) swaps in `ow-overview-skeleton` immediately (`variant` `dashboard` for Level 1, `home` for everyone else) and fills it when `GET /dashboard` or the home module calls return. Refresh on a loaded dashboard still dims the tiles instead of replacing them with the skeleton.
 - **Reports:** Level 1 `/report` downloads the three CSVs (5,000-row cap) and shows warranty and AMC figures. List export buttons call the same endpoints for Level 1 and Level 2 with view permission.
 - **Dead UI:** Settings guard always returns false. Forgot-password links to a route and `api/auth/forgot-password` that do not exist. Vendor export stays commented out. Asset edit `routerLink` is a single path segment. UAM delete calls `/uam/:id`; user delete calls `/user/:id`. UAM get-by-id searches the in-memory list. UAM status chips reuse asset statuses. List paginators bind `[length]` to `totalPage`.
 
@@ -254,7 +277,7 @@ Not production-ready. Parallel work is split so agents do not edit the same file
 | Module | Brochure status | Notes |
 | --- | --- | --- |
 | Auth / roles | In the brochure | Three roles, module table |
-| Dashboard / home | In the brochure | Admin dashboard (executive insights + charts, 2026-12-19) and employee home, Satyamev data |
+| Dashboard / home | In the brochure | Admin dashboard (executive insights + charts, mixed KPI layout 2026-12-19) and employee home, Satyamev data |
 | Assets / scan / QR / timeline | In the brochure | Inventory list and Latitude timeline |
 | Tickets / chat | In the brochure | Ticket conversation |
 | UAM / PDF | In the brochure | Request list; email send still disabled in code |
@@ -265,6 +288,7 @@ Not production-ready. Parallel work is split so agents do not edit the same file
 | Payments / SMS / IoT | Not present | |
 | Ownure brief | `OWNURE_BRIEF.md` (2026-10-06, renamed 2026-12-08) | Brochure source. No AI, no Graph/M365, no time-saved metric in code. |
 | Ownure restyle (2026-12-07) | Shipped | See "Visual system". Screens: dashboard/home, assets (+ cost and value), tickets (**done 2026-12-07**), access requests (+ workflow actions), tasks (**done 2026-12-07**), audits (**done 2026-12-07** + mobile scanner), directory, errors |
+| Visual redesign (2026-12-19) | Shipped | Layout only; colors unchanged. See "Visual redesign (2026-12-19)". |
 
 ### Task module (Ownure, 2026-12-07)
 
@@ -296,14 +320,14 @@ Not production-ready. Parallel work is split so agents do not edit the same file
 - **Reports:** Download panels + `title-card` → `ow-stat` KPI tiles for warranty/AMC counts.
 - **Errors:** Centered shell with `ow-mark`, headline, CTA, `© Ownure` footer (`not-found`, `server-unavailable`; `unauthorized` still redirects in constructor).
 - **Shared touched:** `user-filter` (chip filter UI), `title-card`, `theme-toggler` (`ThemeService` segmented), `access-pill`.
-- **Left undone (same ownership):** `user-full-detail`, branch/department/vendor create forms still legacy Tailwind/hex in places; vendor `detail` stub; `user-filter` chips not wired to API.
+- **Left undone (same ownership, restyled 2026-12-19):** `user-full-detail`, branch/department/vendor create forms, and the vendor `detail` stub now use Ownure chrome. `user-filter` chips still not wired to API. Unused asset `details` dialog (`asset/details`, routing commented out) still uses legacy gray utilities.
 
 ## Final Ownure sweep (2026-12-07)
 
 - Frontend `ngc --noEmit` and backend `tsc --noEmit` both clean.
 - Spec-card-list, asset-timeline, vendor list import `OwnureUiModule`; `TicketFilterComponent` exported from `SharedModule`.
 - Removed legacy `ops-*` / `metric*` / `spec-*` alias block from `styles.scss`. Remaining create dialogs that still use Tailwind gray utilities are covered by the neutral bridge (`.bg-white` → card, `.text-gray-*` → tokens, shadows stripped).
-- Known follow-ups (non-blocking): deeper Ownure pass on create-asset stepper steps beyond step 1, `branch-create` / `department-create` / `vendor/create` forms, `user-full-detail`, unused `asset-filter` API wiring, Level-2 `canActivate` on scan routes (component guard only today), persistent disk for task attachments on Render.
+- Known follow-ups (non-blocking): deeper Ownure pass on create-asset stepper steps beyond step 1 (shell and cards already Ownure), unused `asset-filter` API wiring, Level-2 `canActivate` on scan routes (component guard only today), persistent disk for task attachments on Render. Branch/department/vendor create and `user-full-detail` were brought onto Ownure chrome on 2026-12-19.
 
 ## Backend list / filter / pagination (dashboard drill-down, 2026-12-09)
 
