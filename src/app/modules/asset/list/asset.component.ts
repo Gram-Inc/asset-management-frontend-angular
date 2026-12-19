@@ -41,6 +41,7 @@ export class AssetListComponent implements OnInit, OnDestroy
    searchQuery = "";
    allocationStatus = "";
    branchId = "";
+   departmentId = "";
    assetType = "";
    category = "";
    sort = "";
@@ -102,11 +103,12 @@ export class AssetListComponent implements OnInit, OnDestroy
    private applyQuery(params: import("@angular/router").ParamMap): void
    {
       const list = readListQuery(params, [
-         "allocationStatus", "branch", "type", "category", "expiring", "expired", "expiringIn", "warrantyType",
+         "allocationStatus", "branch", "departmentId", "type", "category", "expiring", "expired", "expiringIn", "warrantyType",
       ]);
       this.searchQuery = list.q;
       this.allocationStatus = list.filters.allocationStatus;
       this.branchId = list.filters.branch;
+      this.departmentId = list.filters.departmentId;
       this.assetType = list.filters.type;
       this.category = list.filters.category;
       this.sort = list.sort;
@@ -132,7 +134,7 @@ export class AssetListComponent implements OnInit, OnDestroy
 
    get hasListFilter(): boolean
    {
-      return !!(this.searchQuery || this.allocationStatus || this.branchId || this.assetType || this.category || this.expiring || this.expired);
+      return !!(this.searchQuery || this.allocationStatus || this.branchId || this.departmentId || this.assetType || this.category || this.expiring || this.expired);
    }
 
    private fetchAssets()
@@ -155,6 +157,7 @@ export class AssetListComponent implements OnInit, OnDestroy
             expiringIn: this.expiringIn,
             warrantyType: this.warrantyType,
             branch: this.branchId,
+            departmentId: this.departmentId,
             category: this.category,
          }
       ).pipe(

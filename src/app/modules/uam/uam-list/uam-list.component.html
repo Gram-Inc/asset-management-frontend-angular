@@ -42,10 +42,14 @@
           placeholder="Search requests"
         />
       </div>
-      <div class="ow-list-filters__meta" *ngIf="branch">
-        <p class="caption uam-list-hint">
+      <div class="ow-list-filters__meta" *ngIf="branch || departmentId">
+        <p class="caption uam-list-hint" *ngIf="branch">
           One office
           <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearBranch()">Clear</button>
+        </p>
+        <p class="caption uam-list-hint" *ngIf="departmentId">
+          One department
+          <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearDepartment()">Clear</button>
         </p>
       </div>
     </div>

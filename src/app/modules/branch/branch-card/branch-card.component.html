@@ -1,4 +1,4 @@
-<article class="ow-card branch-card">
+<article class="ow-card branch-card" [routerLink]="[branch._id]">
   <div class="ow-card-header branch-card__header">
     <div class="min-w-0">
       <h3 class="ow-card-title">{{ branch.name | titlecase }}</h3>
@@ -6,7 +6,8 @@
     </div>
     <a
       class="ow-btn ow-btn--brand ow-btn--sm"
-      [routerLink]="[branch._id]"
+      [routerLink]="['edit', branch._id]"
+      (click)="$event.stopPropagation()"
       *ngIf="canEdit() | async"
     >
       Edit

@@ -48,7 +48,7 @@ export class TicketListComponent implements OnInit, OnDestroy
          .pipe(
             tap((params) =>
             {
-               const list = readListQuery(params, ["callStatus", "priority"]);
+               const list = readListQuery(params, ["callStatus", "priority", "branch", "departmentId", "category"]);
                this.pageIndex = list.page - 1;
                this.pageSize = list.limit;
                this.listQuery = list;
@@ -79,6 +79,9 @@ export class TicketListComponent implements OnInit, OnDestroy
                priority: this.listQuery.filters.priority,
                sort: this.listQuery.sort,
                order: this.listQuery.order,
+               branch: this.listQuery.filters.branch,
+               departmentId: this.listQuery.filters.departmentId,
+               category: this.listQuery.filters.category,
             }
          )
          .pipe(
@@ -120,7 +123,7 @@ export class TicketListComponent implements OnInit, OnDestroy
 
    get hasFilters(): boolean
    {
-      return !!(this.searchControl.value || this.statusControl.value);
+      return !!(this.searchControl.value || this.statusControl.value || this.listQuery.filters.branch || this.listQuery.filters.departmentId);
    }
 
    clearFilters(): void

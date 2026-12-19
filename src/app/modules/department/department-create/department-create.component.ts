@@ -59,9 +59,7 @@ export class DepartmentCreateComponent implements OnInit, OnDestroy {
       this._departmentService.updateDepartment(this.department._id, this.departmentForm.value).subscribe(
         (_) => {
           this.openSnackBar("Success", "Department Updated");
-          this._router.navigate(["../"], {
-            relativeTo: this._activatedRoute,
-          });
+          this._router.navigate(["/department", this.department._id]);
         },
         (err) => {
           this.openSnackBar("Error", err.message);
@@ -69,11 +67,9 @@ export class DepartmentCreateComponent implements OnInit, OnDestroy {
       );
     else
       this._departmentService.createDepartment(this.departmentForm.value).subscribe(
-        (_) => {
+        (created) => {
           this.openSnackBar("Success", "Department Created");
-          this._router.navigate(["../"], {
-            relativeTo: this._activatedRoute,
-          });
+          this._router.navigate(created?._id ? ["/department", created._id] : ["/department"]);
         },
         (err) => {
           this.openSnackBar("Error", err.message);

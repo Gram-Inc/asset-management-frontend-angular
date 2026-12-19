@@ -1,0 +1,39 @@
+.department-detail-page {
+  .department-detail-header {
+    align-items: flex-start;
+  }
+
+  .department-kpi-card {
+    padding: 16px 20px;
+  }
+
+  .department-kpi-grid {
+    margin: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @media (min-width: 900px) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .department-detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .department-detail-main,
+  .department-detail-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .department-detail-layout {
+      grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+      align-items: start;
+    }
+  }
+}

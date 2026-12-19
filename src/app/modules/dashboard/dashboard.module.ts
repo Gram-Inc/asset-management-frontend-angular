@@ -7,6 +7,7 @@ import { SharedModule } from "../shared/shared.module";
 import { OverallBranchAssetDetailTableModule } from "./overall-branch-asset-detail-table/overall-branch-asset-detail-table.module";
 import { NewJoineeStatusTableModule } from "./new-joinee-status-table/new-joinee-status-table.module";
 import { MyTodosCardModule } from "./my-todos-card/my-todos-card.module";
+import { InsightsChartsComponent } from "./insights-charts/insights-charts.component";
 
 const dashboardRoutes: Routes = [
   {
@@ -16,7 +17,7 @@ const dashboardRoutes: Routes = [
 ];
 
 @NgModule({
-  declarations: [DashboardComponent],
+  declarations: [DashboardComponent, InsightsChartsComponent],
   imports: [
     RouterModule.forChild(dashboardRoutes),
     CommonModule,

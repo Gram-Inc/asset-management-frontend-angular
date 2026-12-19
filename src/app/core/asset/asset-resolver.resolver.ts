@@ -18,7 +18,7 @@ export class AssetResolver implements Resolve<any> {
    {
       this._assetService.clrAst();
       const list = readListQuery(route.queryParamMap, [
-         "allocationStatus", "branch", "type", "category", "expiring", "expired", "expiringIn", "warrantyType",
+         "allocationStatus", "branch", "departmentId", "type", "category", "expiring", "expired", "expiringIn", "warrantyType",
       ]);
       return this._assetService.getAssets(
          list.page,
@@ -34,6 +34,7 @@ export class AssetResolver implements Resolve<any> {
             expiringIn: Number(list.filters.expiringIn) || 30,
             warrantyType: list.filters.warrantyType,
             branch: list.filters.branch,
+            departmentId: list.filters.departmentId,
             category: list.filters.category,
          }
       );

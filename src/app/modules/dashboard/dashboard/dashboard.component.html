@@ -84,6 +84,15 @@
       ></ow-stat-tile>
     </div>
 
+    <ow-error-state
+      *ngIf="insightsError && !insights"
+      title="Couldn't load executive metrics"
+      caption="The rest of the dashboard is still available."
+      (retry)="reload()"
+    ></ow-error-state>
+
+    <insights-charts *ngIf="insights" [insights]="insights" [dark]="dark"></insights-charts>
+
     <section class="ow-card fleet-mix" aria-labelledby="fleet-mix-title">
       <div class="ow-card-header">
         <div class="min-w-0">
@@ -97,7 +106,7 @@
     </section>
 
     <div class="dashboard-grid">
-      <overall-branch-asset-detail-table [data]="dashboard.assets"></overall-branch-asset-detail-table>
+      <overall-branch-asset-detail-table [data]="dashboard.assets" [branches]="dashboard.branches" [scores]="insights?.offices"></overall-branch-asset-detail-table>
 
       <section class="ow-card" aria-labelledby="open-tickets-title">
         <div class="ow-card-header">

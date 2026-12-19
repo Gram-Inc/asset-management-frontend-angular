@@ -1,53 +1,81 @@
-<div class="ow-card ow-card--flush" *ngIf="data as assets">
+<div class="ow-card ow-card--flush" *ngIf="rows().length; else emptyOffices">
   <div class="ow-card-header table-card-header">
     <div class="min-w-0">
-      <h2 class="ow-card-title">Assets by office</h2>
+      <h2 class="ow-card-title">Offices</h2>
       <p class="caption">{{ totalCaption() }}</p>
     </div>
   </div>
   <hr class="ow-divider" />
 
-  <ow-empty-state
-    *ngIf="!assets.branchWiseAssetAllocationAssets?.length"
-    icon="lucide:building-2"
-    title="No office data yet"
-    caption="Branch allocation appears when assets are registered across offices."
-  ></ow-empty-state>
-
-  <div *ngIf="assets.branchWiseAssetAllocationAssets?.length" class="ow-table-wrap">
-    <table mat-table [dataSource]="assets.branchWiseAssetAllocationAssets" class="branch-table">
-      <ng-container matColumnDef="branchCode" sticky>
+  <div class="ow-table-wrap">
+    <table mat-table [dataSource]="rows()" class="branch-table">
+      <ng-container matColumnDef="office" sticky>
         <th mat-header-cell *matHeaderCellDef scope="col">Office</th>
         <td mat-cell *matCellDef="let branch">
-          <span class="branch-code">{{ branch.branchCode }}</span>
+          <a class="branch-code count-link" [routerLink]="['/branch', branch._id]">{{ branch.branchCode || branch.name }}</a>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="people">
+        <th mat-header-cell *matHeaderCellDef scope="col">People</th>
+        <td mat-cell *matCellDef="let branch">
+          <a class="count-link tabular num" [routerLink]="['/user']" [queryParams]="{ branch: branch._id }">{{ branch.people?.total || 0 }}</a>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="ASSIGNED">
         <th mat-header-cell *matHeaderCellDef scope="col">Assigned</th>
         <td mat-cell *matCellDef="let branch">
-          <a class="count-link tabular num" [routerLink]="['/asset']" [queryParams]="{ branch: branch._id, allocationStatus: 'ASSIGNED' }">{{ branch.ASSIGNED }}</a>
+          <a class="count-link tabular num" [routerLink]="['/asset']" [queryParams]="{ branch: branch._id, allocationStatus: 'ASSIGNED' }">{{ branch.assets?.ASSIGNED || 0 }}</a>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="IN_POOL">
         <th mat-header-cell *matHeaderCellDef scope="col">In pool</th>
         <td mat-cell *matCellDef="let branch">
-          <a class="count-link tabular num" [routerLink]="['/asset']" [queryParams]="{ branch: branch._id, allocationStatus: 'IN_POOL' }">{{ branch.IN_POOL }}</a>
+          <a class="count-link tabular num" [routerLink]="['/asset']" [queryParams]="{ branch: branch._id, allocationStatus: 'IN_POOL' }">{{ branch.assets?.IN_POOL || 0 }}</a>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="DOWN">
         <th mat-header-cell *matHeaderCellDef scope="col">Down</th>
         <td mat-cell *matCellDef="let branch">
-          <a class="count-link tabular num" [routerLink]="['/asset']" [queryParams]="{ branch: branch._id, allocationStatus: 'DOWN' }">{{ branch.DOWN }}</a>
+          <a class="count-link tabular num" [routerLink]="['/asset']" [queryParams]="{ branch: branch._id, allocationStatus: 'DOWN' }">{{ branch.assets?.DOWN || 0 }}</a>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="SCRAP">
         <th mat-header-cell *matHeaderCellDef scope="col">Scrap</th>
         <td mat-cell *matCellDef="let branch">
-          <a class="count-link tabular num" [routerLink]="['/asset']" [queryParams]="{ branch: branch._id, allocationStatus: 'SCRAP' }">{{ branch.SCRAP }}</a>
+          <a class="count-link tabular num" [routerLink]="['/asset']" [queryParams]="{ branch: branch._id, allocationStatus: 'SCRAP' }">{{ branch.assets?.SCRAP || 0 }}</a>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="tickets">
+        <th mat-header-cell *matHeaderCellDef scope="col">Open tickets</th>
+        <td mat-cell *matCellDef="let branch">
+          <a class="count-link tabular num" [routerLink]="['/ticket']" [queryParams]="{ branch: branch._id, callStatus: openTicketQuery }">{{ branch.tickets?.open || 0 }}</a>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="ticketsPer100">
+        <th mat-header-cell *matHeaderCellDef scope="col">Tickets / 100</th>
+        <td mat-cell *matCellDef="let branch">
+          <span class="tabular num">{{ ticketsPer100(branch) }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="coverage">
+        <th mat-header-cell *matHeaderCellDef scope="col">Coverage</th>
+        <td mat-cell *matCellDef="let branch">
+          <a class="count-link tabular num" [routerLink]="['/asset']" [queryParams]="{ branch: branch._id, expiring: true, expired: true, expiringIn: 30 }">{{ coverageCount(branch) }}</a>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="bookValue">
+        <th mat-header-cell *matHeaderCellDef scope="col">Book value</th>
+        <td mat-cell *matCellDef="let branch">
+          <span class="tabular num">{{ bookValue(branch) }}</span>
         </td>
       </ng-container>
 
@@ -55,8 +83,15 @@
         <th mat-header-cell *matHeaderCellDef scope="col">Working</th>
         <td mat-cell *matCellDef="let branch">
           <div class="working-cell">
-            <ow-progress size="sm" [value]="getPercentage(branch)" [showPercent]="true"></ow-progress>
+            <ow-progress size="sm" [value]="branch.assets?.workingPercent || 0" [showPercent]="true"></ow-progress>
           </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="health">
+        <th mat-header-cell *matHeaderCellDef scope="col">Health</th>
+        <td mat-cell *matCellDef="let branch">
+          <span class="tabular num">{{ healthLabel(branch) }}</span>
         </td>
       </ng-container>
 
@@ -65,3 +100,20 @@
     </table>
   </div>
 </div>
+
+<ng-template #emptyOffices>
+  <div class="ow-card ow-card--flush">
+    <div class="ow-card-header table-card-header">
+      <div class="min-w-0">
+        <h2 class="ow-card-title">Offices</h2>
+        <p class="caption">Branch allocation appears when assets are registered across offices.</p>
+      </div>
+    </div>
+    <hr class="ow-divider" />
+    <ow-empty-state
+      icon="lucide:building-2"
+      title="No office data yet"
+      caption="Branch allocation appears when assets are registered across offices."
+    ></ow-empty-state>
+  </div>
+</ng-template>

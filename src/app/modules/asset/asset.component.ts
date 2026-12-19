@@ -25,6 +25,9 @@ export class AssetComponent implements OnInit, OnDestroy
    searchQuery = "";
    allocationStatus = "";
    branchId = "";
+   departmentId = "";
+   assetType = "";
+   category = "";
    sort = "";
    order: "" | "asc" | "desc" = "";
    expiring = false;
@@ -71,10 +74,13 @@ export class AssetComponent implements OnInit, OnDestroy
          .pipe(takeUntil(this._unsubscribeAll))
          .subscribe((params) =>
          {
-            const list = readListQuery(params, ["allocationStatus", "branch", "expiring", "expired"]);
+            const list = readListQuery(params, ["allocationStatus", "branch", "departmentId", "type", "category", "expiring", "expired"]);
             this.searchQuery = list.q;
             this.allocationStatus = list.filters.allocationStatus;
             this.branchId = list.filters.branch;
+            this.departmentId = list.filters.departmentId;
+            this.assetType = list.filters.type;
+            this.category = list.filters.category;
             this.sort = list.sort;
             this.order = list.order;
             this.expiring = list.filters.expiring === "true";

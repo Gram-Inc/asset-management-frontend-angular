@@ -34,6 +34,24 @@
             <label class="sr-only" for="ticket-search">Search tickets</label>
             <input id="ticket-search" class="ow-input" type="search" [formControl]="searchCtrl" placeholder="Search tickets" />
          </div>
+         <div class="ow-list-filters__meta" *ngIf="branchId || departmentId || priority || category">
+            <p *ngIf="branchId" class="caption">
+               One office
+               <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearQuery('branch')">Clear</button>
+            </p>
+            <p *ngIf="departmentId" class="caption">
+               One department
+               <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearQuery('departmentId')">Clear</button>
+            </p>
+            <p *ngIf="priority" class="caption">
+               {{ priority }} priority
+               <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearQuery('priority')">Clear</button>
+            </p>
+            <p *ngIf="category" class="caption">
+               {{ category }}
+               <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearQuery('category')">Clear</button>
+            </p>
+         </div>
       </div>
       <hr class="ow-divider" />
       <ticket-list [searchControl]="searchCtrl" [statusControl]="statusFilter"></ticket-list>

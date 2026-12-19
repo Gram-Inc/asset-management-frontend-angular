@@ -1,10 +1,11 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from "@angular/core";
 import { Router } from "@angular/router";
-import { Subject } from "rxjs";
-import { finalize, takeUntil } from "rxjs/operators";
+import { forkJoin, of, Subject } from "rxjs";
+import { catchError, finalize, takeUntil } from "rxjs/operators";
 import { DashboardService } from "src/app/core/dashboard/dashboard.service";
-import { IDashboard, IWarrantyCoverageItem } from "src/app/core/dashboard/dashboard.types";
+import { IDashboard, IDashboardInsights, IWarrantyCoverageItem } from "src/app/core/dashboard/dashboard.types";
 import { IDTO } from "src/app/core/dto/dto.types";
+import { ThemeService } from "src/app/core/theme/theme.service";
 import { UserService } from "src/app/core/user/user.service";
 import { IUser } from "src/app/core/user/user.types";
 import { AssetStatus, formatINRCompact } from "../../shared/ui/status";
@@ -19,6 +20,9 @@ type CoverageType = "WARRANTY" | "AMC";
 export class DashboardComponent implements OnInit, OnDestroy {
   user: IUser;
   dashboard: IDashboard;
+  insights: IDashboardInsights | null = null;
+  insightsError = false;
+  dark = false;
   /** True until the first payload arrives, so the skeleton shows as soon as the route opens. */
   loading = true;
   error = false;
@@ -31,6 +35,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   constructor(
     private _userService: UserService,
     private _dashboardService: DashboardService,
+    private _themeService: ThemeService,
     private _changeDetectorRef: ChangeDetectorRef,
     private _router: Router
   ) {}
@@ -38,6 +43,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this._userService.user$.pipe(takeUntil(this._unsubscribeAll)).subscribe((user: IUser) => {
       if (user != null) this.user = user;
+      this._changeDetectorRef.markForCheck();
+    });
+
+    this._themeService.isDark$.pipe(takeUntil(this._unsubscribeAll)).subscribe((dark) => {
+      this.dark = dark;
       this._changeDetectorRef.markForCheck();
     });
 
@@ -52,8 +62,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   reload(): void {
     this.loading = true;
     this.error = false;
-    this._dashboardService
-      .getDashboardData()
+    this.insightsError = false;
+    forkJoin({
+      dashboard: this._dashboardService.getDashboardData(),
+      insights: this._dashboardService.getInsights().pipe(catchError(() => of(null))),
+    })
       .pipe(
         takeUntil(this._unsubscribeAll),
         finalize(() => {
@@ -62,12 +75,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
         })
       )
       .subscribe({
-        next: (response: IDTO) => {
-          if (response?.data) {
-            this.dashboard = response.data;
+        next: ({ dashboard, insights }: { dashboard: IDTO; insights: IDTO | null }) => {
+          if (dashboard?.data) {
+            this.dashboard = dashboard.data;
             this.error = false;
           } else if (!this.dashboard) {
             this.error = true;
+          }
+          if (insights?.data) {
+            this.insights = insights.data;
+            this.insightsError = false;
+          } else {
+            this.insightsError = !this.insights;
           }
         },
         error: () => {

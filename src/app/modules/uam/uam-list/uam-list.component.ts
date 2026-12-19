@@ -40,6 +40,7 @@ export class UamListComponent implements OnInit, OnDestroy
    canEdit$: Observable<boolean>;
    status = "";
    branch = "";
+   departmentId = "";
    sort = "";
    order: "" | "asc" | "desc" = "";
    private listQuery: ListQuery = { q: "", page: 1, limit: 10, sort: "", order: "", filters: {} };
@@ -85,10 +86,11 @@ export class UamListComponent implements OnInit, OnDestroy
          .pipe(
             tap((params) =>
             {
-               const list = readListQuery(params, ["status", "branch"]);
+               const list = readListQuery(params, ["status", "branch", "departmentId"]);
                this.listQuery = list;
                this.status = list.filters.status;
                this.branch = list.filters.branch;
+               this.departmentId = list.filters.departmentId;
                this.sort = list.sort;
                this.order = list.order;
                if ((this.searchCtrl.value || "") !== list.q) this.searchCtrl.setValue(list.q, { emitEvent: false });
@@ -121,6 +123,11 @@ export class UamListComponent implements OnInit, OnDestroy
       writeListQuery(this._router, this._route, { branch: null, page: null });
    }
 
+   clearDepartment(): void
+   {
+      writeListQuery(this._router, this._route, { departmentId: null, page: null });
+   }
+
    ngOnDestroy(): void
    {
       this._unsubscribeAll.next();
@@ -140,7 +147,7 @@ export class UamListComponent implements OnInit, OnDestroy
          "",
          list.order,
          list.sort,
-         { status: list.filters.status, branch: list.filters.branch }
+         { status: list.filters.status, branch: list.filters.branch, departmentId: list.filters.departmentId }
       ).pipe(
          tap((response) =>
          {

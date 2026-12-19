@@ -1,0 +1,425 @@
+<ng-container *ngIf="insights">
+  <div class="ow-stat-grid insights-attention">
+    <ow-stat-tile
+      label="Working"
+      [value]="(insights.snapshot?.workingPercent ?? 0) + '%'"
+      [caption]="(insights.snapshot?.utilizationPercent ?? 0) + '% of usable kit is assigned'"
+      icon="lucide:layers"
+      link="/asset"
+    ></ow-stat-tile>
+    <ow-stat-tile
+      label="Critical open"
+      [value]="insights.snapshot?.criticalOpen ?? 0"
+      caption="Highest priority tickets still open"
+      icon="lucide:ticket"
+      link="/ticket"
+      [queryParams]="{ priority: 'Critical', callStatus: openTicketQuery }"
+      [warning]="(insights.snapshot?.criticalOpen || 0) > 0"
+    ></ow-stat-tile>
+    <ow-stat-tile
+      label="Coverage at risk"
+      [value]="insights.snapshot?.coverageAtRisk ?? 0"
+      caption="Expired or ending in 30 days"
+      icon="lucide:shield-check"
+      link="/asset"
+      [queryParams]="{ expiring: true, expired: true, expiringIn: 30 }"
+      [warning]="(insights.snapshot?.coverageAtRisk || 0) > 0"
+    ></ow-stat-tile>
+    <ow-stat-tile
+      label="Joiners without kit"
+      [value]="insights.snapshot?.joinersWithoutDevice ?? 0"
+      caption="Joined this week, no asset yet"
+      icon="lucide:users"
+      link="/user"
+      [queryParams]="{ joinedWithin: 7 }"
+      [warning]="(insights.snapshot?.joinersWithoutDevice || 0) > 0"
+    ></ow-stat-tile>
+    <ow-stat-tile
+      label="Open access"
+      [value]="insights.snapshot?.openUam ?? 0"
+      [caption]="(insights.access?.overdueDeactivations || 0) + ' overdue deactivations'"
+      icon="lucide:key-round"
+      link="/uam"
+      [warning]="(insights.access?.overdueDeactivations || 0) > 0"
+    ></ow-stat-tile>
+    <ow-stat-tile
+      label="Missing assets"
+      [value]="insights.snapshot?.missingAssets ?? 0"
+      [caption]="insights.audit?.missingCosted ? money(insights.audit?.missingValue) + ' book value' : 'From completed audits'"
+      icon="lucide:triangle-alert"
+      link="/audit"
+      [warning]="(insights.snapshot?.missingAssets || 0) > 0"
+    ></ow-stat-tile>
+    <ow-stat-tile
+      label="Overdue tasks"
+      [value]="insights.snapshot?.overdueTasks ?? 0"
+      caption="Open work past deadline"
+      icon="lucide:clipboard-list"
+      link="/task"
+      [queryParams]="{ status: 'OPEN,IN_PROGRESS', scope: 'all' }"
+      [warning]="(insights.snapshot?.overdueTasks || 0) > 0"
+    ></ow-stat-tile>
+    <ow-stat-tile
+      label="Refresh due"
+      [value]="insights.fleet?.refreshDue12Months ?? 0"
+      caption="End of life within 12 months"
+      icon="lucide:refresh-cw"
+      link="/asset"
+    ></ow-stat-tile>
+  </div>
+
+  <div class="insights-money">
+    <ow-stat-tile
+      label="Purchase cost"
+      [value]="insights.money?.costedAssets ? money(insights.money?.purchaseCost) : '—'"
+      [caption]="(insights.money?.costCoveragePercent || 0) + '% of the register is costed'"
+      icon="lucide:indian-rupee"
+      link="/asset"
+    ></ow-stat-tile>
+    <ow-stat-tile
+      label="Book value"
+      [value]="insights.money?.costedAssets ? money(insights.money?.bookValue) : '—'"
+      caption="Straight-line value still on the books"
+      icon="lucide:indian-rupee"
+      link="/asset"
+    ></ow-stat-tile>
+    <ow-stat-tile
+      label="Depreciated"
+      [value]="insights.money?.costedAssets ? money(insights.money?.depreciated) : '—'"
+      [caption]="(insights.money?.uncostedAssets || 0) + ' assets still have no cost'"
+      icon="lucide:archive"
+    ></ow-stat-tile>
+    <ow-stat-tile
+      label="Close time"
+      [value]="insights.desk?.mttrDays != null ? insights.desk?.mttrDays + 'd' : '—'"
+      [caption]="(insights.desk?.closedLast90 || 0) + ' tickets closed in 90 days'"
+      icon="lucide:ticket"
+      link="/ticket"
+      [queryParams]="{ callStatus: 'Closed' }"
+    ></ow-stat-tile>
+  </div>
+
+  <div class="insights-grid">
+    <section class="ow-card">
+      <div class="ow-card-header">
+        <div class="min-w-0">
+          <h2 class="ow-card-title">Fleet status</h2>
+          <p class="caption">Click a slice to open that status</p>
+        </div>
+      </div>
+      <apx-chart
+        *ngIf="insights.snapshot?.fleetTotal; else emptyStatus"
+        [series]="statusChart.series"
+        [chart]="statusChart.chart"
+        [labels]="statusChart.labels"
+        [colors]="statusChart.colors"
+        [legend]="statusChart.legend"
+        [plotOptions]="statusChart.plotOptions"
+        [stroke]="statusChart.stroke"
+        [tooltip]="statusChart.tooltip"
+        [dataLabels]="statusChart.dataLabels"
+      ></apx-chart>
+      <ng-template #emptyStatus>
+        <ow-empty-state icon="lucide:package" title="No assets yet" caption="Fleet status appears after assets are registered."></ow-empty-state>
+      </ng-template>
+    </section>
+
+    <section class="ow-card">
+      <div class="ow-card-header">
+        <div class="min-w-0">
+          <h2 class="ow-card-title">Asset types</h2>
+          <p class="caption">Register mix by type</p>
+        </div>
+      </div>
+      <apx-chart
+        *ngIf="hasCounts(insights.fleet?.typeMix); else emptyTypes"
+        [series]="typeChart.series"
+        [chart]="typeChart.chart"
+        [labels]="typeChart.labels"
+        [colors]="typeChart.colors"
+        [legend]="typeChart.legend"
+        [plotOptions]="typeChart.plotOptions"
+        [stroke]="typeChart.stroke"
+        [tooltip]="typeChart.tooltip"
+        [dataLabels]="typeChart.dataLabels"
+      ></apx-chart>
+      <ng-template #emptyTypes>
+        <ow-empty-state icon="lucide:package" title="No type mix" caption="Types appear after assets are registered."></ow-empty-state>
+      </ng-template>
+    </section>
+
+    <section class="ow-card">
+      <div class="ow-card-header">
+        <div class="min-w-0">
+          <h2 class="ow-card-title">Book value by office</h2>
+          <p class="caption">Where capital currently sits</p>
+        </div>
+      </div>
+      <apx-chart
+        *ngIf="insights.money?.byOffice?.length; else emptyMoneyOffice"
+        [series]="moneyOfficeChart.series"
+        [chart]="moneyOfficeChart.chart"
+        [colors]="moneyOfficeChart.colors"
+        [plotOptions]="moneyOfficeChart.plotOptions"
+        [xaxis]="moneyOfficeChart.xaxis"
+        [yaxis]="moneyOfficeChart.yaxis"
+        [grid]="moneyOfficeChart.grid"
+        [tooltip]="moneyOfficeChart.tooltip"
+        [dataLabels]="moneyOfficeChart.dataLabels"
+        [legend]="moneyOfficeChart.legend"
+      ></apx-chart>
+      <ng-template #emptyMoneyOffice>
+        <ow-empty-state icon="lucide:building-2" title="No office value" caption="Book value appears when offices have costed assets."></ow-empty-state>
+      </ng-template>
+    </section>
+
+    <section class="ow-card">
+      <div class="ow-card-header">
+        <div class="min-w-0">
+          <h2 class="ow-card-title">Book value by type</h2>
+          <p class="caption">Which kit holds the money</p>
+        </div>
+      </div>
+      <apx-chart
+        *ngIf="insights.money?.byType?.length; else emptyMoneyType"
+        [series]="moneyTypeChart.series"
+        [chart]="moneyTypeChart.chart"
+        [colors]="moneyTypeChart.colors"
+        [plotOptions]="moneyTypeChart.plotOptions"
+        [xaxis]="moneyTypeChart.xaxis"
+        [yaxis]="moneyTypeChart.yaxis"
+        [grid]="moneyTypeChart.grid"
+        [tooltip]="moneyTypeChart.tooltip"
+        [dataLabels]="moneyTypeChart.dataLabels"
+        [legend]="moneyTypeChart.legend"
+      ></apx-chart>
+      <ng-template #emptyMoneyType>
+        <ow-empty-state icon="lucide:indian-rupee" title="No costed types" caption="Add purchase cost on assets to see this split."></ow-empty-state>
+      </ng-template>
+    </section>
+
+    <section class="ow-card">
+      <div class="ow-card-header">
+        <div class="min-w-0">
+          <h2 class="ow-card-title">Fleet age</h2>
+          <p class="caption">{{ insights.fleet?.refreshDue12Months || 0 }} assets reach end of life within a year</p>
+        </div>
+      </div>
+      <apx-chart
+        *ngIf="hasCounts(insights.fleet?.ageBuckets) && ageChart.series; else emptyAge"
+        [series]="ageChart.series"
+        [chart]="ageChart.chart"
+        [colors]="ageChart.colors"
+        [plotOptions]="ageChart.plotOptions"
+        [xaxis]="ageChart.xaxis"
+        [yaxis]="ageChart.yaxis"
+        [grid]="ageChart.grid"
+        [tooltip]="ageChart.tooltip"
+        [dataLabels]="ageChart.dataLabels"
+        [legend]="ageChart.legend"
+      ></apx-chart>
+      <ng-template #emptyAge>
+        <ow-empty-state icon="lucide:package" title="No age data" caption="Age uses the purchase date on each asset."></ow-empty-state>
+      </ng-template>
+    </section>
+
+    <section class="ow-card">
+      <div class="ow-card-header">
+        <div class="min-w-0">
+          <h2 class="ow-card-title">Coverage horizon</h2>
+          <p class="caption">{{ insights.coverage?.uncovered || 0 }} live assets have no warranty or AMC</p>
+        </div>
+      </div>
+      <apx-chart
+        [series]="coverageChart.series"
+        [chart]="coverageChart.chart"
+        [colors]="coverageChart.colors"
+        [plotOptions]="coverageChart.plotOptions"
+        [xaxis]="coverageChart.xaxis"
+        [yaxis]="coverageChart.yaxis"
+        [grid]="coverageChart.grid"
+        [tooltip]="coverageChart.tooltip"
+        [dataLabels]="coverageChart.dataLabels"
+        [legend]="coverageChart.legend"
+      ></apx-chart>
+    </section>
+
+    <section class="ow-card">
+      <div class="ow-card-header">
+        <div class="min-w-0">
+          <h2 class="ow-card-title">Ticket backlog</h2>
+          <p class="caption">Every status, including closed</p>
+        </div>
+      </div>
+      <apx-chart
+        [series]="ticketStatusChart.series"
+        [chart]="ticketStatusChart.chart"
+        [colors]="ticketStatusChart.colors"
+        [plotOptions]="ticketStatusChart.plotOptions"
+        [xaxis]="ticketStatusChart.xaxis"
+        [yaxis]="ticketStatusChart.yaxis"
+        [grid]="ticketStatusChart.grid"
+        [tooltip]="ticketStatusChart.tooltip"
+        [dataLabels]="ticketStatusChart.dataLabels"
+        [legend]="ticketStatusChart.legend"
+      ></apx-chart>
+    </section>
+
+    <section class="ow-card">
+      <div class="ow-card-header">
+        <div class="min-w-0">
+          <h2 class="ow-card-title">Open ticket age</h2>
+          <p class="caption">How long current work has been waiting</p>
+        </div>
+      </div>
+      <apx-chart
+        *ngIf="hasCounts(insights.desk?.aging); else emptyAging"
+        [series]="agingChart.series"
+        [chart]="agingChart.chart"
+        [colors]="agingChart.colors"
+        [plotOptions]="agingChart.plotOptions"
+        [xaxis]="agingChart.xaxis"
+        [yaxis]="agingChart.yaxis"
+        [grid]="agingChart.grid"
+        [tooltip]="agingChart.tooltip"
+        [dataLabels]="agingChart.dataLabels"
+        [legend]="agingChart.legend"
+      ></apx-chart>
+      <ng-template #emptyAging>
+        <ow-empty-state icon="lucide:ticket" title="No open tickets" caption="Aging appears when the desk has open work."></ow-empty-state>
+      </ng-template>
+    </section>
+
+    <section class="ow-card">
+      <div class="ow-card-header">
+        <div class="min-w-0">
+          <h2 class="ow-card-title">Open tickets by category</h2>
+          <p class="caption">Where demand is coming from</p>
+        </div>
+      </div>
+      <apx-chart
+        *ngIf="hasCounts(insights.desk?.categoryMix); else emptyCategory"
+        [series]="categoryChart.series"
+        [chart]="categoryChart.chart"
+        [colors]="categoryChart.colors"
+        [plotOptions]="categoryChart.plotOptions"
+        [xaxis]="categoryChart.xaxis"
+        [yaxis]="categoryChart.yaxis"
+        [grid]="categoryChart.grid"
+        [tooltip]="categoryChart.tooltip"
+        [dataLabels]="categoryChart.dataLabels"
+        [legend]="categoryChart.legend"
+      ></apx-chart>
+      <ng-template #emptyCategory>
+        <ow-empty-state icon="lucide:ticket" title="No category mix" caption="Categories appear on open tickets."></ow-empty-state>
+      </ng-template>
+    </section>
+
+    <section class="ow-card">
+      <div class="ow-card-header">
+        <div class="min-w-0">
+          <h2 class="ow-card-title">Office backlog</h2>
+          <p class="caption">Open tickets ranked by office</p>
+        </div>
+      </div>
+      <apx-chart
+        *ngIf="insights.desk?.officeRanking?.length; else emptyOfficeBacklog"
+        [series]="officeBacklogChart.series"
+        [chart]="officeBacklogChart.chart"
+        [colors]="officeBacklogChart.colors"
+        [plotOptions]="officeBacklogChart.plotOptions"
+        [xaxis]="officeBacklogChart.xaxis"
+        [yaxis]="officeBacklogChart.yaxis"
+        [grid]="officeBacklogChart.grid"
+        [tooltip]="officeBacklogChart.tooltip"
+        [dataLabels]="officeBacklogChart.dataLabels"
+        [legend]="officeBacklogChart.legend"
+      ></apx-chart>
+      <ng-template #emptyOfficeBacklog>
+        <ow-empty-state icon="lucide:building-2" title="No office tickets" caption="Office ranking appears when tickets exist."></ow-empty-state>
+      </ng-template>
+    </section>
+
+    <section class="ow-card">
+      <div class="ow-card-header">
+        <div class="min-w-0">
+          <h2 class="ow-card-title">Access request funnel</h2>
+          <p class="caption">{{ insights.access?.overdueDeactivations || 0 }} overdue deactivations</p>
+        </div>
+        <a class="ow-card-action" routerLink="/uam">View all &rarr;</a>
+      </div>
+      <apx-chart
+        *ngIf="hasCounts(insights.access?.funnel); else emptyUam"
+        [series]="uamChart.series"
+        [chart]="uamChart.chart"
+        [colors]="uamChart.colors"
+        [plotOptions]="uamChart.plotOptions"
+        [xaxis]="uamChart.xaxis"
+        [yaxis]="uamChart.yaxis"
+        [grid]="uamChart.grid"
+        [tooltip]="uamChart.tooltip"
+        [dataLabels]="uamChart.dataLabels"
+        [legend]="uamChart.legend"
+      ></apx-chart>
+      <ng-template #emptyUam>
+        <ow-empty-state icon="lucide:key-round" title="No access requests" caption="The funnel fills as requests move through approval."></ow-empty-state>
+      </ng-template>
+      <div class="overdue-list" *ngIf="insights.access?.overdueItems?.length">
+        <a
+          *ngFor="let item of insights.access?.overdueItems"
+          class="overdue-row"
+          [routerLink]="['/uam', item.id]"
+        >
+          <span>{{ item.uamNumber || "Access request" }}</span>
+          <span class="caption">{{ overdueKind(item.kind) }}</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="ow-card">
+      <div class="ow-card-header">
+        <div class="min-w-0">
+          <h2 class="ow-card-title">Days since last audit</h2>
+          <p class="caption">Offices with no completed audit show as zero until the first close</p>
+        </div>
+        <a class="ow-card-action" routerLink="/audit/dashboard">Audit dashboard &rarr;</a>
+      </div>
+      <apx-chart
+        *ngIf="insights.audit?.offices?.length; else emptyAudit"
+        [series]="auditChart.series"
+        [chart]="auditChart.chart"
+        [colors]="auditChart.colors"
+        [plotOptions]="auditChart.plotOptions"
+        [xaxis]="auditChart.xaxis"
+        [yaxis]="auditChart.yaxis"
+        [grid]="auditChart.grid"
+        [tooltip]="auditChart.tooltip"
+        [dataLabels]="auditChart.dataLabels"
+        [legend]="auditChart.legend"
+      ></apx-chart>
+      <ng-template #emptyAudit>
+        <ow-empty-state icon="lucide:clipboard-list" title="No offices" caption="Audit recency appears after offices are created."></ow-empty-state>
+      </ng-template>
+    </section>
+  </div>
+
+  <section class="ow-card quality-card">
+    <div class="ow-card-header">
+      <div class="min-w-0">
+        <h2 class="ow-card-title">Data confidence</h2>
+        <p class="caption">{{ insights.dataQuality?.costedPercent || 0 }}% of registered assets have a purchase cost</p>
+      </div>
+    </div>
+    <div class="quality-grid">
+      <a
+        *ngFor="let item of qualityItems()"
+        class="quality-cell"
+        [routerLink]="item.link || null"
+        [queryParams]="item.query || null"
+      >
+        <span class="uppercase caption font-semibold">{{ item.label }}</span>
+        <span class="kpi tabular">{{ item.value }}</span>
+      </a>
+    </div>
+  </section>
+</ng-container>

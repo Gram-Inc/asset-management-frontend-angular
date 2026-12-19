@@ -74,9 +74,7 @@ export class BranchCreateComponent implements OnInit, OnDestroy {
       this._branchService.updateBranch(this.branch._id, this.branchForm.value).subscribe(
         (_) => {
           this.openSnackBar("Success", "Branch Updated");
-          this._router.navigate(["../"], {
-            relativeTo: this._activatedRoute,
-          });
+          this._router.navigate(["/branch", this.branch._id]);
         },
         (err) => {
           this.openSnackBar("Error", err.message);
@@ -85,11 +83,9 @@ export class BranchCreateComponent implements OnInit, OnDestroy {
     //Create
     else
       this._branchService.createBranch(this.branchForm.value).subscribe(
-        (_) => {
+        (created) => {
           this.openSnackBar("Success", "Branch Created");
-          this._router.navigate(["../"], {
-            relativeTo: this._activatedRoute,
-          });
+          this._router.navigate(created?._id ? ["/branch", created._id] : ["/branch"]);
         },
         (err) => {
           this.openSnackBar("Error", err.message);

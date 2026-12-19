@@ -1,0 +1,224 @@
+<div class="ow-page department-detail-page">
+  <ow-skeleton *ngIf="isLoading && !department" variant="rows" [count]="8"></ow-skeleton>
+
+  <ow-error-state
+    *ngIf="loadError && !department"
+    title="Couldn't load department"
+    caption="Check your connection and try again."
+    (retry)="reload()"
+  ></ow-error-state>
+
+  <ng-container *ngIf="department && snapshot">
+    <div class="ow-page-header department-detail-header">
+      <div class="min-w-0 flex items-start gap-3">
+        <button type="button" class="ow-btn ow-btn--secondary ow-btn--sm" (click)="goBack()">
+          <mat-icon svgIcon="lucide:arrow-left"></mat-icon>
+          Back
+        </button>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="entity-title">{{ department.name | titlecase }}</h2>
+            <ow-pill [tone]="department.isActive ? 'success' : 'danger'">
+              {{ department.isActive ? "Active" : "Inactive" }}
+            </ow-pill>
+          </div>
+          <p class="caption">People, assigned assets, tickets, audits and access requests</p>
+        </div>
+      </div>
+      <a *ngIf="canEdit" class="ow-btn ow-btn--brand ow-btn--sm" [routerLink]="['/department/edit', department._id]">Edit</a>
+    </div>
+
+    <div class="ow-card department-kpi-card">
+      <div class="ow-stat-grid department-kpi-grid">
+        <ow-stat-tile
+          label="People"
+          [value]="snapshot.people.total"
+          [caption]="peopleCaption()"
+          icon="lucide:users"
+          [link]="canViewUsers ? '/user' : null"
+          [queryParams]="{ departmentId: department._id }"
+        ></ow-stat-tile>
+        <ow-stat-tile
+          label="Assigned assets"
+          [value]="snapshot.assets.total"
+          [caption]="(snapshot.assets.workingPercent || 0) + '% working'"
+          icon="lucide:package"
+          [link]="canViewAssets ? '/asset' : null"
+          [queryParams]="{ departmentId: department._id }"
+        ></ow-stat-tile>
+        <ow-stat-tile
+          label="Open tickets"
+          [value]="snapshot.tickets.open"
+          [caption]="snapshot.tickets.criticalOpen ? snapshot.tickets.criticalOpen + ' critical' : snapshot.tickets.total + ' total'"
+          icon="lucide:ticket"
+          [warning]="snapshot.tickets.open > 0"
+          [link]="canViewTickets ? '/ticket' : null"
+          [queryParams]="{ departmentId: department._id, callStatus: openTicketQuery }"
+        ></ow-stat-tile>
+        <ow-stat-tile
+          label="In repair"
+          [value]="snapshot.assets.DOWN"
+          [caption]="snapshot.assets.DOWN ? 'Needs attention' : 'None down'"
+          icon="lucide:triangle-alert"
+          [warning]="snapshot.assets.DOWN > 0"
+          [link]="canViewAssets ? '/asset' : null"
+          [queryParams]="{ departmentId: department._id, allocationStatus: 'DOWN' }"
+        ></ow-stat-tile>
+      </div>
+    </div>
+
+    <div class="department-detail-layout">
+      <div class="department-detail-main">
+        <section class="ow-card" *ngIf="canViewUsers">
+          <div class="ow-card-header">
+            <div class="min-w-0">
+              <h3 class="ow-card-title">People</h3>
+              <p class="caption">{{ snapshot.people.total }} in this department</p>
+            </div>
+            <a class="ow-card-action" routerLink="/user" [queryParams]="{ departmentId: department._id }">View all &rarr;</a>
+          </div>
+          <ow-empty-state *ngIf="!users.length" icon="lucide:users" title="No people yet" caption="Users assigned to this department will appear here."></ow-empty-state>
+          <div *ngIf="users.length" class="ow-table-wrap">
+            <table class="ow-table">
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let user of users" class="is-clickable" [routerLink]="['/user', user._id]">
+                  <td class="primary-cell">{{ userName(user) }}</td>
+                  <td>{{ user.email }}</td>
+                  <td><ow-pill tone="neutral">{{ user.role }}</ow-pill></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="ow-card" *ngIf="canViewAssets">
+          <div class="ow-card-header">
+            <div class="min-w-0">
+              <h3 class="ow-card-title">Assigned assets</h3>
+              <p class="caption">Held by people in this department</p>
+            </div>
+            <a class="ow-card-action" routerLink="/asset" [queryParams]="{ departmentId: department._id }">View all &rarr;</a>
+          </div>
+          <ow-empty-state *ngIf="!assets.length" icon="lucide:package" title="No assigned assets" caption="Assets assigned to people in this department will appear here."></ow-empty-state>
+          <div *ngIf="assets.length" class="ow-table-wrap">
+            <table class="ow-table">
+              <thead>
+                <tr>
+                  <th scope="col">Asset</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let asset of assets" class="is-clickable" [routerLink]="['/asset', asset._id]">
+                  <td class="primary-cell">{{ assetLabel(asset) }}</td>
+                  <td>{{ asset.type }}</td>
+                  <td><ow-asset-status-pill [status]="asset.allocationStatus"></ow-asset-status-pill></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="ow-card" *ngIf="canViewTickets">
+          <div class="ow-card-header">
+            <div class="min-w-0">
+              <h3 class="ow-card-title">Tickets</h3>
+              <p class="caption">Raised by this department or tied to its assigned assets</p>
+            </div>
+            <a class="ow-card-action" routerLink="/ticket" [queryParams]="{ departmentId: department._id }">View all &rarr;</a>
+          </div>
+          <ow-empty-state *ngIf="!tickets.length" icon="lucide:ticket" title="No tickets yet" caption="Tickets for this department will appear here."></ow-empty-state>
+          <div *ngIf="tickets.length" class="ow-table-wrap">
+            <table class="ow-table">
+              <thead>
+                <tr>
+                  <th scope="col">Ticket</th>
+                  <th scope="col">Priority</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let ticket of tickets" class="is-clickable" [routerLink]="['/ticket', ticket._id]">
+                  <td class="primary-cell">{{ ticketLabel(ticket) }}</td>
+                  <td><ow-priority-pill [priority]="ticket.priority"></ow-priority-pill></td>
+                  <td><ow-ticket-status-pill [status]="ticket.callStatus || 'Open'"></ow-ticket-status-pill></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <aside class="department-detail-aside">
+        <section class="ow-card">
+          <div class="ow-card-header">
+            <h3 class="ow-card-title">Fleet mix</h3>
+          </div>
+          <ow-lifecycle-bar [counts]="snapshot.assets"></ow-lifecycle-bar>
+        </section>
+
+        <section class="ow-card" *ngIf="canViewAudits">
+          <div class="ow-card-header">
+            <div class="min-w-0">
+              <h3 class="ow-card-title">Audits</h3>
+              <p class="caption">{{ snapshot.audits.open }} open · {{ snapshot.audits.inProgress }} in progress</p>
+            </div>
+            <a class="ow-card-action" routerLink="/audit" [queryParams]="{ departmentId: department._id }">View all &rarr;</a>
+          </div>
+          <ow-empty-state *ngIf="!audits.length" icon="lucide:clipboard-check" title="No audits yet" caption="Stock checks that include this department will appear here."></ow-empty-state>
+          <div *ngIf="audits.length" class="ow-table-wrap">
+            <table class="ow-table">
+              <thead>
+                <tr>
+                  <th scope="col">Audit</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let audit of audits" class="is-clickable" [routerLink]="['/audit', audit._id]">
+                  <td class="primary-cell">{{ audit.name }}</td>
+                  <td><ow-status-pill kind="audit" [status]="audit.status"></ow-status-pill></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="ow-card" *ngIf="canViewUam">
+          <div class="ow-card-header">
+            <div class="min-w-0">
+              <h3 class="ow-card-title">Access requests</h3>
+              <p class="caption">{{ snapshot.uam.open }} still open</p>
+            </div>
+            <a class="ow-card-action" routerLink="/uam" [queryParams]="{ departmentId: department._id }">View all &rarr;</a>
+          </div>
+          <ow-empty-state *ngIf="!uams.length" icon="lucide:key-round" title="No access requests" caption="Requests from people in this department will appear here."></ow-empty-state>
+          <div *ngIf="uams.length" class="ow-table-wrap">
+            <table class="ow-table">
+              <thead>
+                <tr>
+                  <th scope="col">Request</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let uam of uams" class="is-clickable" [routerLink]="['/uam', uam._id]">
+                  <td class="primary-cell">{{ uamLabel(uam) }}</td>
+                  <td><ow-status-pill kind="uam" [status]="uam.status"></ow-status-pill></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </ng-container>
+</div>

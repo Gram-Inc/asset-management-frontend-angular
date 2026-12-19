@@ -80,7 +80,7 @@ export class UamService
       allocationStatus: string = "",
       order: "asc" | "desc" | "" = "",
       sort: string = "",
-      extra?: { status?: string; branch?: string }
+      extra?: { status?: string; branch?: string; departmentId?: string }
    ): Observable<IDTO>
    {
       const params: Record<string, string> = {
@@ -92,6 +92,7 @@ export class UamService
       if (allocationStatus) params.allocationStatus = allocationStatus;
       if (extra?.status) params.status = extra.status;
       if (extra?.branch) params.branch = extra.branch;
+      if (extra?.departmentId) params.departmentId = extra.departmentId;
       if (sort) {
          params.sort = sort;
          params.order = order || "desc";

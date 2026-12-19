@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { Router, Resolve, RouterStateSnapshot, ActivatedRouteSnapshot } from "@angular/router";
-import { forkJoin, Observable, of, throwError } from "rxjs";
+import { Observable, throwError } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { DepartmentService } from "./department.service";
 
@@ -21,17 +21,26 @@ export class EditDepartmentResolver implements Resolve<any> {
   constructor(private _departmentService: DepartmentService, private _router: Router) {}
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<any> {
     this._departmentService.clrDepartment();
-    return forkJoin([
-      this._departmentService.getDepartmentById(route.paramMap.get("id")).pipe(
-        catchError(
-          (error) => {
-            console.error(error);
-            const parentUrl = state.url.split("/").slice(0, -1).join("/");
-            this._router.navigateByUrl(parentUrl);
-            return throwError(error);
-          }
-        )
-      ),
-    ]);
+    return this._departmentService.getDepartmentById(route.paramMap.get("id")).pipe(
+      catchError((error) => {
+        this._router.navigateByUrl("/department");
+        return throwError(error);
+      })
+    );
+  }
+}
+
+@Injectable({
+  providedIn: "root",
+})
+export class DepartmentDetailResolver implements Resolve<any> {
+  constructor(private _departmentService: DepartmentService, private _router: Router) {}
+  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<any> {
+    return this._departmentService.getDepartmentOverview(route.paramMap.get("id")).pipe(
+      catchError((error) => {
+        this._router.navigateByUrl("/department");
+        return throwError(error);
+      })
+    );
   }
 }

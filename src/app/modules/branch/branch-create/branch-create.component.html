@@ -104,7 +104,7 @@
     <button type="button"
       class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white rounded-xl hover:bg-gray-50 focus:outline-none"
       style="border: 1px solid #e8eaee"
-      [routerLink]="['../']">
+      [routerLink]="branch?._id ? ['/branch', branch._id] : ['/branch']">
       Cancel
     </button>
     <button type="button"

@@ -15,7 +15,7 @@ export class UamResolver implements Resolve<any> {
     constructor(private _uamService: UamService) { }
     resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<any>
     {
-        const list = readListQuery(route.queryParamMap, ["status", "branch"]);
+        const list = readListQuery(route.queryParamMap, ["status", "branch", "departmentId"]);
         return this._uamService.getUAMS(
             list.page,
             list.limit,
@@ -24,7 +24,7 @@ export class UamResolver implements Resolve<any> {
             "",
             list.order,
             list.sort,
-            { status: list.filters.status, branch: list.filters.branch }
+            { status: list.filters.status, branch: list.filters.branch, departmentId: list.filters.departmentId }
         );
     }
 }

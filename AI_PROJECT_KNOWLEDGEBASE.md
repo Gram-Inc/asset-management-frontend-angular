@@ -1,10 +1,10 @@
 # AI Project Knowledge Base
 
-Last updated: 2026-12-09. Source: both open repos (Angular frontend + NestJS backend). This is an internal map, not client copy. Brochure source remains `brochure/`. The product is branded **Ownure**. The silver palette token is `--silver` (it used to be `--lunar`). The live Render service is still `lunar-api` and the Atlas database is still `asset_management_lunar`; those names are the existing resources, not the product name. Changing them would point the app at a new empty service or an empty database.
+Last updated: 2026-12-19. Source: both open repos (Angular frontend + NestJS backend). This is an internal map, not client copy. Brochure source remains `brochure/`. The product is branded **Ownure**. The silver palette token is `--silver` (it used to be `--lunar`). The live Render service is still `lunar-api` and the Atlas database is still `asset_management_lunar`; those names are the existing resources, not the product name. Changing them would point the app at a new empty service or an empty database.
 
 ## Architecture understanding
 
-- **Frontend:** Angular 14 SPA (`asset-management-frontend-angular`). Material + Tailwind. ApexCharts (`ng-apexcharts`) used on the admin dashboard user-distribution card. QR codes generated in the browser (`qrcode`).
+- **Frontend:** Angular 14 SPA (`asset-management-frontend-angular`). Material + Tailwind. ApexCharts (`ng-apexcharts`) powers the Level 1 Overview insight charts (`insights-charts`). QR codes generated in the browser (`qrcode`).
 - **Backend:** NestJS 9 (`assets-management-backend`), Node 18–24. REST controllers under `src/*`. JWT via Passport. MongoDB via Mongoose.
 - **PDF:** Puppeteer renders HTML/EJS to PDF for User Access Management forms and the laptop allocation checklist.
 - **Email:** Nodemailer over Gmail SMTP. UAM email send is implemented but the call site is commented out.
@@ -20,15 +20,15 @@ Modules in the web app sidebar:
 
 | Module | Who sees it | What it does |
 | --- | --- | --- |
-| Dashboard | Level 1 only | Ownure `ow-page`: status KPI stat tiles, fleet lifecycle bar, fleet book value (`totalBookValue` / `totalPurchaseCost` / `costedAssets`), assets-by-office table, open ticket counts, new joiners, My to-dos (NotificationService) |
+| Dashboard | Level 1 only | Ownure `ow-page`: status KPI stat tiles, executive snapshot from `GET /dashboard/insights`, ApexCharts for fleet/money/coverage/desk/access/audit, data-confidence strip, fleet lifecycle bar, fleet book value, offices table with Tickets/100 and Health rank, open ticket counts, new joiners, My to-dos |
 | Home | Everyone except Level 1 | Ownure module cards (`ow-card` + `ow-icon-tile` + `ow-pill`), coverage `ow-callout`, Tasks module card, My to-dos, allocated assets |
 | Asset | Permission-gated | Register, search, assign, status changes, QR print, timeline. Level 1 also sees Scanned Asset |
 | Ticket | Permission-gated | IT helpdesk tickets with chat |
 | User | Permission-gated | Employee directory, roles, module permissions |
 | U.A.M | Permission-gated | Windows access requests: create, manage, approve |
 | Vendor | Permission-gated | Supplier records |
-| Branch | Permission-gated | Office/site records |
-| Department | Permission-gated | Department records |
+| Branch | Permission-gated | Office/site records. Card opens `/branch/:id` with people, assets, tickets, audits, UAM, and office KPIs. Edit is `/branch/edit/:id`. |
+| Department | Permission-gated | Department records. Card opens `/department/:id` with people, assigned assets, tickets, audits, and UAM. Edit is `/department/edit/:id`. |
 | Audit | Permission-gated | Physical inventory audits, progress, missing assets, department history |
 | Report | Level 1 sidebar | CSV downloads for assets, tickets, and users, plus warranty and AMC counts from `GET /dashboard` |
 | Tasks (2026-12-07) | Everyone signed in | Assign work to people: assignees, deadline, priority, checklist, attachments (local disk), comments, links to an asset / ticket / access request. Sidebar badge = open to-dos; "My to-dos" card on Overview; navy toast + chime when a task is assigned to you |
@@ -100,12 +100,12 @@ URL contract (omitted params keep page 1, 10 rows, newest first, no filter):
 - `q` search text (API `searchText`; tasks also accept `search`)
 - `page` 1-based, `limit`
 - `sort` field, `order` `asc` or `desc`
-- Assets: `allocationStatus`, `branch`, `type`, `category`, plus coverage `expiring`, `expired`, `expiringIn`, `warrantyType`
-- Tickets: `callStatus` (comma means any of these), `priority`
-- People: `branch`, `role`, `joinedWithin` (days)
+- Assets: `allocationStatus`, `branch`, `departmentId`, `type`, `category`, plus coverage `expiring`, `expired`, `expiringIn`, `warrantyType`
+- Tickets: `callStatus` (comma means any of these), `priority`, `category`, `branch`, `departmentId`
+- People: `branch`, `departmentId`, `role`, `joinedWithin` (days)
 - Audits: `status`, `branchId`, `departmentId`
 - Tasks: `status`, `scope`
-- UAM: `status`, `branch`
+- UAM: `status`, `branch`, `departmentId`
 - Vendors: `q`, `page`, `limit`, `sort`, `order`
 
 Clicks:
@@ -114,7 +114,7 @@ Clicks:
 - Open tickets → `/ticket?callStatus=Open,Assigned,In Progress,Hold,Vendor Dependency` (`openTicketQuery` in the dashboard component). The ticket status select shows that combination as “Open tickets” via `extraOption` on `app-ticket-filter`.
 - Each open-ticket cell → `/ticket?callStatus=<that status>`.
 - People → `/user` (full headcount). Fleet book value → `/asset` (whole fleet).
-- Assets-by-office cells → `/asset?branch=<id>&allocationStatus=<STATUS>`. The asset page shows “One office” with Clear. `OverallBranchAssetDetailTableModule` imports `RouterModule` so those anchors can bind `routerLink`.
+- Offices table name → `/branch/:id`. Count cells still drill into filtered lists: people `/user?branch=`, assets `/asset?branch=&allocationStatus=`, open tickets `/ticket?branch=&callStatus=<open set>`, coverage `/asset?branch=&expiring&expired`. The asset, people, ticket, and UAM pages show “One office” or “One department” with Clear. `OverallBranchAssetDetailTableModule` imports `RouterModule` so those anchors can bind `routerLink`.
 - New joiners “View people” → `/user?joinedWithin=7`, with a clearable “Joined in the last N days” caption. `ow-empty-state` accepts `actionQueryParams`.
 - Audit dashboard: Total → `/audit`, Completed → `/audit?status=COMPLETED`, In progress → `/audit?status=IN_PROGRESS`. Missing assets stays a count (no list filter matches that number).
 
@@ -125,6 +125,27 @@ Top-bar search: on exactly `/asset` it merges `q` and resets `page`, so `allocat
 Lists that read and write the URL: assets, tickets, people, audits, tasks, UAM (status select added), vendors. Resolvers pass the same params into the first fetch. Audit and task subscribe to their reload subject before `queryParamMap`, because that map emits synchronously and the first reload would otherwise be lost.
 
 Verified in the running app (2026-12-09): Assigned opens `/asset?allocationStatus=ASSIGNED` with the status select on Assigned and 601 assets; page 2 keeps the filter; clearing status returns `/asset` and 641 assets; a pasted `page=2&sort=name&order=asc` URL reloads that slice. Open tickets shows 200 with the combined status; the Open cell shows 40; clearing status returns `/ticket` and 240. The AMD assigned cell opens 135 assets for that branch with the office caption. `/user?joinedWithin=7` shows the caption and an empty list (0 joined this week); Clear returns `/user`. Audit in-progress opens with the status select set and “0 audits match your filters”.
+
+## Executive Overview insights (2026-12-19)
+
+Level 1 Overview keeps the original `GET /dashboard` tiles and adds `GET /dashboard/insights` (Level 1 and Level 2). The Angular dashboard loads both with `forkJoin`. If insights fail, the original tiles stay and an error state offers retry.
+
+`InsightsDashboardService` (`src/dashboard/insights-dashboard.service.ts`) returns `{ snapshot, money, fleet, coverage, desk, access, audit, offices, dataQuality }`.
+
+Counting rules:
+- Status and money totals include child assets so they match the existing fleet tiles (641 on the demo set).
+- Type mix, age buckets, coverage, refresh-due, and asset data-quality use the register only (`parentAssetId` empty).
+- Book value is the same straight-line formula as `GET /dashboard`. Scrap contributes 0. Missing purchase date keeps the full purchase cost.
+- Coverage buckets are exclusive: expired, then 30 / 60 / 90 days, split by `WARRANTY` vs `AMC`. Coverage at risk is expired + 30-day for both types.
+- Ticket aging is the SLA substitute: open tickets bucketed by `createdAt` (under 1 day, 1–3, 3–7, 7–14, 14+). Close time is mean days from `createdAt` to `ticketClosedAt`.
+- Open UAM is every status except Closed and Rejected. Overdue deactivations: temporary access date, AD deactivation date, or AD deletion date in the past on a non-terminal request.
+- Missing assets count `AuditAsset.isMissing`. Missing value sums book value of those assets that have a purchase cost.
+- Overdue tasks: `OPEN` or `IN_PROGRESS` with `deadline` before now.
+- Office health score: 40% working %, 20% coverage health, 20% backlog health, 20% audit recency (100 if last completed audit ≤ 180 days, 50 if ≤ 365, 20 if older, 0 if never). Rank 1 is the highest score.
+
+Overview cards (`insights-charts`): attention tiles (working %, critical open, coverage at risk, joiners without kit, open access, missing assets, overdue tasks, refresh due); money tiles (purchase, book, depreciated, close time); donuts for fleet status and type; bars for book value by office/type, fleet age, coverage horizon, ticket backlog, open-ticket age, category mix, office backlog, UAM funnel, days since last audit; data-confidence links. Chart click-through uses existing list query params. Ticket list now reads `category` and shows a clearable caption. Offices table adds Tickets / 100 and Health (`score · #rank`).
+
+Verified on `/dashboard` (2026-12-19, Admin): 641 assets, 407 people, 200 open tickets, working 100%, coverage at risk 16, overdue tasks 1, 0% costed register, 207 assets without warranty or serial, UAM empty, missing assets 0. Coverage tile opens `/asset?expiring=true&expired=true&expiringIn=30`. Type donut opens `/asset?type=laptop`. Category bar opens `/ticket?category=O365&callStatus=...`. Overdue tasks opens `/task?status=OPEN,IN_PROGRESS&scope=all`. Dark mode and a 390px viewport keep the tiles and charts readable. Apex `chart.events` must always be set; leaving it undefined threw `beforeMount` and left Fleet age blank.
 
 ## Domain concepts
 
@@ -190,6 +211,10 @@ Verified in the running app (2026-12-09): Assigned opens `/asset?allocationStatu
 - `PermissionService` matches permissions by substring of the module token (`TASK`, `USER`, …). A new module name that is a substring of another permission would cross-match.
 - `PermissionGuard`/`RolesGuard` deny when their decorator is missing — every new controller method needs `@Roles(...)`.
 - The sidebar Tasks item is shown to every signed-in user (`AuthService.checkTask()`); the page itself relies on backend scoping.
+- Overview insights depend on `GET /dashboard/insights`. Changing book-value, coverage, or office snapshot math in one place without the other will make tiles and charts disagree.
+- Money tiles show `—` when no asset has `purchaseCost > 0`. The current demo register is fully uncosted, so book-value charts are empty until costs are entered.
+- Ticket aging uses `createdAt` only. There is still no SLA due date.
+- ApexCharts cards must keep `chart.events` defined or the chart mount throws and the card stays empty.
 
 ## Brochure and local demo data
 
@@ -220,7 +245,7 @@ Not production-ready. Parallel work is split so agents do not edit the same file
 - **Auth (rechecked 2026-10-06):** JWT secret is `requireJwtSecret()` from `process.env.JWT_SECRET` (`src/common/utils/jwt-secret.util.ts`). Boot throws if it is missing, blank, or the literal `JWT_SECRET`. Login has no rate limit. CORS allows `http://localhost:4200` and `http://127.0.0.1:4200` unless `CORS_ORIGIN` is set. Helmet is enabled. `RolesGuard` and `PermissionGuard` deny the request when the decorator is missing (`guards.spec.ts`).
 - **Open routes:** `POST /allocation-form` now requires JWT and Level 1 or 2. Exe-agent routes require JWT and Level 1 or 2. AD is commented out of `app.module.ts` but `TicketingModule` still imports `ActiveDirectoryModule`, so AD routes stay mounted. AD login endpoints are public; AD user listing is Level 1/2.
 - **Privilege:** `PUT /users/:id` accepts `role`. `PUT /auth/reset-password` lets Level 1/2 set any user’s password. Ticket chat requires ticket view or update; Level 3 is limited to their own ticket in `chat.service.ts`. Web audit routes use JWT and audit permissions. UAM number/approve/close/reject are called from the access request detail page since 2026-12-07.
-- **Dashboard (Ownure 2026-12-07):** `/dashboard` uses `ow-stat-tile` KPIs (status counts, open tickets, people, fleet book value), `ow-lifecycle-bar`, assets-by-office table, open-ticket breakdown, new joiners, My to-dos. Removed from layout (widgets still in repo): recent-assets list, user-distribution chart, warranty coverage table. API fields still unused: Closed ticket count, `itUserSpecificDetails`, UAM totals. Clicking Overview (2026-12-09) swaps in `ow-overview-skeleton` immediately (`variant` `dashboard` for Level 1, `home` for everyone else) and fills it when `GET /dashboard` or the home module calls return. Refresh on a loaded dashboard still dims the tiles instead of replacing them with the skeleton.
+- **Dashboard (Ownure 2026-12-07, insights 2026-12-19):** `/dashboard` uses `ow-stat-tile` KPIs (status counts, open tickets, people, fleet book value), executive insight tiles and ApexCharts from `GET /dashboard/insights`, `ow-lifecycle-bar`, assets-by-office table (now with Tickets / 100 and Health), open-ticket breakdown, new joiners, My to-dos. Removed from layout (widgets still in repo): recent-assets list, user-distribution chart, warranty coverage table. `itUserSpecificDetails` stays unused on Overview. Clicking Overview (2026-12-09) swaps in `ow-overview-skeleton` immediately (`variant` `dashboard` for Level 1, `home` for everyone else) and fills it when `GET /dashboard` or the home module calls return. Refresh on a loaded dashboard still dims the tiles instead of replacing them with the skeleton.
 - **Reports:** Level 1 `/report` downloads the three CSVs (5,000-row cap) and shows warranty and AMC figures. List export buttons call the same endpoints for Level 1 and Level 2 with view permission.
 - **Dead UI:** Settings guard always returns false. Forgot-password links to a route and `api/auth/forgot-password` that do not exist. Vendor export stays commented out. Asset edit `routerLink` is a single path segment. UAM delete calls `/uam/:id`; user delete calls `/user/:id`. UAM get-by-id searches the in-memory list. UAM status chips reuse asset statuses. List paginators bind `[length]` to `totalPage`.
 
@@ -229,7 +254,7 @@ Not production-ready. Parallel work is split so agents do not edit the same file
 | Module | Brochure status | Notes |
 | --- | --- | --- |
 | Auth / roles | In the brochure | Three roles, module table |
-| Dashboard / home | In the brochure | Admin dashboard and employee home, Satyamev data |
+| Dashboard / home | In the brochure | Admin dashboard (executive insights + charts, 2026-12-19) and employee home, Satyamev data |
 | Assets / scan / QR / timeline | In the brochure | Inventory list and Latitude timeline |
 | Tickets / chat | In the brochure | Ticket conversation |
 | UAM / PDF | In the brochure | Request list; email send still disabled in code |
@@ -265,8 +290,8 @@ Not production-ready. Parallel work is split so agents do not edit the same file
 ### Directory + error pages (Ownure, 2026-12-07)
 
 - **People (`user`):** `ow-page`, toolbar with `app-user-filter` + `ow-search`, `ow-table` list (role `ow-pill`, skeleton / empty / error, paginator). Create/edit `details` keeps full permission matrix including **Task** row; `ow-table` + `app-access-pill` (now `ow-pill` tones).
-- **Offices (`branch`):** Card grid (`app-branch-card`) matching brochure layout — spec rows, brand Edit CTA; loading/error/empty states.
-- **Departments:** Two-column card grid (`app-department-card`), active/inactive `ow-pill`, edit/delete actions.
+- **Offices (`branch`):** Card grid (`app-branch-card`). Card click opens `/branch/:id`. Edit goes to `/branch/edit/:id`. Detail uses `GET /branch/:id/overview`.
+- **Departments:** Two-column card grid (`app-department-card`). Card click opens `/department/:id`. Edit goes to `/department/edit/:id`. Detail uses `GET /department/:id/overview`.
 - **Vendors:** `ow-page` + table pattern like People; `app-vendor-filter` placeholder (token-styled).
 - **Reports:** Download panels + `title-card` → `ow-stat` KPI tiles for warranty/AMC counts.
 - **Errors:** Centered shell with `ow-mark`, headline, CTA, `© Ownure` footer (`not-found`, `server-unavailable`; `unauthorized` still redirects in constructor).
@@ -294,10 +319,10 @@ Shared shape: list APIs return `IPaginatedResponse` (`limit`, `page`, `totalPage
 - `assetFilters` uses the helper. Enums: `allocationStatus` (`IN_POOL`, `ASSIGNED`, `SCRAP`, `DOWN`; there is no `AVAILABLE`), `type`, `category`. ObjectIds: `branch`, `venderId`, `vendorId`, `allocationToUserId`, `location`, `client`, `parentAssetId`.
 - Always excludes children: `parentAssetId: { $eq: null }`. LEVEL3 forced to own `allocationToUserId`.
 - Sort allowlist: `createdAt`, `name`, `assetCode`, `allocationStatus`, `type`, `category`, `sr_no`. The aggregate `$group` copies those with `$first`, and `.sort()` runs before `.skip()` / `.limit()`.
-- Warranty mode (`expiring`/`expired` truthy) **replaces** the whole filter with `_id: { $in: coverageIds }` (optional `warrantyType=WARRANTY|AMC`, `expiringIn` days default 30). A status param sent together with coverage is dropped. That is the previous behavior.
+- Warranty mode (`expiring`/`expired` truthy) **replaces** the whole filter with `_id: { $in: coverageIds }` (optional `warrantyType=WARRANTY|AMC`, `expiringIn` days default 30). A status param sent together with coverage is dropped. When `branch` or `departmentId` is also present, those office/department constraints stay on the coverage query so branch and department coverage drill-down stays scoped.
 
 ### Tickets — `GET /ticketing/paginate`
-- Status field is **`callStatus`** (not `status`): `Assigned`, `Closed`, `Hold`, `In Progress`, `Open`, `Vendor Dependency`. `priority` is exact/`$in`.
+- Status field is **`callStatus`** (not `status`): `Assigned`, `Closed`, `Hold`, `In Progress`, `Open`, `Vendor Dependency`. `priority` is exact/`$in`. `category` is a case-insensitive string match, used by Overview category drill-down.
 - ObjectIds: `requestFromUserId`, `assignedToUserId`, `assetId`. Other non-enum fields stay regex. LEVEL3 still forces `requestFromUserId` after the filters.
 - Sort allowlist: `createdAt`, `callStatus`, `priority`, `subject`. There is no `ticketNumber` field.
 
@@ -326,7 +351,24 @@ Shared shape: list APIs return `IPaginatedResponse` (`limit`, `page`, `totalPage
 - Department: no paginate (list all). No complaints module. "Requests" ≈ UAM or tickets with `natureOfCall=Request`.
 
 ### Dashboard `GET /dashboard`
-- Asset cards: `assetStatusCount.{IN_POOL,ASSIGNED,SCRAP,DOWN}`. Branch rows: `{ _id, branchCode, name, IN_POOL, ASSIGNED, SCRAP, DOWN }` → `/asset?branch=<_id>&allocationStatus=<STATUS>`.
+- Asset cards: `assetStatusCount.{IN_POOL,ASSIGNED,SCRAP,DOWN}`. `branches[]` is the shared office snapshot from `BranchAnalyticsService`: people, asset status, open tickets, coverage, book value, working %. Office name opens `/branch/:id`. Count cells still drill into filtered lists.
 - Open tickets sum the five non-closed statuses. Each cell links its own `callStatus`. People is `totalUsers` with no filter. `thisWeekNewJoinees` matches `/user?joinedWithin=7`.
 - Warranty cards still use `expiring=true` / `expired=true`. VMS dashboard stays `GET /visitor-management-system/visit/dashboard`.
+- `GET /dashboard/insights` is the executive aggregate. It does not replace `GET /dashboard`. A 404 means the API process is still an older build.
+
+### Dashboard `GET /dashboard/insights`
+- Roles: Level 1 and Level 2. Unauthenticated calls return 401.
+- Loads assets, tickets, users, UAM, missing audit rows, overdue task count, branch snapshots, and this week’s joiners in parallel.
+- Response shape is documented in “Executive Overview insights (2026-12-19)”.
+
+### Branch and department overview (2026-12-19)
+- `GET /branch/:id/overview` (BranchView) returns `{ branch, snapshot }`. `GET /department/:id/overview` (DepartmentView, Level 1/2) returns `{ department, snapshot }`.
+- Ticket belongs to a branch when the requester’s branch matches **or** the linked asset’s branch matches. Counted once per branch. Ticket belongs to a department when the requester’s department matches **or** the linked asset is assigned to someone in that department.
+- Department assets are assets assigned to people in that department. Unassigned pool stock stays on the office, not the department.
+- UAM still attributes through `createdBy.branch` / `createdBy.departmentId`. Audits use `branchId` / `departmentIds`.
+- Asset counts on a branch exclude child assets (`parentAssetId` set), matching `GET /asset/paginate`.
+- `GET /ticketing/paginate` accepts `branch` and `departmentId`. `GET /asset/paginate` accepts `departmentId` (assignee’s department). `GET /users/paginate` already accepted `departmentId`. `GET /user-access-management/paginate` accepts `departmentId`.
+- Frontend `getBranchById` now calls `GET /branch/:id` instead of searching the in-memory paginate list.
+- Layout host classes `nav-open` / `nav-collapsed` depend on drawer mode and `navExpanded` only. Reading `drawer.opened` during the first check threw NG0100 when the rail opened.
+- A 404 on `GET /branch/:id/overview` means the API process is still an older build. The route is registered in `branch.controller.ts` before `GET /branch/:id`.
 

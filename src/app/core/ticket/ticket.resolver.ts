@@ -14,11 +14,14 @@ export class TicketResolver implements Resolve<any> {
    resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<any>
    {
       this._ticketService.clrTicket();
-      const list = readListQuery(route.queryParamMap, ["callStatus", "priority"]);
+      const list = readListQuery(route.queryParamMap, ["callStatus", "priority", "branch", "departmentId", "category"]);
       return this._ticketService.getTickets(list.page, list.limit, list.q, list.filters.callStatus, {
          priority: list.filters.priority,
          sort: list.sort,
          order: list.order,
+         branch: list.filters.branch,
+         departmentId: list.filters.departmentId,
+         category: list.filters.category,
       });
    }
 }

@@ -1,10 +1,11 @@
-<article class="ow-card department-card">
+<article class="ow-card department-card" [routerLink]="[department._id]">
   <div class="ow-card-header department-card__header">
     <h3 class="ow-card-title">{{ department.name | titlecase }}</h3>
     <div class="department-card__actions">
       <a
         class="ow-btn ow-btn--brand ow-btn--sm"
-        [routerLink]="[department._id]"
+        [routerLink]="['edit', department._id]"
+        (click)="$event.stopPropagation()"
         *ngIf="canEdit() | async"
       >
         Edit
@@ -12,7 +13,7 @@
       <button
         type="button"
         class="ow-btn ow-btn--destructive ow-btn--sm"
-        (click)="deleteDepartment()"
+        (click)="$event.stopPropagation(); deleteDepartment()"
         *ngIf="canDelete() | async"
       >
         Delete

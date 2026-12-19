@@ -162,13 +162,15 @@ export class LayoutComponent implements OnInit, OnDestroy, AfterViewInit, OnChan
    @HostBinding("class.nav-open")
    get navOpen(): boolean
    {
-      return this.mode !== "over" && this.navExpanded && !!this.drawer?.opened;
+      // Desktop rail is open whenever mode is side. Reading drawer.opened here
+      // flips after the first check and throws NG0100.
+      return this.mode !== "over" && this.navExpanded;
    }
 
    @HostBinding("class.nav-collapsed")
    get navCollapsed(): boolean
    {
-      return this.mode !== "over" && !this.navExpanded && !!this.drawer?.opened;
+      return this.mode !== "over" && !this.navExpanded;
    }
 
    get showLabels(): boolean

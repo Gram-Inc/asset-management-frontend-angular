@@ -54,7 +54,7 @@ export class TicketService
       limit: number = 10,
       searchText: string = "",
       callStatus: string = "",
-      extra?: { priority?: string; sort?: string; order?: string }
+      extra?: { priority?: string; sort?: string; order?: string; branch?: string; departmentId?: string; category?: string }
    )
    {
       const params: Record<string, string> = {
@@ -64,6 +64,9 @@ export class TicketService
       if (searchText) params.searchText = searchText;
       if (callStatus) params.callStatus = callStatus;
       if (extra?.priority) params.priority = extra.priority;
+      if (extra?.branch) params.branch = extra.branch;
+      if (extra?.departmentId) params.departmentId = extra.departmentId;
+      if (extra?.category) params.category = extra.category;
       if (extra?.sort) {
          params.sort = extra.sort;
          params.order = extra.order || "desc";

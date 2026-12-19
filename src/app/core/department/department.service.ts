@@ -4,7 +4,7 @@ import { BehaviorSubject, Observable, of, throwError } from "rxjs";
 import { filter, map, switchMap, take, tap } from "rxjs/operators";
 import { environment } from "src/environments/environment";
 import { IDTO } from "../dto/dto.types";
-import { IDepartment } from "./department.types";
+import { IDepartment, IDepartmentOverview } from "./department.types";
 
 @Injectable({
    providedIn: "root",
@@ -55,22 +55,18 @@ export class DepartmentService
    }
 
    getDepartmentById(id: string): Observable<IDepartment> {
-      return this._departments.pipe(
-         take(1),
-         switchMap((departments) => {
-            const dept = departments.find((d) => d._id == id);
-            if (dept) {
-               this._department.next(dept);
-               return of(dept);
-            }
-            return this._httpClient.get<IDTO>(`${this._baseUrl}/department/${id}`).pipe(
-               map((response: IDTO) => {
-                  const department = response.data;
-                  this._department.next(department);
-                  return department;
-               })
-            );
+      return this._httpClient.get<IDTO>(`${this._baseUrl}/department/${id}`).pipe(
+         map((response: IDTO) => {
+            const department = response.data;
+            this._department.next(department);
+            return department;
          })
+      );
+   }
+
+   getDepartmentOverview(id: string): Observable<IDepartmentOverview> {
+      return this._httpClient.get<IDTO>(`${this._baseUrl}/department/${id}/overview`).pipe(
+         map((response: IDTO) => response.data as IDepartmentOverview)
       );
    }
 

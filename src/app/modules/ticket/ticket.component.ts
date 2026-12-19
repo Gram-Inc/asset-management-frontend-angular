@@ -23,6 +23,10 @@ export class TicketComponent implements OnInit, OnDestroy
    pagination: IPagination;
    searchCtrl: UntypedFormControl = new UntypedFormControl("");
    statusFilter: UntypedFormControl = new UntypedFormControl("");
+   branchId = "";
+   departmentId = "";
+   priority = "";
+   category = "";
    sort = "";
    order: "" | "asc" | "desc" = "";
    readonly sortOptions = [
@@ -50,12 +54,16 @@ export class TicketComponent implements OnInit, OnDestroy
 
       this._route.queryParamMap.pipe(takeUntil(this._unsubscribeAll)).subscribe((params) =>
       {
-         const list = readListQuery(params, ["callStatus", "priority"]);
+         const list = readListQuery(params, ["callStatus", "priority", "branch", "departmentId", "category"]);
          if ((this.searchCtrl.value || "") !== list.q) this.searchCtrl.setValue(list.q, { emitEvent: false });
          if ((this.statusFilter.value || "") !== (list.filters.callStatus || ""))
          {
             this.statusFilter.setValue(list.filters.callStatus, { emitEvent: false });
          }
+         this.branchId = list.filters.branch;
+         this.departmentId = list.filters.departmentId;
+         this.priority = list.filters.priority;
+         this.category = list.filters.category;
          this.sort = list.sort;
          this.order = list.order;
       });
@@ -121,5 +129,10 @@ export class TicketComponent implements OnInit, OnDestroy
       return this._permissionService.checkCurrentUserPermission(ModuleTypes.Ticket).pipe(
          map((value) => value === AccessType.ReadWrite || value === AccessType.FullAccess)
       );
+   }
+
+   clearQuery(key: string): void
+   {
+      writeListQuery(this._router, this._route, { [key]: null, page: null });
    }
 }

@@ -84,6 +84,7 @@ export class AssetService {
       expiringIn?: number;
       warrantyType?: string;
       branch?: string;
+      departmentId?: string;
       category?: string;
     }
   ): Observable<IDTO> {
@@ -95,6 +96,7 @@ export class AssetService {
     if (searchText) params.searchText = searchText;
     if (allocationStatus) params.allocationStatus = allocationStatus;
     if (extra?.branch) params.branch = extra.branch;
+    if (extra?.departmentId) params.departmentId = extra.departmentId;
     if (extra?.category) params.category = extra.category;
     if (sort) {
       params.sort = sort;

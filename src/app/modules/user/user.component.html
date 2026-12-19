@@ -41,10 +41,18 @@
           aria-label="Search people"
         />
       </div>
-      <div class="ow-list-filters__meta" *ngIf="joinedWithin">
-        <p class="caption user-list-hint">
+      <div class="ow-list-filters__meta" *ngIf="joinedWithin || branchId || departmentId">
+        <p class="caption user-list-hint" *ngIf="joinedWithin">
           Joined in the last {{ joinedWithin }} days
           <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearJoined()">Clear</button>
+        </p>
+        <p class="caption user-list-hint" *ngIf="branchId">
+          One office
+          <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearQuery('branch')">Clear</button>
+        </p>
+        <p class="caption user-list-hint" *ngIf="departmentId">
+          One department
+          <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearQuery('departmentId')">Clear</button>
         </p>
       </div>
     </div>

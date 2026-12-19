@@ -87,7 +87,7 @@ export class UserService
       page: number = 1,
       limit: number = 10,
       searchText: string = '',
-      extra?: { branch?: string; role?: string; joinedWithin?: string; sort?: string; order?: string }
+      extra?: { branch?: string; departmentId?: string; role?: string; joinedWithin?: string; sort?: string; order?: string }
    )
    {
       const params: Record<string, string> = {
@@ -96,6 +96,7 @@ export class UserService
       };
       if (searchText) params.searchText = searchText;
       if (extra?.branch) params.branch = extra.branch;
+      if (extra?.departmentId) params.departmentId = extra.departmentId;
       if (extra?.role) params.role = extra.role;
       if (extra?.joinedWithin) params.joinedWithin = extra.joinedWithin;
       if (extra?.sort) {

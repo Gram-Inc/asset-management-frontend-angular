@@ -29,4 +29,8 @@ export class DashboardService {
       })
     );
   }
+
+  getInsights(): Observable<IDTO> {
+    return this._httpClient.get<IDTO>(`${this._baseUrl}/dashboard/insights`);
+  }
 }

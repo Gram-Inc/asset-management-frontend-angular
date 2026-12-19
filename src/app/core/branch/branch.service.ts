@@ -4,7 +4,7 @@ import { BehaviorSubject, Observable, of, throwError } from "rxjs";
 import { filter, map, switchMap, take, tap } from "rxjs/operators";
 import { environment } from "src/environments/environment";
 import { IDTO } from "../dto/dto.types";
-import { IBranch } from "./branch.types";
+import { IBranch, IBranchOverview } from "./branch.types";
 
 @Injectable({
   providedIn: "root",
@@ -17,16 +17,10 @@ export class BranchService {
 
   constructor(private _httpClient: HttpClient) {}
 
-  /**
-  Getter For Assets
-  */
   get branchs$(): Observable<IBranch[]> {
     return this._branchs.asObservable();
   }
 
-  /**
-  Getter For Asset
-  */
   get branch$(): Observable<IBranch> {
     return this._branch.asObservable();
   }
@@ -59,28 +53,27 @@ export class BranchService {
   }
 
   getBranchById(id: string): Observable<IBranch> {
-    return this._branchs.pipe(
-      take(1),
-      map((branchs) => {
-        const ast = branchs.find((brn) => brn._id == id || null);
-        this._branch.next(ast);
-        return ast;
+    return this._httpClient.get<IDTO>(`${this._baseUrl}/branch/${id}`).pipe(
+      map((response: IDTO) => {
+        const branch = response.data as IBranch;
+        this._branch.next(branch);
+        return branch;
       }),
-      switchMap((brn) => {
-        if (!brn) {
+      switchMap((branch) => {
+        if (!branch) {
           return throwError("Could not found Branch with id of " + id + "!");
         }
-        return of(brn);
+        return of(branch);
       })
     );
   }
 
-  /**
-   * Update branch
-   *
-   * @param _id
-   * @param branch
-   */
+  getBranchOverview(id: string): Observable<IBranchOverview> {
+    return this._httpClient.get<IDTO>(`${this._baseUrl}/branch/${id}/overview`).pipe(
+      map((response: IDTO) => response.data as IBranchOverview)
+    );
+  }
+
   updateBranch(_id: string, branch: IBranch): Observable<any> {
     delete branch._id;
     return this.branchs$.pipe(
@@ -88,15 +81,9 @@ export class BranchService {
       switchMap((branchs) =>
         this._httpClient.put<IBranch>(`${this._baseUrl}/branch/${_id}`, branch).pipe(
           map((updatedBranch) => {
-            // Find the index of the updated branch
             const index = branchs.findIndex((brn) => brn._id === _id);
-
-            // Update the branch
             branchs[index] = updatedBranch;
-
             this._branchs.next(branchs);
-
-            // Return the updated
             return updatedBranch;
           }),
           switchMap((updatedBranch) =>
@@ -104,10 +91,7 @@ export class BranchService {
               take(1),
               filter((brn) => brn && brn._id === _id),
               tap(() => {
-                // Update the branch if it's selected
                 this._branch.next(updatedBranch);
-
-                // Return the updated branch
                 return updatedBranch;
               })
             )

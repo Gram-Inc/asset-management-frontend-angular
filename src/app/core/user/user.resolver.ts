@@ -14,9 +14,10 @@ export class UserResolver implements Resolve<any> {
     resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<any>
     {
         this._userService.clrSelectedUser();
-        const list = readListQuery(route.queryParamMap, ["branch", "role", "joinedWithin"]);
+        const list = readListQuery(route.queryParamMap, ["branch", "departmentId", "role", "joinedWithin"]);
         return this._userService.getUsers(list.page, list.limit, list.q, {
             branch: list.filters.branch,
+            departmentId: list.filters.departmentId,
             role: list.filters.role,
             joinedWithin: list.filters.joinedWithin,
             sort: list.sort,

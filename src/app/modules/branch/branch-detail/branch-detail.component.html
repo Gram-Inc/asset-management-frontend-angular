@@ -1,0 +1,270 @@
+<div class="ow-page branch-detail-page">
+  <ow-skeleton *ngIf="isLoading && !branch" variant="rows" [count]="8"></ow-skeleton>
+
+  <ow-error-state
+    *ngIf="loadError && !branch"
+    title="Couldn't load office"
+    caption="Check your connection and try again."
+    (retry)="reload()"
+  ></ow-error-state>
+
+  <ng-container *ngIf="branch && snapshot">
+    <div class="ow-page-header branch-detail-header">
+      <div class="min-w-0 flex items-start gap-3">
+        <button type="button" class="ow-btn ow-btn--secondary ow-btn--sm" (click)="goBack()">
+          <mat-icon svgIcon="lucide:arrow-left"></mat-icon>
+          Back
+        </button>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="entity-title">{{ branch.name | titlecase }}</h2>
+            <ow-pill tone="neutral">{{ branch.branchCode }}</ow-pill>
+          </div>
+          <p class="caption">
+            {{ branch.city | titlecase }}<span *ngIf="branch.state">, {{ branch.state | titlecase }}</span>
+            <span *ngIf="branch.country"> · {{ branch.country | uppercase }}</span>
+          </p>
+        </div>
+      </div>
+      <a *ngIf="canEdit" class="ow-btn ow-btn--brand ow-btn--sm" [routerLink]="['/branch/edit', branch._id]">Edit</a>
+    </div>
+
+    <div class="ow-card branch-kpi-card">
+      <div class="ow-stat-grid branch-kpi-grid">
+        <ow-stat-tile
+          label="People"
+          [value]="snapshot.people.total"
+          [caption]="peopleCaption()"
+          icon="lucide:users"
+          [link]="canViewUsers ? '/user' : null"
+          [queryParams]="{ branch: branch._id }"
+        ></ow-stat-tile>
+        <ow-stat-tile
+          label="Assets"
+          [value]="snapshot.assets.total"
+          [caption]="assetsCaption()"
+          icon="lucide:package"
+          [link]="canViewAssets ? '/asset' : null"
+          [queryParams]="{ branch: branch._id }"
+        ></ow-stat-tile>
+        <ow-stat-tile
+          label="Open tickets"
+          [value]="snapshot.tickets.open"
+          [caption]="ticketsCaption()"
+          icon="lucide:ticket"
+          [warning]="snapshot.tickets.open > 0"
+          [link]="canViewTickets ? '/ticket' : null"
+          [queryParams]="{ branch: branch._id, callStatus: openTicketQuery }"
+        ></ow-stat-tile>
+        <ow-stat-tile
+          label="In repair"
+          [value]="snapshot.assets.DOWN"
+          [caption]="snapshot.assets.DOWN ? 'Needs attention' : 'None down'"
+          icon="lucide:triangle-alert"
+          [warning]="snapshot.assets.DOWN > 0"
+          [link]="canViewAssets ? '/asset' : null"
+          [queryParams]="{ branch: branch._id, allocationStatus: 'DOWN' }"
+        ></ow-stat-tile>
+        <ow-stat-tile
+          label="Book value"
+          [value]="bookValueLabel()"
+          [caption]="snapshot.assets.costedAssets ? snapshot.assets.costedAssets + ' costed assets' : 'No purchase costs recorded'"
+          icon="lucide:indian-rupee"
+        ></ow-stat-tile>
+        <ow-stat-tile
+          label="Coverage"
+          [value]="coverageCount()"
+          [caption]="coverageCaption()"
+          icon="lucide:layers"
+          [warning]="coverageCount() > 0"
+          [link]="canViewAssets ? '/asset' : null"
+          [queryParams]="{ branch: branch._id, expiring: true, expired: true, expiringIn: 30 }"
+        ></ow-stat-tile>
+      </div>
+    </div>
+
+    <div class="branch-detail-layout">
+      <div class="branch-detail-main">
+        <section class="ow-card">
+          <div class="ow-card-header">
+            <h3 class="ow-card-title">Office</h3>
+          </div>
+          <div class="ow-field-grid">
+            <div class="ow-field-cell">
+              <div class="ow-label">Address</div>
+              <div class="ow-field-value">
+                <span *ngIf="branch.address1" class="block">{{ branch.address1 }}</span>
+                <span *ngIf="branch.address2" class="block">{{ branch.address2 }}</span>
+                <span *ngIf="branch.address3" class="block">{{ branch.address3 }}</span>
+                <span class="block">{{ branch.city | titlecase }}, {{ branch.state | titlecase }}</span>
+                <span class="block">{{ branch.country | uppercase }}</span>
+              </div>
+            </div>
+            <div class="ow-field-cell">
+              <div class="ow-label">FQDN</div>
+              <div class="ow-field-value mono">{{ branch.fqdn || "—" }}</div>
+            </div>
+            <div class="ow-field-cell">
+              <div class="ow-label">Open access requests</div>
+              <div class="ow-field-value tabular">{{ snapshot.uam.open }}</div>
+            </div>
+            <div class="ow-field-cell">
+              <div class="ow-label">Audits in progress</div>
+              <div class="ow-field-value tabular">{{ snapshot.audits.inProgress }}</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ow-card" *ngIf="canViewUsers">
+          <div class="ow-card-header">
+            <div class="min-w-0">
+              <h3 class="ow-card-title">People</h3>
+              <p class="caption">{{ snapshot.people.total }} in this office</p>
+            </div>
+            <a class="ow-card-action" routerLink="/user" [queryParams]="{ branch: branch._id }">View all &rarr;</a>
+          </div>
+          <ow-empty-state *ngIf="!users.length" icon="lucide:users" title="No people yet" caption="Users assigned to this office will appear here."></ow-empty-state>
+          <div *ngIf="users.length" class="ow-table-wrap">
+            <table class="ow-table">
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let user of users" class="is-clickable" [routerLink]="['/user', user._id]">
+                  <td class="primary-cell">{{ userName(user) }}</td>
+                  <td>{{ user.email }}</td>
+                  <td><ow-pill tone="neutral">{{ user.role }}</ow-pill></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="ow-card" *ngIf="canViewAssets">
+          <div class="ow-card-header">
+            <div class="min-w-0">
+              <h3 class="ow-card-title">Assets</h3>
+              <p class="caption">{{ snapshot.assets.total }} registered here</p>
+            </div>
+            <a class="ow-card-action" routerLink="/asset" [queryParams]="{ branch: branch._id }">View all &rarr;</a>
+          </div>
+          <ow-empty-state *ngIf="!assets.length" icon="lucide:package" title="No assets yet" caption="Hardware registered to this office will appear here."></ow-empty-state>
+          <div *ngIf="assets.length" class="ow-table-wrap">
+            <table class="ow-table">
+              <thead>
+                <tr>
+                  <th scope="col">Asset</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let asset of assets" class="is-clickable" [routerLink]="['/asset', asset._id]">
+                  <td class="primary-cell">{{ assetLabel(asset) }}</td>
+                  <td>{{ asset.type }}</td>
+                  <td><ow-asset-status-pill [status]="asset.allocationStatus"></ow-asset-status-pill></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="ow-card" *ngIf="canViewTickets">
+          <div class="ow-card-header">
+            <div class="min-w-0">
+              <h3 class="ow-card-title">Tickets</h3>
+              <p class="caption">Raised here or tied to an asset in this office</p>
+            </div>
+            <a class="ow-card-action" routerLink="/ticket" [queryParams]="{ branch: branch._id }">View all &rarr;</a>
+          </div>
+          <ow-empty-state *ngIf="!tickets.length" icon="lucide:ticket" title="No tickets yet" caption="Tickets for this office will appear here."></ow-empty-state>
+          <div *ngIf="tickets.length" class="ow-table-wrap">
+            <table class="ow-table">
+              <thead>
+                <tr>
+                  <th scope="col">Ticket</th>
+                  <th scope="col">Priority</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let ticket of tickets" class="is-clickable" [routerLink]="['/ticket', ticket._id]">
+                  <td class="primary-cell">{{ ticketLabel(ticket) }}</td>
+                  <td><ow-priority-pill [priority]="ticket.priority"></ow-priority-pill></td>
+                  <td><ow-ticket-status-pill [status]="ticket.callStatus || 'Open'"></ow-ticket-status-pill></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <aside class="branch-detail-aside">
+        <section class="ow-card">
+          <div class="ow-card-header">
+            <h3 class="ow-card-title">Fleet mix</h3>
+          </div>
+          <ow-lifecycle-bar [counts]="snapshot.assets"></ow-lifecycle-bar>
+        </section>
+
+        <section class="ow-card" *ngIf="canViewAudits">
+          <div class="ow-card-header">
+            <div class="min-w-0">
+              <h3 class="ow-card-title">Audits</h3>
+              <p class="caption">{{ snapshot.audits.open }} open · {{ snapshot.audits.inProgress }} in progress</p>
+            </div>
+            <a class="ow-card-action" routerLink="/audit" [queryParams]="{ branchId: branch._id }">View all &rarr;</a>
+          </div>
+          <ow-empty-state *ngIf="!audits.length" icon="lucide:clipboard-check" title="No audits yet" caption="Stock checks for this office will appear here."></ow-empty-state>
+          <div *ngIf="audits.length" class="ow-table-wrap">
+            <table class="ow-table">
+              <thead>
+                <tr>
+                  <th scope="col">Audit</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let audit of audits" class="is-clickable" [routerLink]="['/audit', audit._id]">
+                  <td class="primary-cell">{{ audit.name }}</td>
+                  <td><ow-status-pill kind="audit" [status]="audit.status"></ow-status-pill></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="ow-card" *ngIf="canViewUam">
+          <div class="ow-card-header">
+            <div class="min-w-0">
+              <h3 class="ow-card-title">Access requests</h3>
+              <p class="caption">{{ snapshot.uam.open }} still open</p>
+            </div>
+            <a class="ow-card-action" routerLink="/uam" [queryParams]="{ branch: branch._id }">View all &rarr;</a>
+          </div>
+          <ow-empty-state *ngIf="!uams.length" icon="lucide:key-round" title="No access requests" caption="Requests from people in this office will appear here."></ow-empty-state>
+          <div *ngIf="uams.length" class="ow-table-wrap">
+            <table class="ow-table">
+              <thead>
+                <tr>
+                  <th scope="col">Request</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let uam of uams" class="is-clickable" [routerLink]="['/uam', uam._id]">
+                  <td class="primary-cell">{{ uamLabel(uam) }}</td>
+                  <td><ow-status-pill kind="uam" [status]="uam.status"></ow-status-pill></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </ng-container>
+</div>

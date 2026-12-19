@@ -66,7 +66,7 @@ export class UserListComponent implements OnInit, OnDestroy {
     this._route.queryParamMap
       .pipe(
         tap((params) => {
-          this.listQuery = readListQuery(params, ["branch", "role", "joinedWithin"]);
+          this.listQuery = readListQuery(params, ["branch", "departmentId", "role", "joinedWithin"]);
         }),
         switchMap(() => this._fetchUsers()),
         takeUntil(this._unsubscribeAll)
@@ -163,6 +163,7 @@ export class UserListComponent implements OnInit, OnDestroy {
     const list = this.listQuery;
     return this._userService.getUsers(list.page, list.limit, list.q, {
       branch: list.filters.branch,
+      departmentId: list.filters.departmentId,
       role: list.filters.role,
       joinedWithin: list.filters.joinedWithin,
       sort: list.sort,

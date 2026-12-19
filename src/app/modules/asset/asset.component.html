@@ -40,7 +40,7 @@
       <select id="asset-sort" class="ow-select" [ngModel]="sortValue" (ngModelChange)="setSort($event)">
         <option *ngFor="let opt of sortOptions" [value]="opt.value">{{ opt.label }}</option>
       </select>
-      <div class="ow-list-filters__meta" *ngIf="hasSearchQuery || branchId || expiring || expired">
+      <div class="ow-list-filters__meta" *ngIf="hasSearchQuery || branchId || departmentId || assetType || category || expiring || expired">
         <p *ngIf="hasSearchQuery" class="caption asset-list-search-hint">
           <mat-icon svgIcon="lucide:search"></mat-icon>
           Results for top-bar search: <strong>{{ searchQuery }}</strong>
@@ -48,6 +48,18 @@
         <p *ngIf="branchId" class="caption asset-list-search-hint">
           One office
           <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearQuery('branch')">Clear</button>
+        </p>
+        <p *ngIf="departmentId" class="caption asset-list-search-hint">
+          One department
+          <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearQuery('departmentId')">Clear</button>
+        </p>
+        <p *ngIf="assetType" class="caption asset-list-search-hint">
+          Type: {{ assetType }}
+          <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearQuery('type')">Clear</button>
+        </p>
+        <p *ngIf="category" class="caption asset-list-search-hint">
+          Category: {{ category }}
+          <button type="button" class="ow-btn ow-btn--ghost ow-btn--sm" (click)="clearQuery('category')">Clear</button>
         </p>
         <p *ngIf="expiring || expired" class="caption asset-list-search-hint">
           {{ expired ? "Expired coverage" : "Coverage ending soon" }}

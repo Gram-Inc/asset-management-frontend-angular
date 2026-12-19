@@ -6,7 +6,7 @@ import { DepartmentCreateComponent } from "./department-create/department-create
 import { SharedModule } from "../shared/shared.module";
 import { CustomMaterialModule } from "../custom-material/custom-material.module";
 import { DepartmentCardComponent } from "./department-card/department-card.component";
-import { DepartmentResolver, EditDepartmentResolver } from "src/app/core/department/department.resolver";
+import { DepartmentDetailResolver, DepartmentResolver, EditDepartmentResolver } from "src/app/core/department/department.resolver";
 
 const departmentRoutes: Routes = [
   {
@@ -19,9 +19,14 @@ const departmentRoutes: Routes = [
     component: DepartmentCreateComponent,
   },
   {
-    path: ":id",
+    path: "edit/:id",
     resolve: [EditDepartmentResolver],
     component: DepartmentCreateComponent,
+  },
+  {
+    path: ":id",
+    resolve: [DepartmentDetailResolver],
+    loadChildren: () => import("./department-detail/department-detail.module").then((x) => x.DepartmentDetailModule),
   },
 ];
 
@@ -30,4 +35,3 @@ const departmentRoutes: Routes = [
   imports: [CommonModule, SharedModule, RouterModule.forChild(departmentRoutes), CustomMaterialModule],
 })
 export class DepartmentModule {}
-

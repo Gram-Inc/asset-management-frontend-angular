@@ -29,6 +29,7 @@ export class UserComponent implements OnInit, OnDestroy
    searchCtrl: UntypedFormControl = new UntypedFormControl("");
    joinedWithin = "";
    branchId = "";
+   departmentId = "";
    sort = "";
    order: "" | "asc" | "desc" = "";
    readonly sortOptions = [
@@ -49,10 +50,11 @@ export class UserComponent implements OnInit, OnDestroy
    {
       this._route.queryParamMap.pipe(takeUntil(this._unsubscribeAll)).subscribe((params) =>
       {
-         const list = readListQuery(params, ["branch", "role", "joinedWithin"]);
+         const list = readListQuery(params, ["branch", "departmentId", "role", "joinedWithin"]);
          if ((this.searchCtrl.value || "") !== list.q) this.searchCtrl.setValue(list.q, { emitEvent: false });
          this.joinedWithin = list.filters.joinedWithin;
          this.branchId = list.filters.branch;
+         this.departmentId = list.filters.departmentId;
          this.sort = list.sort;
          this.order = list.order;
       });
@@ -96,6 +98,11 @@ export class UserComponent implements OnInit, OnDestroy
    clearJoined(): void
    {
       writeListQuery(this._router, this._route, { joinedWithin: null, page: null });
+   }
+
+   clearQuery(key: string): void
+   {
+      writeListQuery(this._router, this._route, { [key]: null, page: null });
    }
 
    canExport(): Observable<boolean>

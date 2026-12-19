@@ -6,7 +6,7 @@ import { BranchCreateComponent } from "./branch-create/branch-create.component";
 import { SharedModule } from "../shared/shared.module";
 import { CustomMaterialModule } from "../custom-material/custom-material.module";
 import { BranchCardComponent } from "./branch-card/branch-card.component";
-import { BranchResolver, EditBranchResolver } from "src/app/core/branch/branch.resolver";
+import { BranchDetailResolver, BranchResolver, EditBranchResolver } from "src/app/core/branch/branch.resolver";
 
 const branchRoutes: Routes = [
   {
@@ -19,9 +19,14 @@ const branchRoutes: Routes = [
     component: BranchCreateComponent,
   },
   {
-    path: ":id",
+    path: "edit/:id",
     resolve: [EditBranchResolver],
     component: BranchCreateComponent,
+  },
+  {
+    path: ":id",
+    resolve: [BranchDetailResolver],
+    loadChildren: () => import("./branch-detail/branch-detail.module").then((x) => x.BranchDetailModule),
   },
 ];
 
